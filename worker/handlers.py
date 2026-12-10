@@ -12,7 +12,7 @@ from core.data.tede import Tede
 from core.db.models import Paper, PaperProfile
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
-from core.model import grid, labels, reassign
+from core.model import facets, grid, labels, reassign
 
 USER_AGENT = "ASTAS research harvester (UFN)"
 
@@ -261,7 +261,16 @@ def reassign_works(context: JobContext) -> None:
     context.log("reassign.done", run=run_id, accuracy=round(context.metric["accuracy"], 3))
 
 
+def facet_works(context: JobContext) -> None:
+    """The facets of every work of `run`, from the profiles, and how they cut across its topics."""
+    with Session(context.engine) as session:
+        run_id = run_of(context, session)
+        context.metric.update(facets.run(session, run_id))
+        session.commit()
+    context.log("facets.done", run=run_id, works=context.metric["works"])
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
-                                "reassign": reassign_works}
+                                "reassign": reassign_works, "facets": facet_works}
