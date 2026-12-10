@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from core.config import get_settings  # noqa: E402
 
-pytest_plugins = ["tests.corpus"]
+pytest_plugins = ["tests.corpus", "tests.admin_client"]
 from core.db.session import get_engine  # noqa: E402
 
 
