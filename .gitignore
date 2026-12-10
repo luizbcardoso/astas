@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+node_modules/
+dist/
+web/test-results/
+web/playwright-report/
+# Root-only: runtime folders created by `make up`
+/data/
+/logs/
+/models/
+/media/
+.DS_Store
+*:Zone.Identifier

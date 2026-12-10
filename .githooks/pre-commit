@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pre-commit: Ruff on staged Python files (honouring the configured excludes) and gitleaks on the staged changes. Enable with `make hooks`.
+set -eu
+root=$(git rev-parse --show-toplevel)
+user="$(id -u):$(id -g)"
+
+python_files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py')
+if [ -n "$python_files" ]; then
+  # shellcheck disable=SC2086
+  docker run --rm --user "$user" -v "$root":/repo -w /repo ghcr.io/astral-sh/ruff:0.17.5 check --force-exclude $python_files
+fi
+
+docker run --rm --user "$user" -v "$root":/repo -w /repo zricethezav/gitleaks:v8.30.1 \
+  git --pre-commit --staged --redact --no-banner .

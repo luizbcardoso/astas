@@ -1,0 +1,105 @@
+[project]
+name = "astas"
+version = "0.1.0"
+description = "Maps the research topics of a graduate program's theses and dissertations and compares them with world literature in OpenAlex"
+license = "MIT"
+requires-python = "==3.12.*"
+dependencies = [
+    "alembic==1.20.1",
+    "argon2-cffi==25.1.0",
+    "cryptography==50.0.2",
+    "fastapi==0.165.0",
+    "httpx==0.28.1",
+    "pgvector==0.5.1",
+    "psycopg[binary]==3.3.9",
+    "pydantic==2.14.3",
+    "pypdf==7.1.1",
+    "pypdfium2==5.15.2",
+    "pydantic-settings==2.16.3",
+    "pyyaml==6.0.3",
+    "sqlalchemy==2.1.9",
+    "tokenizers==0.23.3",
+    "uvicorn==0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "reportlab==5.1.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.5",
+    "types-PyYAML==6.0.12.20261113",
+]
+# The encoders on the GPU (CUDA 13.0 wheels) or on the CPU (CPU-only wheels); install one of the two, never both
+gpu = ["accelerate==1.16.0", "bitsandbytes==0.50.2", "sentence-transformers==6.3.0", "torch==2.14.1", "transformers==5.23.0"]
+cpu = ["sentence-transformers==6.3.0", "torch==2.14.1", "transformers==5.23.0"]
+# Topic models and their measures, pinned so the published runs reproduce
+model = [
+    "bertopic==0.17.4",
+    "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    "gensim==4.4.0",
+    "hdbscan==0.8.44",
+    "pt-core-news-sm @ https://github.com/explosion/spacy-models/releases/download/pt_core_news_sm-3.8.0/pt_core_news_sm-3.8.0-py3-none-any.whl",
+    "scikit-learn==1.9.1",
+    "spacy==3.8.18",
+    "umap-learn==0.6.0",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+conflicts = [[{ group = "cpu" }, { group = "gpu" }]]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", group = "cpu" }, { index = "pytorch-cu130", group = "gpu" }]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.12"
+files = ["core", "api", "worker", "migrations/env.py"]
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = ["torch", "sentence_transformers", "pypdfium2", "gensim.*", "sklearn.*", "spacy", "bertopic.*", "umap.*", "hdbscan.*", "scipy.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["core", "api", "worker"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
