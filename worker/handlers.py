@@ -3,7 +3,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
-from core.corpus import abstracts, dspace
+from core.corpus import abstracts, dspace, tokens
 from core.corpus import run as corpus
 from core.data import clean, files, load, oai, pipeline, webcheck
 from core.data.programs import by_collection, load_config, sync_programs
@@ -124,5 +124,13 @@ def extract_texts(context: JobContext) -> None:
     context.log("extract.done", papers=context.metric["papers"])
 
 
+def count_tokens(context: JobContext) -> None:
+    """Qwen3 tokens of every section, and whether each work's profile context fits the LLM window."""
+    with Session(context.engine) as session, http_client() as client:
+        context.metric.update(tokens.run(session, tokens.tokenizer(client)))
+        session.commit()
+    context.log("tokens.done", works=context.metric["context"]["n"] if context.metric["context"] else 0)
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
-                                "extract": extract_texts}
+                                "extract": extract_texts, "tokens": count_tokens}
