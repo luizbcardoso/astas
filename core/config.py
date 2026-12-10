@@ -29,6 +29,9 @@ class Settings(BaseSettings):
 
     log_dir: str = "logs"
 
+    openalex_api_key: SecretStr | None = None
+    openalex_route: Literal["gpu", "api"] = "gpu"
+
     llm_provider: Literal["ollama", "deepseek", "openai_compatible"] = "ollama"
     ollama_url: str = "http://host.docker.internal:11434"
     ollama_model: str = "qwen3:14b"
