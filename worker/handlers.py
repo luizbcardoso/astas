@@ -12,7 +12,7 @@ from core.data.tede import Tede
 from core.db.models import Paper, PaperProfile
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
-from core.model import grid, labels
+from core.model import grid, labels, reassign
 
 USER_AGENT = "ASTAS research harvester (UFN)"
 
@@ -235,6 +235,33 @@ def label_topics(context: JobContext) -> None:
     context.log("labels.done", run=run_id, invalid=len(context.metric["invalid"]))
 
 
+def reassign_works(context: JobContext) -> None:
+    """Every work of `run` reassigned from the labels by the LLM, reasoning off: the labels' accuracy and kappa."""
+    settings = client.primary("reassign", num_predict=64)
+    with Session(context.engine) as session, httpx.Client(timeout=600) as http:
+        run_id = run_of(context, session)
+        total = sum(len(papers) for papers in labels.members(session, run_id).values())
+        done = 0
+
+        def ask(system: str, prompt: str, schema: dict) -> client.Answer:
+            context.check_cancel()
+            return client.ask(session, http, settings, system, prompt, schema, 0)[0]
+
+        def on_work() -> None:
+            nonlocal done
+            done += 1
+            context.progress(done / total)
+            if done % 50 == 0:
+                session.commit()
+
+        context.metric.update(reassign.run(session, run_id, ask, on_work))
+        context.metric["model"] = settings.model
+        session.commit()
+        client.release(http, settings)
+    context.log("reassign.done", run=run_id, accuracy=round(context.metric["accuracy"], 3))
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
-                                "profiles": llm_profiles, "topics": topic_model, "labels": label_topics}
+                                "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
+                                "reassign": reassign_works}
