@@ -1,4 +1,4 @@
-.PHONY: ci up down lock hooks test-image lint typecheck test audit-python secrets dockerfiles openalex-classifier openalex-sdgs
+.PHONY: ci up down lock hooks test-image lint typecheck test audit-python secrets dockerfiles openalex-classifier openalex-sdgs report-run
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -64,3 +64,7 @@ openalex-sdgs:
 	git -C models/openalex-sdgs fetch -q --depth 1 origin $(SDGS_COMMIT) && git -C models/openalex-sdgs checkout -q $(SDGS_COMMIT)
 	docker compose --profile $(PROFILE) run --rm --no-deps $(AS_ME) -w /app/models/openalex-sdgs worker-$(PROFILE) \
 		python -m classifier.head --check
+
+# The time and cost of every job, from logs/ only, into logs/report.md and logs/report.csv
+report-run:
+	$(WORKER) python -m core.run_report
