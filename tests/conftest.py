@@ -16,6 +16,8 @@ from sqlalchemy import URL, Engine, create_engine, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from core.config import get_settings  # noqa: E402
+
+pytest_plugins = ["tests.corpus"]
 from core.db.session import get_engine  # noqa: E402
 
 

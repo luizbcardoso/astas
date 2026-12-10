@@ -12,7 +12,7 @@ from core.data.tede import Tede
 from core.db.models import Paper, PaperProfile
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
-from core.model import grid
+from core.model import grid, labels
 
 USER_AGENT = "ASTAS research harvester (UFN)"
 
@@ -205,6 +205,36 @@ def topic_model(context: JobContext) -> None:
     context.log("topics.done", **context.metric["chosen"])
 
 
+def run_of(context: JobContext, session: Session) -> int:
+    """The job's `run`, or the chosen run of the latest topic model."""
+    run_id = context.params.get("run") or grid.latest_chosen(session)
+    if run_id is None:
+        raise ValueError("no topic model run yet: run the topics job first")
+    return int(run_id)
+
+
+def label_topics(context: JobContext) -> None:
+    """Codes by size and Portuguese and English labels of the topics of `run`."""
+    settings = client.primary("labels", think=True)
+    with Session(context.engine) as session, httpx.Client(timeout=1800) as http:
+        run_id = run_of(context, session)
+
+        def acceptable(content: str) -> bool:
+            found = labels.parse(content)
+            return found is not None and labels.acceptable(found)
+
+        def ask(system: str, prompt: str, seed: int) -> client.Answer:
+            context.check_cancel()
+            last = seed == labels.ATTEMPTS - 1  # the fallback answers only after the primary model's seeds
+            return client.ask(session, http, settings, system, prompt, labels.SCHEMA, seed,
+                              valid=acceptable if last else None)[0]
+
+        context.metric.update(labels.run(session, run_id, ask, settings.model))
+        session.commit()
+        client.release(http, settings)
+    context.log("labels.done", run=run_id, invalid=len(context.metric["invalid"]))
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
-                                "profiles": llm_profiles, "topics": topic_model}
+                                "profiles": llm_profiles, "topics": topic_model, "labels": label_topics}
