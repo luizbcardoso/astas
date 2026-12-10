@@ -3,7 +3,7 @@ import httpx
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
-from core.corpus import abstracts, dspace, tokens
+from core.corpus import abstracts, dspace, embeddings, tokens
 from core.corpus import run as corpus
 from core.data import clean, files, load, oai, pipeline, webcheck
 from core.data.programs import by_collection, load_config, sync_programs
@@ -132,5 +132,26 @@ def count_tokens(context: JobContext) -> None:
     context.log("tokens.done", works=context.metric["context"]["n"] if context.metric["context"] else 0)
 
 
+def embed(context: JobContext) -> None:
+    """Vectors of each work's English abstract: BGE-M3, SPECTER2 and the e5 instruction model."""
+    with Session(context.engine) as session:
+        def on_paper(done: int, total: int) -> None:
+            context.check_cancel()
+            context.progress(0.6 * done / total)
+
+        context.metric["bge-m3"] = embeddings.run(session, embeddings.BgeM3(), on_paper)
+        session.commit()
+        specter = embeddings.Short(*embeddings.SPECTER2, cls_pooling=True)
+        context.metric["specter2"] = embeddings.run_short(session, "specter2", embeddings.ABSTRACT, specter)
+        session.commit()
+        del specter
+        context.progress(0.8)
+        e5 = embeddings.Short(*embeddings.E5_INSTRUCT)
+        context.metric["e5-instruct"] = embeddings.run_short(session, "e5-instruct", embeddings.ABSTRACT, e5,
+                                                             embeddings.INSTRUCTION, embeddings.abstract_text)
+        session.commit()
+    context.log("embed.done", works=context.metric["bge-m3"]["embedded"])
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
-                                "extract": extract_texts, "tokens": count_tokens}
+                                "extract": extract_texts, "tokens": count_tokens, "embed": embed}

@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Boolean, Float, ForeignKey, Index, LargeBinary, SmallInteger, Text, func, literal_column, text
+from sqlalchemy import Boolean, Float, ForeignKey, Index, LargeBinary, SmallInteger, Text, func, text
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
 from core.db.base import PubBase, Snapshotted, WorkBase, ref, table_args
@@ -448,7 +448,7 @@ class PaperProfile(WorkBase):
 
 
 class Embedding(WorkBase):
-    """Every vector of every encoder, by the text it encodes (`input`); BGE-M3 vectors have an HNSW index."""
+    """Every vector of every encoder, by the text it encodes (`input`)."""
 
     __tablename__ = "embedding"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -460,12 +460,7 @@ class Embedding(WorkBase):
 
     @declared_attr.directive
     def __table_args__(cls):
-        return (
-            *table_args(cls, unique=(("paper_id", "model", "input"),)),
-            Index("embedding_bge_m3_hnsw", literal_column("(vector::vector(1024))").label("vector_1024"),
-                  postgresql_using="hnsw", postgresql_ops={"vector_1024": "vector_cosine_ops"},
-                  postgresql_where=text("model = 'bge-m3'")),
-        )
+        return table_args(cls, unique=(("paper_id", "model", "input"),))
 
 
 class Facet(FacetColumns, WorkBase):

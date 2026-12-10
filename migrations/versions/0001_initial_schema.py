@@ -268,8 +268,6 @@ def upgrade() -> None:
     sa.UniqueConstraint('paper_id', 'model', 'input', name=op.f('uq_embedding_paper_id_model_input')),
     schema='work'
     )
-    op.execute("CREATE INDEX embedding_bge_m3_hnsw ON work.embedding "
-               "USING hnsw ((vector::vector(1024)) vector_cosine_ops) WHERE model = 'bge-m3'")
     op.create_index(op.f('ix_embedding_paper_id'), 'embedding', ['paper_id'], unique=False, schema='work')
     op.create_table('facet',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -836,7 +834,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_facet_paper_id'), table_name='facet', schema='work')
     op.drop_table('facet', schema='work')
     op.drop_index(op.f('ix_embedding_paper_id'), table_name='embedding', schema='work')
-    op.execute("DROP INDEX work.embedding_bge_m3_hnsw")
     op.drop_table('embedding', schema='work')
     op.drop_index(op.f('ix_authorship_researcher_id'), table_name='authorship', schema='work')
     op.drop_index(op.f('ix_authorship_paper_id'), table_name='authorship', schema='work')
