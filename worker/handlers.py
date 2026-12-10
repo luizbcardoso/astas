@@ -9,11 +9,11 @@ from core.corpus import run as corpus
 from core.data import capes, clean, files, load, oai, pipeline, webcheck
 from core.data.programs import by_collection, load_config, sync_programs
 from core.data.tede import Tede
-from core.db.models import Paper, PaperProfile, Program
+from core.db.models import ModelRun, Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
 from core.model import facets, grid, labels, lines, reassign
-from core.openalex import classify, taxonomy
+from core.openalex import classify, taxonomy, trends
 from core.openalex.api import Api
 
 USER_AGENT = "ASTAS research harvester (UFN)"
@@ -355,9 +355,31 @@ def openalex_classify(context: JobContext) -> None:
                            "runs": found_runs})
 
 
+def runs_of(context: JobContext, session: Session) -> list[int]:
+    """The job's `runs`, else the runs later steps built on, else the chosen run of the latest topic model."""
+    runs = context.params.get("runs") or sorted(grid.protected(session, list(session.scalars(select(ModelRun.id)))))
+    return [int(r) for r in runs] or [run_of(context, session)]
+
+
+def openalex_trends(context: JobContext) -> None:
+    """World and Brazil yearly series for the OpenAlex footprint of every topic of the runs, and for the primary
+    OpenAlex topic of every program work and its subfield."""
+    with Session(context.engine) as session, http_client() as client:
+        runs = runs_of(context, session)
+        api = openalex_api(client)
+        footprints = {str(r): trends.footprint(session, r) for r in runs}
+        topics = sorted({t for f in footprints.values() for ts in f.values() for t in ts}
+                        | set(trends.program_topics(session, [p.id for p in grid.program_works(session)])))
+        totals = trends.fetch(session, api, topics)
+        session.commit()
+    context.metric.update({"runs": runs, "footprints": footprints, "topics": len(topics), "totals": totals,
+                           "calls": api.calls, "cost_usd": round(api.spent, 4)})
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
                                 "reassign": reassign_works, "facets": facet_works,
                                 "capes_lines": capes_lines, "lines": assign_lines,
-                                "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify}
+                                "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify,
+                                "openalex_trends": openalex_trends}

@@ -1,7 +1,6 @@
 """A program of 8 works on two clear themes, with the LLM and the encoders simulated, for the jobs built on a run."""
 import json
 
-import httpx
 import numpy as np
 import pytest
 from sqlalchemy import select
@@ -94,9 +93,6 @@ def corpus(db, monkeypatch):
     monkeypatch.setattr(client, "unload", lambda *args: None)
     monkeypatch.setattr(embeddings, "BgeM3", FakeEncoder)
     monkeypatch.setattr(embeddings, "Short", FakeEncoder)
-    real_client = httpx.Client
-    monkeypatch.setattr(handlers.httpx, "Client", lambda **kwargs: real_client(
-        transport=httpx.MockTransport(lambda request: httpx.Response(200, json={}))))
     yield db
 
 
