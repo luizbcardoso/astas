@@ -3,8 +3,9 @@ import httpx
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
-from core.data import oai, webcheck
-from core.data.programs import load_config, sync_programs
+from core.data import clean, files, load, oai, pipeline, webcheck
+from core.data.programs import by_collection, load_config, sync_programs
+from core.data.tede import Tede
 from core.jobs import Handler, JobContext
 
 USER_AGENT = "ASTAS research harvester (UFN)"
@@ -45,4 +46,61 @@ def web_check(context: JobContext) -> None:
     context.log("web_check.done", mismatches=context.metric["mismatches"])
 
 
-HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check}
+def clean_records(context: JobContext) -> None:
+    """Rebuilds the clean data from the harvested records, loads it and syncs the PDFs."""
+    audit = clean.Audit()
+    settings = get_settings()
+    with Session(context.engine) as session, http_client() as client:
+        records = pipeline.build_records(session, audit)
+        context.metric["cleaning"] = pipeline.cleaning_report(records, audit)
+        context.progress(0.1)
+        tede = Tede(session, client, webcheck.web_base(settings.tede_oai_url).removesuffix("/handle/UFN-BDTD"))
+        found = pipeline.unify_people(records, tede, audit)
+        session.commit()
+        context.metric["people"] = pipeline.people_report(found)
+        context.metric["typo_merges"] = [(r["given"], r["other"]) for r in found.typo_review
+                                         if r["decision"] == "merge"]
+        context.progress(0.5)
+        unique, duplicates = pipeline.deduplicate(records, found, tede, audit)
+        session.commit()
+        context.metric["dedup"] = pipeline.dedup_report(records, unique, duplicates)
+        context.metric["merge"] = {rule: audit.counts[rule] for rule in (
+            "merge_backfill", "merge_conflict", "merge_author_from_twin", "merge_author_from_pdf")}
+        context.progress(0.7)
+        names = {entry["collection"]: entry.get("former_names", []) + [entry["name_pt"]] for entry in load_config()}
+        dates = pipeline.dates_and_programs(records, unique, tede, names, audit)
+        context.metric["dates"] = dates
+        context.metric["tede_fetched"] = tede.fetched
+        context.progress(0.8)
+        sync_programs(session)
+        papers, ids = load.load_papers(session, unique, by_collection(session))
+        context.metric["load"] = {
+            **papers, **load.load_people(session, unique, found, ids),
+            "files": load.load_files(session, unique, ids),
+            "review": load.load_review(session, load.review_items(found, duplicates, dates, audit), ids),
+            "audit_events": load.load_audit(session, audit, context.id),
+        }
+        session.commit()
+        context.log("clean.loaded", papers=papers["loaded"])
+        context.metric["files"] = sync_pdfs(context, session, client)
+    context.metric["abstract_language_handles"] = [
+        (event["handle"], event["field"], event["detected"]) for event in audit.events
+        if event["rule"] == "abstract_language"]
+    context.metric["funding_dropped_values"] = [event["value"] for event in audit.events
+                                                if event["rule"] == "funding_dropped"]
+    context.log("clean.done", records=len(records))
+
+
+def sync_pdfs(context: JobContext, session: Session, client: httpx.Client) -> dict[str, int]:
+    def on_file(done: int, total: int) -> None:
+        context.progress(0.9 + 0.1 * done / total)
+        if done % 25 == 0:
+            session.commit()
+            context.log("files.progress", done=done, of=total)
+
+    counts = files.sync(session, client, context.check_cancel, on_file)
+    session.commit()
+    return counts
+
+
+HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records}
