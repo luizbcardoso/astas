@@ -12,6 +12,7 @@ from core.data.tede import Tede
 from core.db.models import Paper, PaperProfile
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
+from core.model import grid
 
 USER_AGENT = "ASTAS research harvester (UFN)"
 
@@ -190,6 +191,20 @@ def llm_profiles(context: JobContext) -> None:
     context.log("profiles.done", works=context.metric["works"])
 
 
+def topic_model(context: JobContext) -> None:
+    """The configured topic model over its range of settings and seeds, the chosen run marked. The params `text`,
+    `method`, `clustering`, `embedding`, `settings` and `seeds` override the configuration for one run."""
+    params = context.params
+    model = grid.Model.configured(**{name: params.get(name, "") for name in ("text", "method", "clustering",
+                                                                               "embedding")})
+    settings = tuple(params["settings"]) if params.get("settings") else None
+    seeds = tuple(params.get("seeds", grid.SEEDS))
+    with Session(context.engine) as session:
+        context.metric.update(grid.run(session, model, settings, seeds, context.check_cancel, context.log))
+        session.commit()
+    context.log("topics.done", **context.metric["chosen"])
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
-                                "profiles": llm_profiles}
+                                "profiles": llm_profiles, "topics": topic_model}

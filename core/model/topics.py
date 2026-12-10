@@ -31,7 +31,8 @@ def _bertopic(data: Matrix, clusterer: Any, seed: int) -> Any:
     from umap import UMAP
 
     fixed = CountVectorizer(tokenizer=str.split, token_pattern=None, lowercase=False, vocabulary=data.vocabulary)
-    reducer = UMAP(n_neighbors=15, n_components=5, min_dist=0.0, metric="cosine", random_state=seed)
+    reducer = UMAP(n_neighbors=15, n_components=5, min_dist=0.0, metric="cosine", random_state=seed,
+                   compatibility_layout=True)
     return BERTopic(umap_model=reducer, hdbscan_model=clusterer, language="multilingual", vectorizer_model=fixed,
                     top_n_words=TOP_WORDS)
 
