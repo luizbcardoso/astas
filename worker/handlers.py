@@ -1,5 +1,6 @@
 """The job kinds the worker runs, each a thin handler over `core`."""
 import httpx
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
@@ -8,7 +9,9 @@ from core.corpus import run as corpus
 from core.data import clean, files, load, oai, pipeline, webcheck
 from core.data.programs import by_collection, load_config, sync_programs
 from core.data.tede import Tede
+from core.db.models import Paper, PaperProfile
 from core.jobs import Handler, JobContext
+from core.llm import client, profile, profiles
 
 USER_AGENT = "ASTAS research harvester (UFN)"
 
@@ -153,5 +156,40 @@ def embed(context: JobContext) -> None:
     context.log("embed.done", works=context.metric["bge-m3"]["embedded"])
 
 
+def llm_profiles(context: JobContext) -> None:
+    """The LLM's research-theme profile of every work with a full version, then its BGE-M3 and e5 vectors."""
+    settings = client.primary("profile", think=True)
+    with Session(context.engine) as session, httpx.Client(timeout=1800) as http:
+        def ask(work: profiles.Work) -> client.Answer:
+            context.check_cancel()
+            answer, _ = client.ask(session, http, settings, profile.INSTRUCTIONS, work.context, profile.SCHEMA,
+                                   valid=lambda content: profile.parse(content) is not None)
+            session.commit()
+            return answer
+
+        def on_work(done: int, total: int) -> None:
+            context.progress(0.9 * done / total)
+            if done % 10 == 0:
+                context.log("profiles.progress", done=done, of=total)
+
+        context.metric.update(profiles.run(session, ask, on_work))
+        session.commit()
+        client.release(http, settings)
+        texts = dict(session.execute(select(PaperProfile.paper_id, PaperProfile.text)).all())
+
+        def text_of(paper: Paper) -> str | None:
+            return texts.get(paper.id)
+
+        bge = embeddings.Short(embeddings.REPOSITORY, embeddings.REVISION)
+        context.metric["vectors"] = {
+            "bge-m3": embeddings.run_short(session, "bge-m3", embeddings.PROFILE, bge, "", text_of),
+            "e5-instruct": embeddings.run_short(session, "e5-instruct", embeddings.PROFILE,
+                                                embeddings.Short(*embeddings.E5_INSTRUCT), embeddings.INSTRUCTION,
+                                                text_of)}
+        session.commit()
+    context.log("profiles.done", works=context.metric["works"])
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
-                                "extract": extract_texts, "tokens": count_tokens, "embed": embed}
+                                "extract": extract_texts, "tokens": count_tokens, "embed": embed,
+                                "profiles": llm_profiles}

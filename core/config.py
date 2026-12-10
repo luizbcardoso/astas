@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, ValidationError, model_validator
+from pydantic import SecretStr, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -32,7 +32,6 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama", "deepseek", "openai_compatible"] = "ollama"
     ollama_url: str = "http://host.docker.internal:11434"
     ollama_model: str = "qwen3:14b"
-    ollama_num_ctx: int = Field(default=16384, ge=2048)
     deepseek_api_key: SecretStr | None = None
     deepseek_model: str = "deepseek-flash"
     llm_api_base_url: str | None = None
