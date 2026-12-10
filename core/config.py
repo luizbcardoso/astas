@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import SecretStr, ValidationError, model_validator
+from pydantic import Field, SecretStr, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -31,6 +31,7 @@ class Settings(BaseSettings):
 
     openalex_api_key: SecretStr | None = None
     openalex_route: Literal["gpu", "api"] = "gpu"
+    literature_max_tokens: int = Field(default=512, ge=64, le=8192)
 
     llm_provider: Literal["ollama", "deepseek", "openai_compatible"] = "ollama"
     ollama_url: str = "http://host.docker.internal:11434"

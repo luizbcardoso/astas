@@ -57,3 +57,13 @@ def test_provider_without_its_key(env):
     env.setenv("LLM_FALLBACK", "openai_compatible")
     with pytest.raises(ConfigError, match="LLM_FALLBACK=openai_compatible needs LLM_API_BASE_URL, LLM_API_KEY"):
         load_settings()
+
+
+def test_literature_reads_512_tokens_unless_told_otherwise(env):
+    env.delenv("LITERATURE_MAX_TOKENS", raising=False)
+    assert load_settings().literature_max_tokens == 512
+    env.setenv("LITERATURE_MAX_TOKENS", "256")
+    assert load_settings().literature_max_tokens == 256
+    env.setenv("LITERATURE_MAX_TOKENS", "10")
+    with pytest.raises(ConfigError):
+        load_settings()

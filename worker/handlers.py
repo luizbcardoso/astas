@@ -13,7 +13,7 @@ from core.db.models import ModelRun, Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
 from core.model import facets, grid, labels, lines, reassign
-from core.openalex import classify, sdg, taxonomy, trends
+from core.openalex import classify, literature, sdg, taxonomy, trends
 from core.openalex.api import Api
 
 USER_AGENT = "ASTAS research harvester (UFN)"
@@ -411,10 +411,64 @@ def sdg_classify(context: JobContext) -> None:
         "diversity": sdg.diversity(goal_sets)})
 
 
+def related_literature(context: JobContext) -> None:
+    """The top 10 OpenAlex articles of every topic of the runs and of every program work, scored with `weights`
+    (cosine, BM25, topic overlap), with the reason. API answers and the articles' vectors are kept."""
+    from collections import Counter
+
+    a, b, c = (float(w) for w in context.params.get("weights") or literature.WEIGHTS)
+    weights = (a, b, c)
+    with Session(context.engine) as session, http_client() as client:
+        runs = runs_of(context, session)
+        api = openalex_api(client)
+        papers = grid.program_works(session)
+        vectors = literature.program_vectors(session, papers)
+        topics = {r: literature.topic_queries(session, r, vectors) for r in runs}
+        works = literature.work_queries(session, papers, vectors)
+        queries = [q for qs in topics.values() for q in qs] + works
+
+        def on_query(done: int, total: int) -> None:
+            context.check_cancel()
+            context.progress(0.8 * done / total)
+
+        found = literature.collect(session, api, queries, on_query)
+        pool = {i: c for f in found.values() for i, c in f.items()}
+        model = literature.vector_model()
+        candidate_vectors = literature.stored_vectors(session, list(pool), model)
+        new = [i for i in pool if i not in candidate_vectors]
+
+        def on_part(done: int, total: int) -> None:
+            context.check_cancel()
+            context.progress(0.8 + 0.15 * done / total)
+            context.log("literature.encoded", done=done, of=total)
+
+        encoded = literature.encode_missing(pool, candidate_vectors, literature.bge_encoder(), on_part) if new else 0
+        literature.keep_vectors(session, {i: candidate_vectors[i] for i in new}, model)
+        stored = 0
+        program_of = {p.id: p.program_id for p in papers}
+        for run_id in runs:
+            literature.clear(session, run_id)
+            program_id = session.get(ModelRun, run_id).program_id  # type: ignore[union-attr]
+            own = [q for q in works if program_of.get(q.paper_id or 0) == program_id]
+            for query in topics[run_id] + own:
+                f = literature.features(query, found[query.key], candidate_vectors)
+                stored += literature.store(session, run_id, query, found[query.key], f, weights)
+        session.commit()
+    context.metric.update({
+        "runs": runs, "weights": list(weights), "stored": stored, "candidates": len(pool), "encoded": encoded,
+        "calls": api.calls, "cost_usd": round(api.spent, 4),
+        "topics": {q.key: {"candidates": len(found[q.key]),
+                           "by_source": dict(Counter(s for c in found[q.key].values() for s in c.sources))}
+                   for qs in topics.values() for q in qs},
+        "works": {"queries": len(works), "candidates_min": min((len(found[q.key]) for q in works), default=0),
+                  "candidates_mean": round(sum(len(found[q.key]) for q in works) / max(len(works), 1), 1)}})
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
                                 "reassign": reassign_works, "facets": facet_works,
                                 "capes_lines": capes_lines, "lines": assign_lines,
                                 "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify,
-                                "openalex_trends": openalex_trends, "sdg": sdg_classify}
+                                "openalex_trends": openalex_trends, "sdg": sdg_classify,
+                                "literature": related_literature}
