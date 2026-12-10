@@ -11,7 +11,9 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
+COPY alembic.ini ./
 COPY core core
+COPY migrations migrations
 
 FROM base AS test
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --group cpu --group model --no-install-project
