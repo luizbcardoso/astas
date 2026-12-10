@@ -3,6 +3,8 @@ import httpx
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
+from core.corpus import abstracts, dspace
+from core.corpus import run as corpus
 from core.data import clean, files, load, oai, pipeline, webcheck
 from core.data.programs import by_collection, load_config, sync_programs
 from core.data.tede import Tede
@@ -49,12 +51,11 @@ def web_check(context: JobContext) -> None:
 def clean_records(context: JobContext) -> None:
     """Rebuilds the clean data from the harvested records, loads it and syncs the PDFs."""
     audit = clean.Audit()
-    settings = get_settings()
     with Session(context.engine) as session, http_client() as client:
         records = pipeline.build_records(session, audit)
         context.metric["cleaning"] = pipeline.cleaning_report(records, audit)
         context.progress(0.1)
-        tede = Tede(session, client, webcheck.web_base(settings.tede_oai_url).removesuffix("/handle/UFN-BDTD"))
+        tede = tede_for(session, client)
         found = pipeline.unify_people(records, tede, audit)
         session.commit()
         context.metric["people"] = pipeline.people_report(found)
@@ -103,4 +104,25 @@ def sync_pdfs(context: JobContext, session: Session, client: httpx.Client) -> di
     return counts
 
 
-HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records}
+def tede_for(session: Session, client: httpx.Client) -> Tede:
+    return Tede(session, client, webcheck.web_base(get_settings().tede_oai_url).removesuffix("/handle/UFN-BDTD"))
+
+
+def extract_texts(context: JobContext) -> None:
+    """The final version of each work, its sections and the source of its English abstract."""
+    with Session(context.engine) as session, http_client() as client:
+        def on_paper(done: int, total: int) -> None:
+            context.progress(done / total)
+            if done % 25 == 0:
+                session.commit()
+                context.log("extract.progress", done=done, of=total)
+
+        tede = tede_for(session, client)
+        context.metric.update(corpus.run(session, context.check_cancel, on_paper, dspace.from_tede(session, tede)))
+        context.metric["abstract_en"] = abstracts.run(session)
+        session.commit()
+    context.log("extract.done", papers=context.metric["papers"])
+
+
+HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
+                                "extract": extract_texts}
