@@ -2,7 +2,7 @@ import sys
 
 from fastapi import FastAPI
 
-from api.routes import public
+from api.routes import dashboard, public
 from core.config import ConfigError, get_settings
 
 try:
@@ -12,6 +12,7 @@ except ConfigError as error:
 
 app = FastAPI(title="ASTAS", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(public.routes)
+app.include_router(dashboard.routes)
 
 
 @app.get("/api/health")
