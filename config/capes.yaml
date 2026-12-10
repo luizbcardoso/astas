@@ -1,0 +1,49 @@
+# The CAPES catalogue of theses and dissertations (open data, CC-BY), source of each work's research line
+# (NM_LINHA_PESQUISA). Dataset pages: https://dadosabertos.capes.gov.br/group/catalogo-de-teses-e-dissertacoes-brasil
+# Resource URLs read from the portal's CKAN API (package_show) on 2026-12-08; one CSV per base year, Latin-1, `;`.
+# The catalogue's columns: data dictionary https://metadados.capes.gov.br/index.php/catalog/336 (2021-2024).
+# `institution` is the CAPES code of UFN, the first 8 characters of each of its program codes.
+# `programs` maps a TEDE collection to its CAPES program codes, read from the catalogue (CD_PROGRAMA, NM_PROGRAMA);
+# PPGECIMAT has two: the professional master's (001P1) and the academic master's and doctorate (003P4).
+institution: "42039010"
+programs:
+  "280": ["42039010002P8"]  # NANOCIÊNCIAS
+  "355": ["42039010001P1", "42039010003P4"]  # ENSINO DE CIÊNCIAS E MATEMÁTICA
+  "449": ["42039010005P7"]  # CIÊNCIAS DA SAÚDE E DA VIDA
+  "450": ["42039010004P0"]  # SAÚDE MATERNO INFANTIL
+  "451": ["42039010006P3"]  # ENSINO DE HUMANIDADES E LINGUAGENS
+resources:
+  - year: 2008  # 1987-a-2012-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/b59bd607-7422-4b37-bedc-0e6c1b96bee2/resource/62d40710-1f7d-4415-b7a0-40f069c4b035/download/dados_2008.csv
+  - year: 2009  # 1987-a-2012-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/b59bd607-7422-4b37-bedc-0e6c1b96bee2/resource/6606dc23-4a6b-4bc0-991c-4d29691ed307/download/dados_2009.csv
+  - year: 2010  # 1987-a-2012-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/b59bd607-7422-4b37-bedc-0e6c1b96bee2/resource/859ea6a8-2967-4856-bd18-fdeaa7220ccb/download/dados_2010.csv
+  - year: 2011  # 1987-a-2012-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/b59bd607-7422-4b37-bedc-0e6c1b96bee2/resource/e37189cd-204c-43ad-8d8d-9ba3821336b0/download/dados_2011.csv
+  - year: 2012  # 1987-a-2012-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/b59bd607-7422-4b37-bedc-0e6c1b96bee2/resource/14fe8b64-b861-42dc-92a2-be603e925e21/download/dados_2012.csv
+  - year: 2013  # catalogo-de-teses-e-dissertacoes-de-2013-a-2016
+    url: https://dadosabertos.capes.gov.br/dataset/4b0780eb-5ba4-48d4-8d6a-0b77c56f2fd7/resource/49155638-ffc6-4782-a3ca-489bb4345324/download/br-capes-btd-2013a2016-2017-12-01_2013.csv
+  - year: 2014  # catalogo-de-teses-e-dissertacoes-de-2013-a-2016
+    url: https://dadosabertos.capes.gov.br/dataset/4b0780eb-5ba4-48d4-8d6a-0b77c56f2fd7/resource/bf1a79a5-ac49-44e8-b4a5-eca30fb48174/download/br-capes-btd-2013a2016-2017-12-01_2014.csv
+  - year: 2015  # catalogo-de-teses-e-dissertacoes-de-2013-a-2016
+    url: https://dadosabertos.capes.gov.br/dataset/4b0780eb-5ba4-48d4-8d6a-0b77c56f2fd7/resource/e4e2325f-6638-42b3-b801-03c418970a9e/download/br-capes-btd-2013a2016-2017-12-01_2015.csv
+  - year: 2016  # catalogo-de-teses-e-dissertacoes-de-2013-a-2016
+    url: https://dadosabertos.capes.gov.br/dataset/4b0780eb-5ba4-48d4-8d6a-0b77c56f2fd7/resource/7403d9ac-0e71-4539-bc44-8d7aa7b8f452/download/br-capes-btd-2013a2016-2017-12-01_2016.csv
+  - year: 2017  # 2017-2020-catalogo-de-teses-e-dissertacoes-da-capes
+    url: https://dadosabertos.capes.gov.br/dataset/36d1c92c-f9e0-4da1-a4f0-633e6ebefe03/resource/902bd63b-137f-4090-89e9-cab94f12c41d/download/br-capes-btd-2017-2024-08-19.csv
+  - year: 2018  # 2017-2020-catalogo-de-teses-e-dissertacoes-da-capes
+    url: https://dadosabertos.capes.gov.br/dataset/36d1c92c-f9e0-4da1-a4f0-633e6ebefe03/resource/638668a6-07da-4c7e-8aab-9044ae3cc753/download/br-capes-btd-2018-2024-08-19.csv
+  - year: 2019  # 2017-2020-catalogo-de-teses-e-dissertacoes-da-capes
+    url: https://dadosabertos.capes.gov.br/dataset/36d1c92c-f9e0-4da1-a4f0-633e6ebefe03/resource/8f4f2bce-2744-460a-8f14-f1648c7a16df/download/br-capes-btd-2019-2025-04-29.csv
+  - year: 2020  # 2017-2020-catalogo-de-teses-e-dissertacoes-da-capes
+    url: https://dadosabertos.capes.gov.br/dataset/36d1c92c-f9e0-4da1-a4f0-633e6ebefe03/resource/e37df31a-f250-4405-8b21-ca7e5c7c1696/download/br-capes-btd-2020-2024-08-19.csv
+  - year: 2021  # 2021-a-2024-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/dbb9b83e-7779-4b99-89d2-1ff8099f36f6/resource/068003e4-196c-41f4-8c35-1f7c94b4e55c/download/br-capes-btd-2021-2025-03-31.csv
+  - year: 2022  # 2021-a-2024-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/dbb9b83e-7779-4b99-89d2-1ff8099f36f6/resource/78f73608-6f5e-463c-ba79-0bff4f8a578d/download/br-capes-btd-2022-2025-03-31.csv
+  - year: 2023  # 2021-a-2024-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/dbb9b83e-7779-4b99-89d2-1ff8099f36f6/resource/b69baf26-8d02-4c10-ba39-7e9ab799e6ed/download/br-capes-btd-2023-2025-03-31.csv
+  - year: 2024  # 2021-a-2024-catalogo-de-teses-e-dissertacoes-brasil
+    url: https://dadosabertos.capes.gov.br/dataset/dbb9b83e-7779-4b99-89d2-1ff8099f36f6/resource/87133ba7-ac99-4d87-966e-8f580bc96231/download/br-capes-btd-2024-2025-12-01.csv

@@ -6,13 +6,13 @@ from sqlalchemy.orm import Session
 from core.config import get_settings
 from core.corpus import abstracts, dspace, embeddings, tokens
 from core.corpus import run as corpus
-from core.data import clean, files, load, oai, pipeline, webcheck
+from core.data import capes, clean, files, load, oai, pipeline, webcheck
 from core.data.programs import by_collection, load_config, sync_programs
 from core.data.tede import Tede
-from core.db.models import Paper, PaperProfile
+from core.db.models import Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
-from core.model import facets, grid, labels, reassign
+from core.model import facets, grid, labels, lines, reassign
 
 USER_AGENT = "ASTAS research harvester (UFN)"
 
@@ -270,7 +270,43 @@ def facet_works(context: JobContext) -> None:
     context.log("facets.done", run=run_id, works=context.metric["works"])
 
 
+def capes_lines(context: JobContext) -> None:
+    """The research lines of the CAPES catalogue (`config/capes.yaml`) and the line of each work it lists."""
+    with Session(context.engine) as session, httpx.Client(timeout=httpx.Timeout(120, read=600)) as http:
+        context.metric.update(capes.run(session, http))
+        session.commit()
+    context.log("capes_lines.done", rows=context.metric["rows"],
+                matched={p["program"]: p["matched"] for p in context.metric["programs"]})
+
+
+def assign_lines(context: JobContext) -> None:
+    """The LLM's research line for each work the catalogue has no line for, in the programs marked to process."""
+    settings = client.primary("lines", think=True)
+    with Session(context.engine) as session, httpx.Client(timeout=1800) as http:
+        programs = session.scalars(select(Program).where(Program.process_enabled).order_by(Program.id)).all()
+
+        def ask(system: str, prompt: str, schema: dict) -> client.Answer:
+            context.check_cancel()
+            return client.ask(session, http, settings, system, prompt, schema, 0, valid=client.is_json)[0]
+
+        reports = []
+        for position, program in enumerate(programs):
+
+            def on_work(done: int, total: int, position: int = position) -> None:
+                context.progress((position + done / total) / len(programs))
+                if done % 10 == 0:
+                    session.commit()
+                    context.log("lines.progress", done=done, of=total)
+
+            reports.append(lines.run(session, program, ask, on_work))
+        session.commit()
+        client.release(http, settings)
+    context.metric["programs"] = reports
+    context.log("lines.done", asked=sum(r.get("asked", 0) for r in reports))
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
-                                "reassign": reassign_works, "facets": facet_works}
+                                "reassign": reassign_works, "facets": facet_works,
+                                "capes_lines": capes_lines, "lines": assign_lines}

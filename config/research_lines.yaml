@@ -1,0 +1,52 @@
+# How each program's research lines are shown on the dashboard. The names come from the CAPES
+# catalogue of theses and dissertations (NM_LINHA_PESQUISA), in capitals in some years; `pt` writes them in sentence
+# case and `en` is an English rendering written for the dashboard, not an official CAPES name.
+# Keyed by TEDE collection, then by the catalogue's name as written there (matched without accents, case or a final
+# stop). A line missing here is shown in sentence case in both languages.
+"280":  # PPGNano
+  DESENVOLVIMENTO E CARACTERIZAÇÃO DE SISTEMAS BIOATIVOS E NANOESTRUTURADOS:
+    pt: Desenvolvimento e caracterização de sistemas bioativos e nanoestruturados
+    en: Development and characterization of bioactive and nanostructured systems
+  MODELAGEM E SIMULAÇÃO DE BIOSSISTEMAS E NANOMATERIAIS:
+    pt: Modelagem e simulação de biossistemas e nanomateriais
+    en: Modeling and simulation of biosystems and nanomaterials
+"355":  # PPGECIMAT
+  ENSINO E APRENDIZAGEM DE CIÊNCIAS E MATEMÁTICA:
+    pt: Ensino e aprendizagem de ciências e matemática
+    en: Science and mathematics teaching and learning
+  FORMAÇÃO DE PROFESSORES DE CIÊNCIAS E MATEMÁTICA:
+    pt: Formação de professores de ciências e matemática
+    en: Science and mathematics teacher education
+  Trabalho Pedagógico e Ensino de Física:
+    pt: Trabalho pedagógico e ensino de física
+    en: Pedagogical work and physics teaching
+  Trabalho Pedagógico e Ensino de Matemática:
+    pt: Trabalho pedagógico e ensino de matemática
+    en: Pedagogical work and mathematics teaching
+  Trabalho Pedagógico e Suas Repercussões no Ensino de Física:
+    pt: Trabalho pedagógico e suas repercussões no ensino de física
+    en: Pedagogical work and its effects on physics teaching
+  Trabalho Pedagógico e Suas Repercussões no Ensino de Matemática:
+    pt: Trabalho pedagógico e suas repercussões no ensino de matemática
+    en: Pedagogical work and its effects on mathematics teaching
+"449":  # PPGCSV
+  PESQUISA TRANSLACIONAL EM SAÚDE:
+    pt: Pesquisa translacional em saúde
+    en: Translational health research
+  PESQUISA EM PRÁTICAS DE EDUCAÇÃO E ATENÇÃO INTEGRAL À SAÚDE:
+    pt: Pesquisa em práticas de educação e atenção integral à saúde
+    en: Research on education practices and comprehensive health care
+"450":  # PPGSMI
+  ATENÇÃO INTEGRAL À SAÚDE MATERNA, NEONATAL E INFANTIL:
+    pt: Atenção integral à saúde materna, neonatal e infantil
+    en: Comprehensive maternal, neonatal and child health care
+  ORGANIZAÇÃO E GESTÃO DA REDE DE ATENÇÃO À SAÚDE MATERNO INFANTIL:
+    pt: Organização e gestão da rede de atenção à saúde materno-infantil
+    en: Organization and management of the maternal and child health care network
+"451":  # PPGEHL
+  ENSINO E PRÁTICAS DOCENTES:
+    pt: Ensino e práticas docentes
+    en: Teaching and teaching practices
+  ENSINO, EPISTEMOLOGIAS E FORMAÇÃO DOCENTE:
+    pt: Ensino, epistemologias e formação docente
+    en: Teaching, epistemologies and teacher education
