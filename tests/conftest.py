@@ -1,7 +1,9 @@
 """Tests run against a real PostgreSQL with pgvector, in throwaway databases on the Compose `db` service."""
 import os
+import tempfile
 
 os.environ["POSTGRES_DB"] = "astas_test"
+os.environ["LOG_DIR"] = tempfile.mkdtemp(prefix="astas-logs-")
 os.environ["ADMIN_SETUP_TOKEN"] = "test-setup-code"
 os.environ["PUBLIC_ORIGIN"] = "http://localhost:8080"
 

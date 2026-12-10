@@ -8,6 +8,28 @@ x-python: &python
     - "host.docker.internal:host-gateway"
   restart: unless-stopped
 
+x-worker: &worker
+  <<: *python
+  # Files land in the mounted folders owned by the host user, not root
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  volumes:
+    - ./media:/app/media
+    - ./models:/app/models
+    - ./logs:/app/logs
+  environment:
+    POSTGRES_HOST: db
+    # The host user has no home inside the image; the Hugging Face cache goes to the mounted models/ folder
+    HOME: /tmp
+    HF_HOME: /app/models/huggingface
+  depends_on:
+    db: {condition: service_healthy}
+  healthcheck:
+    test: ["CMD", "python", "-m", "worker", "healthy"]
+    interval: 15s
+    timeout: 5s
+    retries: 3
+    start_period: 20s
+
 services:
   db:
     image: pgvector/pgvector:0.8.7-pg18-trixie
@@ -23,6 +45,24 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+
+  # The worker of the machine, chosen by COMPOSE_PROFILES in .env: gpu or cpu
+  worker-gpu:
+    <<: *worker
+    profiles: [gpu]
+    build: {context: ., dockerfile: docker/python.Dockerfile, target: worker-gpu}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  worker-cpu:
+    <<: *worker
+    profiles: [cpu]
+    build: {context: ., dockerfile: docker/python.Dockerfile, target: worker-cpu}
 
   test:
     <<: *python

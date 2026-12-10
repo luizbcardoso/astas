@@ -15,7 +15,18 @@ COPY alembic.ini ./
 COPY core core
 COPY migrations migrations
 
+FROM base AS worker-cpu
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --group cpu --group model --no-install-project
+COPY worker worker
+CMD ["python", "-m", "worker", "run"]
+
+FROM base AS worker-gpu
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --group gpu --group model --no-install-project
+COPY worker worker
+CMD ["python", "-m", "worker", "run"]
+
 FROM base AS test
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --group cpu --group model --no-install-project
+COPY worker worker
 COPY tests tests
 CMD ["pytest"]
