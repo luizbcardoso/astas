@@ -1,0 +1,36 @@
+name: astas
+
+x-python: &python
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  restart: unless-stopped
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  test:
+    <<: *python
+    profiles: [test]
+    build: {context: ., dockerfile: docker/python.Dockerfile, target: test}
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+
+volumes:
+  pgdata:
