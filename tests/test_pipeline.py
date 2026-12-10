@@ -42,6 +42,8 @@ def tede(request: httpx.Request) -> httpx.Response:
                                   "<repositoryName>Teste</repositoryName><granularity>YYYY-MM-DDThh:mm:ssZ</granularity>"
                                   "</Identify></OAI-PMH>")
         return httpx.Response(200, text=list_records(RECORDS, size=len(RECORDS)))
+    if "/browse" in path:
+        return httpx.Response(200, text="Mostrando resultados 1 a 20 de 5" if "/280/" in path else "")
     return httpx.Response(404)
 
 
@@ -58,3 +60,8 @@ def simulated(monkeypatch, tmp_path):
 def test_harvest_stores_every_record(db, simulated):
     harvested = run_job(db.get_bind(), handlers.harvest, {"mode": "full"})
     assert harvested["new"] == 5 and harvested["identify"]["repositoryName"] == "Teste"
+
+
+def test_web_check_compares_the_counts(db, simulated):
+    run_job(db.get_bind(), handlers.harvest, {"mode": "full"})
+    assert run_job(db.get_bind(), handlers.web_check)["collections"]["280"] == {"oai": 5, "web": 5}

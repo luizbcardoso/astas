@@ -62,7 +62,7 @@ def run_job(engine: Engine, handler, params: dict | None = None) -> dict:
     from core.jobs import JobContext
 
     with engine.begin() as connection:
-        job_id = connection.execute(Job.__table__.insert().values(kind="test", status="running")
+        job_id = connection.execute(Job.__table__.insert().values(kind="test", status="queued")
                                     .returning(Job.id)).scalar_one()
     context = JobContext(engine, job_id, "test", params or {})
     handler(context)

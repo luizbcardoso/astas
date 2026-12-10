@@ -3,8 +3,8 @@ import httpx
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
-from core.data import oai
-from core.data.programs import sync_programs
+from core.data import oai, webcheck
+from core.data.programs import load_config, sync_programs
 from core.jobs import Handler, JobContext
 
 USER_AGENT = "ASTAS research harvester (UFN)"
@@ -35,4 +35,14 @@ def harvest(context: JobContext) -> None:
         raise RuntimeError(f"incomplete harvest: {result.received} of {result.complete_list_size}")
 
 
-HANDLERS: dict[str, Handler] = {"harvest": harvest}
+def web_check(context: JobContext) -> None:
+    """Each collection's OAI-PMH count against the TEDE web listing."""
+    collections = [entry["collection"] for entry in load_config()]
+    with Session(context.engine) as session, http_client() as client:
+        report = webcheck.compare(session, client, get_settings().tede_oai_url, collections)
+    context.metric["collections"] = report
+    context.metric["mismatches"] = sum(entry["oai"] != entry["web"] for entry in report.values())
+    context.log("web_check.done", mismatches=context.metric["mismatches"])
+
+
+HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check}
