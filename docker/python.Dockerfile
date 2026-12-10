@@ -16,6 +16,11 @@ COPY config config
 COPY core core
 COPY migrations migrations
 
+FROM base AS api
+COPY api api
+EXPOSE 8000
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn api.main:app --host 0.0.0.0 --port 8000 --no-access-log"]
+
 FROM base AS worker-cpu
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --group cpu --group model --no-install-project
 COPY worker worker
@@ -28,6 +33,7 @@ CMD ["python", "-m", "worker", "run"]
 
 FROM base AS test
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --group cpu --group model --no-install-project
+COPY api api
 COPY worker worker
 COPY tests tests
 CMD ["pytest"]

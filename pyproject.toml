@@ -82,7 +82,7 @@ addopts = "-q"
 
 [tool.mypy]
 python_version = "3.12"
-files = ["core", "worker", "migrations/env.py"]
+files = ["core", "api", "worker", "migrations/env.py"]
 plugins = ["pydantic.mypy"]
 check_untyped_defs = true
 no_implicit_optional = true
@@ -96,7 +96,7 @@ module = ["torch", "sentence_transformers", "pypdfium2", "gensim.*", "sklearn.*"
 ignore_missing_imports = true
 
 [tool.coverage.run]
-source = ["core", "worker"]
+source = ["core", "api", "worker"]
 branch = true
 
 [tool.coverage.report]
