@@ -13,6 +13,8 @@ from core.db.models import Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
 from core.model import facets, grid, labels, lines, reassign
+from core.openalex import taxonomy
+from core.openalex.api import Api
 
 USER_AGENT = "ASTAS research harvester (UFN)"
 
@@ -305,8 +307,26 @@ def assign_lines(context: JobContext) -> None:
     context.log("lines.done", asked=sum(r.get("asked", 0) for r in reports))
 
 
+def openalex_api(client: httpx.Client) -> Api:
+    key = get_settings().openalex_api_key
+    return Api(client, key.get_secret_value() if key else None)
+
+
+def openalex_taxonomy(context: JobContext) -> None:
+    """OpenAlex's four levels of topics; fails when a level's rows differ from the API's count."""
+    with Session(context.engine) as session, http_client() as client:
+        api = openalex_api(client)
+        counts = taxonomy.load(session, api)
+        session.commit()
+    context.metric.update({"levels": counts, "calls": api.calls, "cost_usd": round(api.spent, 4)})
+    wrong = {level: c for level, c in counts.items() if c["loaded"] != c["api_count"]}
+    if wrong:
+        raise RuntimeError(f"taxonomy counts differ from the API: {wrong}")
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
                                 "reassign": reassign_works, "facets": facet_works,
-                                "capes_lines": capes_lines, "lines": assign_lines}
+                                "capes_lines": capes_lines, "lines": assign_lines,
+                                "openalex_taxonomy": openalex_taxonomy}
