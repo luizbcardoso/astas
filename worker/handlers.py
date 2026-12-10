@@ -12,7 +12,7 @@ from core.data.tede import Tede
 from core.db.models import ModelRun, Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
-from core.model import facets, grid, labels, lines, reassign
+from core.model import facets, grid, labels, lines, reassign, similar
 from core.openalex import classify, literature, sdg, taxonomy, trends
 from core.openalex.api import Api
 
@@ -464,6 +464,13 @@ def related_literature(context: JobContext) -> None:
                   "candidates_mean": round(sum(len(found[q.key]) for q in works) / max(len(works), 1), 1)}})
 
 
+def similar_works(context: JobContext) -> None:
+    """The 5 most similar works of each work and the 2D map of `run`."""
+    with Session(context.engine) as session:
+        context.metric.update(similar.run(session, run_of(context, session)))
+        session.commit()
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
@@ -471,4 +478,4 @@ HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "cle
                                 "capes_lines": capes_lines, "lines": assign_lines,
                                 "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify,
                                 "openalex_trends": openalex_trends, "sdg": sdg_classify,
-                                "literature": related_literature}
+                                "literature": related_literature, "similar": similar_works}
