@@ -1,0 +1,25 @@
+# The 17 UN Sustainable Development Goals predicted by the OpenAlex classifier.
+# name_pt: Brazilian adaptation by Ipea, https://www.ipea.gov.br/ods/ (checked 2026-12-01)
+# name_en: as returned by the OpenAlex API, https://api.openalex.org/sdgs (checked 2026-12-01)
+# short_pt / short_en: short label for the tags ("ODS 13 · Clima"); the full name goes in visually hidden text (aria-label on a plain span is not reliably read).
+# color: official colour from the UN guidelines (Sep 2023), p. 43 onwards,
+#   https://www.un.org/sustainabledevelopment/wp-content/uploads/2023/09/E_SDG_Guidelines_Sep20238.pdf
+# Brazil's SDG 18 is not predicted by the model and is not listed.
+sdgs:
+  - {id: 1, short_pt: "Pobreza", short_en: "Poverty", name_pt: "Erradicação da Pobreza", name_en: "No poverty", color: "#E5243B"}
+  - {id: 2, short_pt: "Fome", short_en: "Hunger", name_pt: "Fome Zero e Agricultura Sustentável", name_en: "Zero hunger", color: "#DDA63A"}
+  - {id: 3, short_pt: "Saúde", short_en: "Health", name_pt: "Saúde e Bem-estar", name_en: "Good health and well-being", color: "#4C9F38"}
+  - {id: 4, short_pt: "Educação", short_en: "Education", name_pt: "Educação de Qualidade", name_en: "Quality education", color: "#C5192D"}
+  - {id: 5, short_pt: "Gênero", short_en: "Gender", name_pt: "Igualdade de Gênero", name_en: "Gender equality", color: "#FF3A21"}
+  - {id: 6, short_pt: "Água", short_en: "Water", name_pt: "Água Potável e Saneamento", name_en: "Clean water and sanitation", color: "#26BDE2"}
+  - {id: 7, short_pt: "Energia", short_en: "Energy", name_pt: "Energia Acessível e Limpa", name_en: "Affordable and clean energy", color: "#FCC30B"}
+  - {id: 8, short_pt: "Trabalho", short_en: "Work", name_pt: "Trabalho Decente e Crescimento Econômico", name_en: "Decent work and economic growth", color: "#A21942"}
+  - {id: 9, short_pt: "Indústria e inovação", short_en: "Industry and innovation", name_pt: "Indústria, Inovação e Infraestrutura", name_en: "Industry, innovation and infrastructure", color: "#FD6925"}
+  - {id: 10, short_pt: "Desigualdades", short_en: "Inequalities", name_pt: "Redução das Desigualdades", name_en: "Reduced inequalities", color: "#DD1367"}
+  - {id: 11, short_pt: "Cidades", short_en: "Cities", name_pt: "Cidades e Comunidades Sustentáveis", name_en: "Sustainable cities and communities", color: "#FD9D24"}
+  - {id: 12, short_pt: "Consumo e produção", short_en: "Consumption and production", name_pt: "Consumo e Produção Sustentáveis", name_en: "Responsible consumption and production", color: "#BF8B2E"}
+  - {id: 13, short_pt: "Clima", short_en: "Climate", name_pt: "Ação Contra a Mudança Global do Clima", name_en: "Climate action", color: "#3F7E44"}
+  - {id: 14, short_pt: "Vida na água", short_en: "Life below water", name_pt: "Vida na Água", name_en: "Life below water", color: "#0A97D9"}
+  - {id: 15, short_pt: "Vida terrestre", short_en: "Life on land", name_pt: "Vida Terrestre", name_en: "Life on land", color: "#56C02B"}
+  - {id: 16, short_pt: "Paz e instituições", short_en: "Peace and institutions", name_pt: "Paz, Justiça e Instituições Eficazes", name_en: "Peace, justice, and strong institutions", color: "#00689D"}
+  - {id: 17, short_pt: "Parcerias", short_en: "Partnerships", name_pt: "Parcerias e Meios de Implementação", name_en: "Partnerships for the goals", color: "#19486A"}

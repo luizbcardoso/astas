@@ -13,7 +13,7 @@ from core.db.models import ModelRun, Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
 from core.model import facets, grid, labels, lines, reassign
-from core.openalex import classify, taxonomy, trends
+from core.openalex import classify, sdg, taxonomy, trends
 from core.openalex.api import Api
 
 USER_AGENT = "ASTAS research harvester (UFN)"
@@ -376,10 +376,45 @@ def openalex_trends(context: JobContext) -> None:
                            "calls": api.calls, "cost_usd": round(api.spent, 4)})
 
 
+def sdg_classify(context: JobContext) -> None:
+    """The 17 SDG scores of every program work with an English abstract, `runs` times, each run in its own process;
+    the mean is stored. By default 3 runs on a GPU, whose kernels may differ between processes, and 1 on a CPU,
+    where the runs repeat exactly. Consistency, coverage and diversity go to the result."""
+    import numpy as np
+
+    runs = int(context.params.get("runs", 3 if embeddings.device() == "cuda" else 1))
+    with Session(context.engine) as session:
+        context.metric["goals"] = sdg.load_goals(session)
+        papers = grid.program_works(session)
+        with_text = [p for p in papers if p.abstract_en]
+        if not with_text or runs < 1:
+            raise ValueError("no program work with an English abstract, or `runs` below 1")
+        texts = [sdg.work_text(" ".join(p.title.split()), p.abstract_en) for p in with_text]
+        head = sdg.Head.load()
+        found = []
+        for number in range(runs):
+            context.check_cancel()
+            found.append(head.scores(sdg.embed_in_process(texts)))
+            context.progress((number + 1) / runs)
+            context.log("sdg.run", run=number, works=len(texts))
+        mean = np.mean(found, axis=0)
+        context.metric["stored_rows"] = sdg.store(session, {p.id: list(row) for p, row in zip(with_text, mean,
+                                                                                              strict=True)})
+        session.commit()
+    goal_sets = [sdg.tags(row) for row in mean]
+    context.metric.update({
+        "model_version": head.version, "runs": runs, "works": len(papers), "with_text": len(with_text),
+        "consistency": sdg.consistency(found),
+        "coverage": {"with_text": len(with_text) / len(papers), "with_goal": sum(map(bool, goal_sets)) / len(papers),
+                     "goals_per_work": sum(map(len, goal_sets)) / len(with_text) if with_text else 0.0,
+                     "with_goal_at_0.5": sum(bool(sdg.tags(r, sdg.DASHBOARD_CUT)) for r in mean) / len(papers)},
+        "diversity": sdg.diversity(goal_sets)})
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
                                 "reassign": reassign_works, "facets": facet_works,
                                 "capes_lines": capes_lines, "lines": assign_lines,
                                 "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify,
-                                "openalex_trends": openalex_trends}
+                                "openalex_trends": openalex_trends, "sdg": sdg_classify}

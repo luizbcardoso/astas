@@ -1,4 +1,4 @@
-.PHONY: ci up down lock hooks test-image lint typecheck test audit-python secrets dockerfiles openalex-classifier
+.PHONY: ci up down lock hooks test-image lint typecheck test audit-python secrets dockerfiles openalex-classifier openalex-sdgs
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -50,7 +50,17 @@ secrets:
 dockerfiles:
 	for file in docker/*.Dockerfile; do docker run --rm -i $(HADOLINT_IMAGE) hadolint - < $$file || exit 1; done
 
+# OpenAlex SDG classifier v1.0.0, pinned: https://github.com/ourresearch/openalex-sdgs
+SDGS_COMMIT := 359e75f275653aad146577bf856c3029e7d5157c
+
 # The OpenAlex topic classifier v2 into models/, each file checked against the release's sha256 (about 17 GB; only
 # the GPU route uses it)
 openalex-classifier:
 	$(WORKER) python -m core.openalex.classify
+
+# The SDG classifier at its pinned commit into models/, then its own check against the release's published scores
+openalex-sdgs:
+	test -d models/openalex-sdgs || git clone -q https://github.com/ourresearch/openalex-sdgs.git models/openalex-sdgs
+	git -C models/openalex-sdgs fetch -q --depth 1 origin $(SDGS_COMMIT) && git -C models/openalex-sdgs checkout -q $(SDGS_COMMIT)
+	docker compose --profile $(PROFILE) run --rm --no-deps $(AS_ME) -w /app/models/openalex-sdgs worker-$(PROFILE) \
+		python -m classifier.head --check
