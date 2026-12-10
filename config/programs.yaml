@@ -1,0 +1,96 @@
+# The five UFN graduate programs found in the TEDE. The collection decides the program; former_names are the
+# historic values of dc.publisher.program seen in each collection (harvest of 2026-11-13), used by
+# the program x collection check. Slugs are fixed and give the public URL /dashboard/{slug}.
+# Acronyms: the official program e-mails (ppgXXX@ufn.edu.br). Checked on 2026-12-02; the UFN program pages
+# are rendered by script, so dates and descriptions come from the UFN documents and news pages below.
+# `process_by_default` only sets the admin's "process" switch when the program is first created.
+# `validated: true` marks a program whose dashboard was validated with its community: no neutral notice.
+# `founded` is the year (or day) the first course started; `founded_note` says what the date means.
+programs:
+  - collection: "280"
+    slug: ppgnano
+    logo:
+      on_light: brand/programs/ppgnano-horizontal-on-light.svg
+      on_dark: brand/programs/ppgnano-horizontal-on-dark.svg
+      vertical_on_light: brand/programs/ppgnano-vertical-on-light.svg
+      vertical_on_dark: brand/programs/ppgnano-vertical-on-dark.svg
+    acronym: PPGNano
+    validated: true
+    process_by_default: true  # only the first copy into the database; then the admin decides (Programas)
+    name_pt: Programa de Pós-Graduação em Nanociências
+    name_en: Graduate Program in Nanosciences
+    description_pt: Mestrado e doutorado acadêmicos em Nanociências, nas fronteiras da Física, da Química e da Biologia. Criado em 2006, foi o primeiro programa da área na América Latina; o doutorado começou em 2012.
+    description_en: Academic master's and doctorate in Nanosciences, at the borders of Physics, Chemistry and Biology. Created in 2006, it was the first program of the field in Latin America; the doctorate began in 2012.
+    founded: "2006"
+    founded_note: master's started in 2006, doctorate in 2012
+    email: ppgnano@ufn.edu.br
+    sources:
+      - https://site.ufn.edu.br/pagina/workshop-em-nanociencias-celebra-20-anos-do-ppg-da-ufn-e-reune-pesquisadores-de-cinco-paises
+      - https://editora.ufn.edu.br/index.php/1/catalog/download/31/34/158?inline=1
+      - https://www.ufn.edu.br//Arquivos/vue/Edital/34bc79cd-3a3f-40a8-a0e6-51a3ee90054a.pdf
+    former_names:
+      - Mestrado Acadêmico em Nanociências
+      - Programa de Pós-Graduação em Nanociências
+  - collection: "355"
+    slug: ppgecimat
+    acronym: PPGECIMAT
+    name_pt: Programa de Pós-Graduação em Ensino de Ciências e Matemática
+    name_en: Graduate Program in Science and Mathematics Teaching
+    description_pt: Mestrado profissional, mestrado acadêmico e doutorado em Ensino de Ciências e Matemática. Começou em março de 2004 como Mestrado Profissionalizante em Ensino de Física e de Matemática, o primeiro stricto sensu da instituição.
+    description_en: Professional master's, academic master's and doctorate in Science and Mathematics Teaching. It began in March 2004 as a professional master's in Physics and Mathematics Teaching, the institution's first stricto sensu course.
+    founded: "2004-03"
+    founded_note: professional master's started in March 2004
+    email: ppgecimat@ufn.edu.br
+    sources:
+      - https://editora.ufn.edu.br/index.php/1/catalog/download/31/34/158?inline=1
+      - https://rbpg.capes.gov.br/rbpg/article/download/26/23/56
+      - https://periodicos.ufn.edu.br/index.php/VIDYA/issue/view/9
+    former_names:
+      - Mestrado Profissionalizante em Ensino de Física e Matemática
+      - Mestrado Profissional em Ensino de Ciências e Matemática
+      - Programa de Pós-Graduação em Ensino de Ciências e Matemática
+  - collection: "449"
+    slug: ppgcsv
+    acronym: PPGCSV
+    name_pt: Mestrado em Ciências da Saúde e da Vida
+    name_en: Master's in Health and Life Sciences
+    description_pt: Mestrado presencial em Ciências da Saúde e da Vida, para graduados das áreas da saúde e afins. Recomendado pela CAPES em dezembro de 2015, com aulas desde março de 2016.
+    description_en: In-person master's in Health and Life Sciences for graduates of health and related fields. Recommended by CAPES in December 2015, with classes since March 2016.
+    founded: "2016-03-01"
+    founded_note: classes started on 2016-03-01; CAPES recommendation on 2015-12-11 (a UFN blog post says 2017; the timeline is more specific)
+    email: ppgcsv@ufn.edu.br
+    sources:
+      - https://www.ufn.edu.br/site/institucional/linha-do-tempo
+      - https://www.ufn.edu.br/site/blog/conheca-o-mestrado-em-ciencias-da-saude-da-ufn
+    former_names:
+      - Mestrado em Ciências da Saúde e da Vida
+  - collection: "450"
+    slug: ppgsmi
+    acronym: PPGSMI
+    name_pt: Mestrado Profissional em Saúde Materno Infantil
+    name_en: Professional Master Degree in Mother and Child Health
+    description_pt: Mestrado profissional que qualifica profissionais da saúde para o cuidado integral da mulher, do recém-nascido e da criança. Recomendado pela CAPES em março de 2015.
+    description_en: Professional master's that prepares health professionals for comprehensive care of women, newborns and children. Recommended by CAPES in March 2015.
+    founded: "2015-03-26"
+    founded_note: CAPES recommendation on 2015-03-26 (Parecer CNE/CES 46/2016); the start of classes is not stated
+    email: ppgsmi@ufn.edu.br
+    sources:
+      - https://www.ufn.edu.br/site/franciscan-university/education-overview/professional-master-degree-in-mother-and-child-health
+      - https://www.ufn.edu.br/site/ensino/mestrado/mestrado-profissional-saude-materno-infantil
+    former_names:
+      - Mestrado Profissional em Saúde Materno Infantil
+  - collection: "451"
+    slug: ppgehl
+    acronym: PPGEHL
+    name_pt: Mestrado Acadêmico em Ensino de Humanidades e Linguagens
+    name_en: Academic Master's in Humanities and Languages Teaching
+    description_pt: Mestrado e doutorado em Ensino de Humanidades e Linguagens. O mestrado foi recomendado pela CAPES em dezembro de 2015 e começou em março de 2016.
+    description_en: Master's and doctorate in Humanities and Languages Teaching. The master's was recommended by CAPES in December 2015 and began in March 2016.
+    founded: "2016-03-01"
+    founded_note: master's classes started on 2016-03-01; CAPES recommendation on 2015-12-11
+    email: ppgehl@ufn.edu.br
+    sources:
+      - https://www.ufn.edu.br/site/institucional/linha-do-tempo
+      - https://site.ufn.edu.br/pagina/mestrado-em-ensino-de-humanidades-e-linguagens
+    former_names:
+      - Mestrado Acadêmico em Ensino de Humanidades e Linguagens
