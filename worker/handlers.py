@@ -13,7 +13,7 @@ from core.db.models import Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
 from core.model import facets, grid, labels, lines, reassign
-from core.openalex import taxonomy
+from core.openalex import classify, taxonomy
 from core.openalex.api import Api
 
 USER_AGENT = "ASTAS research harvester (UFN)"
@@ -324,9 +324,40 @@ def openalex_taxonomy(context: JobContext) -> None:
         raise RuntimeError(f"taxonomy counts differ from the API: {wrong}")
 
 
+def openalex_classify(context: JobContext) -> None:
+    """OpenAlex topics of the program's works: OPENALEX_ROUTE `gpu` runs the local 8-bit classifier `runs` times (to
+    check it repeats) and sends what it cannot classify to the API; `api` uses only the API."""
+    route = context.params.get("route", get_settings().openalex_route)
+    runs = int(context.params.get("runs", 1)) if route == "gpu" else 1
+    with Session(context.engine) as session, http_client() as client:
+        papers = [p for p in grid.program_works(session) if p.abstract_en]
+        works = [(p.handle, " ".join(p.title.split()), p.abstract_en or "") for p in papers]
+        api = openalex_api(client) if get_settings().openalex_api_key else None
+        if route == "api" and api is None:
+            raise ValueError("OPENALEX_ROUTE=api needs OPENALEX_API_KEY")
+        local = classify.load() if route == "gpu" else None
+        found_runs = []
+        found: dict[str, tuple[str, classify.Scored]] = {}
+        for number in range(runs):
+            def on_batch(done: int, number: int = number) -> None:
+                context.check_cancel()
+                context.progress((number + done / len(works)) / runs)
+
+            last = number == runs - 1  # the API is paid: only the run that is stored asks it
+            found = classify.classify(session, works, local, api if last else None, on_batch=on_batch)
+            found_runs.append({h: [source, topics] for h, (source, topics) in found.items()})
+            context.log("openalex_classify.run", run=number, works=len(found))
+        context.metric["stored_rows"] = classify.store(session, {p.handle: p.id for p in papers}, found)
+        session.commit()
+    context.metric.update({"route": route, "works": len(works), "classified": len(found),
+                           "sources": {s: sum(v[0] == s for v in found.values()) for s in ("local", "api")},
+                           "api_calls": api.calls if api else 0, "cost_usd": round(api.spent, 4) if api else 0.0,
+                           "runs": found_runs})
+
+
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
                                 "extract": extract_texts, "tokens": count_tokens, "embed": embed,
                                 "profiles": llm_profiles, "topics": topic_model, "labels": label_topics,
                                 "reassign": reassign_works, "facets": facet_works,
                                 "capes_lines": capes_lines, "lines": assign_lines,
-                                "openalex_taxonomy": openalex_taxonomy}
+                                "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify}

@@ -1,4 +1,4 @@
-.PHONY: ci up down lock hooks test-image lint typecheck test audit-python secrets dockerfiles
+.PHONY: ci up down lock hooks test-image lint typecheck test audit-python secrets dockerfiles openalex-classifier
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -6,6 +6,10 @@ HADOLINT_IMAGE := hadolint/hadolint:v2.15.1
 AS_ME := --user "$$(id -u):$$(id -g)" -e HOME=/tmp
 TEST := docker compose --profile test run --rm --no-deps test
 TEST_DB := docker compose --profile test run --rm test
+# The worker of COMPOSE_PROFILES in .env (gpu or cpu), for the setup steps that run on either machine
+PROFILE := $(shell sed -n 's/^COMPOSE_PROFILES=//p' .env 2>/dev/null | tr -d ' "' | cut -d, -f1)
+PROFILE := $(if $(PROFILE),$(PROFILE),gpu)
+WORKER := docker compose --profile $(PROFILE) run --rm --no-deps $(AS_ME) worker-$(PROFILE)
 
 # Everything the GitHub workflow runs, in the same order
 ci: lint typecheck test audit-python secrets dockerfiles
@@ -45,3 +49,8 @@ secrets:
 
 dockerfiles:
 	for file in docker/*.Dockerfile; do docker run --rm -i $(HADOLINT_IMAGE) hadolint - < $$file || exit 1; done
+
+# The OpenAlex topic classifier v2 into models/, each file checked against the release's sha256 (about 17 GB; only
+# the GPU route uses it)
+openalex-classifier:
+	$(WORKER) python -m core.openalex.classify
