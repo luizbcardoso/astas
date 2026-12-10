@@ -54,3 +54,16 @@ def db(engine: Engine) -> Iterator[Session]:
             "WHERE schemaname IN ('work', 'pub')"
         )).scalar_one()
         connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
+def run_job(engine: Engine, handler, params: dict | None = None) -> dict:
+    """Runs one handler as the worker would, on a job row of its own, and returns its result."""
+    from core.db.models import Job
+    from core.jobs import JobContext
+
+    with engine.begin() as connection:
+        job_id = connection.execute(Job.__table__.insert().values(kind="test", status="running")
+                                    .returning(Job.id)).scalar_one()
+    context = JobContext(engine, job_id, "test", params or {})
+    handler(context)
+    return context.metric
