@@ -13,13 +13,14 @@ from typing import Any
 
 from core.config import get_settings
 
-SECRET_WORDS = ("password", "token", "secret", "api_key", "cookie")
+SECRET_WORDS = ("password", "secret", "api_key", "cookie")
 CURRENT_FILE: ContextVar[Path | None] = ContextVar("log_file", default=None)
 
 
 def redact(fields: dict[str, Any]) -> dict[str, Any]:
-    return {name: "***" if any(word in name.lower() for word in SECRET_WORDS) else value
-            for name, value in fields.items()}
+    """Masks fields named like secrets; a count such as `prompt_tokens` stays, a `setup_token` does not."""
+    return {name: "***" if any(word in name.lower() for word in SECRET_WORDS) or name.lower().endswith("token")
+            else value for name, value in fields.items()}
 
 
 def job_file(job_id: int, kind: str) -> Path:

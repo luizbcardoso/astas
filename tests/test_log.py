@@ -71,10 +71,10 @@ def test_timed_logs_errors_and_reraises(capsys):
 
 
 def test_secrets_are_redacted(capsys):
-    log_event("admin.setup", password="hunter2hunter2", setup_token="abc", email="a@b.c")
+    log_event("admin.setup", password="hunter2hunter2", setup_token="abc", email="a@b.c", prompt_tokens=900)
     [record] = lines(capsys)
     assert record["password"] == "***" and record["setup_token"] == "***"
-    assert record["email"] == "a@b.c"
+    assert record["email"] == "a@b.c" and record["prompt_tokens"] == 900
 
 
 def test_portuguese_text_stays_readable(capsys):
