@@ -3,6 +3,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from core import publication
 from core.config import get_settings
 from core.corpus import abstracts, dspace, embeddings, tokens
 from core.corpus import run as corpus
@@ -220,6 +221,8 @@ def label_topics(context: JobContext) -> None:
     settings = client.primary("labels", think=True)
     with Session(context.engine) as session, httpx.Client(timeout=1800) as http:
         run_id = run_of(context, session)
+        if publication.frozen_run(session, run_id):
+            raise ValueError("the run is in a frozen snapshot: its labels are locked")
 
         def acceptable(content: str) -> bool:
             found = labels.parse(content)
@@ -467,8 +470,20 @@ def related_literature(context: JobContext) -> None:
 def similar_works(context: JobContext) -> None:
     """The 5 most similar works of each work and the 2D map of `run`."""
     with Session(context.engine) as session:
-        context.metric.update(similar.run(session, run_of(context, session)))
+        run_id = run_of(context, session)
+        if publication.frozen_run(session, run_id):
+            raise ValueError("the run is in a frozen snapshot: its map is locked")
+        context.metric.update(similar.run(session, run_id))
         session.commit()
+
+
+def publish_run(context: JobContext) -> None:
+    """Copies `run` of `program_id` into `pub` as a new snapshot and makes it live."""
+    with Session(context.engine) as session:
+        snapshot = publication.publish(session, int(context.params["program_id"]), run_of(context, session))
+        session.commit()
+        context.metric.update({"snapshot": snapshot.id, "version": snapshot.version,
+                               "counts": snapshot.manifest["counts"]})
 
 
 HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "clean": clean_records,
@@ -478,4 +493,5 @@ HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "cle
                                 "capes_lines": capes_lines, "lines": assign_lines,
                                 "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify,
                                 "openalex_trends": openalex_trends, "sdg": sdg_classify,
-                                "literature": related_literature, "similar": similar_works}
+                                "literature": related_literature, "similar": similar_works,
+                                "publish": publish_run}
