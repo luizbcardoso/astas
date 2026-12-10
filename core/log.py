@@ -1,10 +1,12 @@
-"""One JSON line per action, with `action`, `metric` and `seconds`: on stdout and, when given, appended to a file
-under LOG_DIR, which keeps the record after the containers are gone."""
+"""One JSON line per action, with `action`, `metric` and `seconds`: on stdout and appended to a file under LOG_DIR,
+which keeps the record after the containers are gone. Inside a job, every event goes to the job's file
+(`job_log`), so a call deep in `core` is recorded without passing the file along."""
 import json
 import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -12,6 +14,7 @@ from typing import Any
 from core.config import get_settings
 
 SECRET_WORDS = ("password", "token", "secret", "api_key", "cookie")
+CURRENT_FILE: ContextVar[Path | None] = ContextVar("log_file", default=None)
 
 
 def redact(fields: dict[str, Any]) -> dict[str, Any]:
@@ -39,11 +42,22 @@ def log_event(action: str, metric: dict[str, Any] | None = None, seconds: float 
     line = json.dumps(record, ensure_ascii=False, default=str)
     sys.stdout.write(line + "\n")
     sys.stdout.flush()
+    to = to or CURRENT_FILE.get()
     if to is not None:
         to.parent.mkdir(parents=True, exist_ok=True)
         with to.open("a", encoding="utf-8") as file:
             file.write(line + "\n")
     return line
+
+
+@contextmanager
+def job_log(path: Path) -> Iterator[None]:
+    """Every event logged inside the block, in this thread, also goes to `path`."""
+    token = CURRENT_FILE.set(path)
+    try:
+        yield
+    finally:
+        CURRENT_FILE.reset(token)
 
 
 @contextmanager

@@ -3,7 +3,7 @@ import json
 import pytest
 
 from core.config import get_settings
-from core.log import daily_file, job_file, log_event, timed
+from core.log import daily_file, job_file, job_log, log_event, timed
 
 
 @pytest.fixture(autouse=True)
@@ -37,6 +37,14 @@ def test_the_line_is_also_appended_to_the_file(log_dir):
     log_event("job.finished", seconds=2.0, to=path)
     assert path == log_dir / "jobs" / "7-harvest.jsonl"
     assert [json.loads(line)["action"] for line in path.read_text().splitlines()] == ["job.started", "job.finished"]
+
+
+def test_inside_a_job_every_event_goes_to_its_file(log_dir):
+    path = job_file(8, "embed")
+    with job_log(path):
+        log_event("llm.call", {"cost_usd": 0.001})
+    log_event("outside")
+    assert [json.loads(line)["action"] for line in path.read_text().splitlines()] == ["llm.call"]
 
 
 def test_admin_actions_go_to_a_file_per_day(log_dir):

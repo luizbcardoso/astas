@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
-from core.log import job_file, log_event
+from core.log import job_file, job_log, log_event
 from core.machine import machine
 
 STALL_SECONDS = 60
@@ -43,8 +43,7 @@ class JobContext:
 
     def log(self, action: str, metric: dict[str, Any] | None = None, seconds: float | None = None,
             **fields: Any) -> None:
-        line = log_event(action, metric, seconds, job_file(self.id, self.kind), job_id=self.id, **fields)
-        self.append_log(line)
+        self.append_log(log_event(action, metric, seconds, job_file(self.id, self.kind), job_id=self.id, **fields))
 
     def progress(self, fraction: float) -> None:
         with self.engine.begin() as connection:
@@ -129,7 +128,8 @@ def execute(engine: Engine, job_id: int, handlers: dict[str, Handler],
     try:
         if kind not in handlers:
             raise LookupError(f"unknown job kind {kind!r}")
-        handlers[kind](context)
+        with job_log(job_file(job_id, kind)):
+            handlers[kind](context)
     except Cancelled:
         status = "cancelled"
     except Exception as failure:
