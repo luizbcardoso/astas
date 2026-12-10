@@ -1,0 +1,32 @@
+# TEDE stores most PPGNano titles in capitals (200 of 244). The dashboard shows them in sentence case:
+# everything lower case, the first letter upper case, then each term below restored as written here. Terms are
+# matched whole and case-insensitively, longest first. Titles not wholly in capitals are kept as they are.
+# Spelling is never changed; the original title stays in work.paper and in search.
+terms:
+  # acronyms and codes
+  - ATRA
+  - BALB/c
+  - C-S-H
+  - C57BL/6
+  - COVID-19
+  - COVID
+  - DNA
+  - HER2
+  - NTCPM
+  - Orch OR
+  - PLA/PCL
+  - PubMed
+  - SARS-CoV-2
+  # proper names
+  - Alzheimer
+  - Wistar
+  # species and botanical authority
+  - Candida spp
+  - Eucalyptus globulus
+  - Lavandula dentata
+  - Listeria monocytogenes
+  - Piper dilatatum Rich
+  - Pseudomonas aeruginosa
+  # letters that name a thing
+  - raios X
+  - vitamina E
