@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal, Self
 
-from pydantic import SecretStr, ValidationError
+from pydantic import Field, SecretStr, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -27,6 +28,29 @@ class Settings(BaseSettings):
     tede_metadata_prefix: str = "xoai"
 
     log_dir: str = "logs"
+
+    llm_provider: Literal["ollama", "deepseek", "openai_compatible"] = "ollama"
+    ollama_url: str = "http://host.docker.internal:11434"
+    ollama_model: str = "qwen3:14b"
+    ollama_num_ctx: int = Field(default=16384, ge=2048)
+    deepseek_api_key: SecretStr | None = None
+    deepseek_model: str = "deepseek-flash"
+    llm_api_base_url: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_api_model: str | None = None
+    llm_fallback: Literal["none", "deepseek", "openai_compatible"] = "none"
+
+    @model_validator(mode="after")
+    def provider_needs_its_keys(self) -> Self:
+        needed = {
+            "deepseek": ["deepseek_api_key"],
+            "openai_compatible": ["llm_api_base_url", "llm_api_key", "llm_api_model"],
+        }
+        for variable, provider in (("LLM_PROVIDER", self.llm_provider), ("LLM_FALLBACK", self.llm_fallback)):
+            missing = [name.upper() for name in needed.get(provider, []) if getattr(self, name) is None]
+            if missing:
+                raise ValueError(f"{variable}={provider} needs {', '.join(missing)}")
+        return self
 
     def database_url(self, database: str | None = None) -> URL:
         return URL.create(

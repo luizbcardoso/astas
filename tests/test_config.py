@@ -12,6 +12,8 @@ REQUIRED = {
 
 @pytest.fixture
 def env(monkeypatch):
+    for name in ("LLM_PROVIDER", "LLM_FALLBACK", "DEEPSEEK_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     for name, value in REQUIRED.items():
         monkeypatch.setenv(name, value)
     return monkeypatch
@@ -45,3 +47,13 @@ def test_wrong_value_shows_what_was_received(env):
 
 def test_password_never_printed(env):
     assert "secret" not in repr(load_settings())
+
+
+def test_provider_without_its_key(env):
+    env.setenv("LLM_PROVIDER", "deepseek")
+    with pytest.raises(ConfigError, match="LLM_PROVIDER=deepseek needs DEEPSEEK_API_KEY"):
+        load_settings()
+    env.setenv("LLM_PROVIDER", "ollama")
+    env.setenv("LLM_FALLBACK", "openai_compatible")
+    with pytest.raises(ConfigError, match="LLM_FALLBACK=openai_compatible needs LLM_API_BASE_URL, LLM_API_KEY"):
+        load_settings()
