@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     tede_oai_url: str
     tede_metadata_prefix: str = "xoai"
 
+    log_dir: str = "logs"
+
     def database_url(self, database: str | None = None) -> URL:
         return URL.create(
             "postgresql+psycopg",
