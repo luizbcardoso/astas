@@ -33,6 +33,8 @@ x-worker: &worker
     - ./media:/app/media
     - ./models:/app/models
     - ./logs:/app/logs
+    # Results of each execution (make results) and the labels another execution reassigns from
+    - ./data:/app/data
   environment:
     <<: *run
     POSTGRES_HOST: db

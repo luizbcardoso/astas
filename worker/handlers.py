@@ -249,11 +249,22 @@ def label_topics(context: JobContext) -> None:
 
 
 def reassign_works(context: JobContext) -> None:
-    """Every work of `run` reassigned from the labels by the LLM, reasoning off: the labels' accuracy and kappa."""
+    """Every work of `run` reassigned from the labels by this execution's LLM, reasoning off: the labels' accuracy and
+    kappa. With `labels_file` (written by `make results` in another execution, e.g.
+    data/results/r1/labels-profile.json), the labels and topics are that execution's: the cross reassignment."""
+    import json
+    from pathlib import Path
+
     settings = client.primary("reassign", num_predict=64)
     with Session(context.engine) as session, httpx.Client(timeout=600) as http:
-        run_id = run_of(context, session)
-        total = sum(len(papers) for papers in labels.members(session, run_id).values())
+        if context.params.get("labels_file"):
+            path = Path(context.params["labels_file"])
+            given = json.loads(path.read_text(encoding="utf-8"))
+            context.metric["cross"] = {"labels_file": str(path), "from_execution": given.get("execution"),
+                                       "from_text": given.get("text"), "from_run": given["run_id"]}
+        else:
+            given = reassign.labels_of(session, run_of(context, session))
+        total = len(given["members"])
         done = 0
 
         def ask(system: str, prompt: str, schema: dict) -> client.Answer:
@@ -267,11 +278,13 @@ def reassign_works(context: JobContext) -> None:
             if done % 50 == 0:
                 session.commit()
 
-        context.metric.update(reassign.run(session, run_id, ask, on_work))
+        context.metric.update(reassign.reassign(session, given, ask, on_work))
         context.metric["model"] = settings.model
+        context.metric["provider"] = settings.provider
         session.commit()
         client.release(http, settings)
-    context.log("reassign.done", run=run_id, accuracy=round(context.metric["accuracy"], 3))
+    context.log("reassign.done", run=given["run_id"], cross="cross" in context.metric,
+                accuracy=round(context.metric["accuracy"], 3))
 
 
 def facet_works(context: JobContext) -> None:

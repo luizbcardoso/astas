@@ -5,6 +5,7 @@ Cohen's kappa, AMI and recall per topic.
 """
 import json
 from collections.abc import Callable
+from typing import Any
 
 from sklearn.metrics import adjusted_mutual_info_score, cohen_kappa_score
 from sqlalchemy import select
@@ -52,20 +53,37 @@ def measures(truth: dict[str, str], answers: dict[str, str]) -> dict:
             "recall": recall}
 
 
-def run(session: Session, run_id: int, ask: Ask, on_work: Callable[[], None] | None = None) -> dict:
+def labels_of(session: Session, run_id: int) -> dict[str, Any]:
+    """A run's labels and each work's topic by handle: what another execution needs to reassign from them (the
+    cross reassignment). Handles are the same in every execution, which start from the same common database."""
     topics = session.scalars(select(Topic).where(Topic.run_id == run_id).order_by(Topic.code)).all()
-    codes = [t.code for t in topics]
-    names = [t.label.get("en") or ", ".join(t.terms[:3]) for t in topics]
     groups = labels.members(session, run_id)
-    by_paper = {paper: topic.code for topic in topics for paper in groups.get(topic.id, [])}
-    papers = session.scalars(select(Paper).where(Paper.id.in_(by_paper)).order_by(Paper.id)).all()
-    truth = {p.handle: by_paper[p.id] for p in papers}
-    given = {}
+    handles = dict(session.execute(select(Paper.id, Paper.handle)).all())
+    return {"run_id": run_id,
+            "topics": [{"code": t.code, "label": t.label.get("en") or ", ".join(t.terms[:3])} for t in topics],
+            "members": {handles[paper]: t.code for t in topics for paper in groups.get(t.id, [])}}
+
+
+def reassign(session: Session, given: dict[str, Any], ask: Ask, on_work: Callable[[], None] | None = None) -> dict:
+    """Every work of `given` (labels_of) reassigned from its labels; measures against its topics."""
+    codes = [t["code"] for t in given["topics"]]
+    names = [t["label"] for t in given["topics"]]
+    truth = dict(given["members"])
+    papers = session.scalars(select(Paper).where(Paper.handle.in_(truth)).order_by(Paper.id)).all()
+    missing = sorted(set(truth) - {p.handle for p in papers})
+    if missing:
+        raise ValueError(f"{len(missing)} works of the labels are not in this database, e.g. {missing[:3]}")
+    answers = {}
     for paper in papers:
         answer = ask(INSTRUCTIONS, prompt(paper.title, paper.abstract_en or "", names), schema(len(codes)))
         picked = parse(answer.content, len(codes))
-        given[paper.handle] = codes[picked - 1] if picked else UNPARSED
+        answers[paper.handle] = codes[picked - 1] if picked else UNPARSED
         if on_work:
             on_work()
-    return {"run": run_id, "labels": dict(zip(codes, names, strict=True)), **measures(truth, given),
-            "answers": {"truth": truth, "model": given}}
+    return {"run": given["run_id"], "labels": dict(zip(codes, names, strict=True)), **measures(truth, answers),
+            "answers": {"truth": truth, "model": answers}}
+
+
+def run(session: Session, run_id: int, ask: Ask, on_work: Callable[[], None] | None = None) -> dict:
+    """The run's own reassignment: by the LLM of this execution, from the run's labels."""
+    return reassign(session, labels_of(session, run_id), ask, on_work)
