@@ -8,6 +8,7 @@ not run on CUDA, or a CPU execution whose jobs did, is refused.
 """
 import csv
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -764,11 +765,25 @@ class Comparison:
         return {"devices": devices, "decisions": self.decisions, "criteria": CRITERIA}
 
 
+# How the Markdown tables, read in the documents, name what the CSVs keep under the code's names
+NAMES = {"r1": "GPU 1", "r2": "GPU 2", "r3": "GPU 3", "cpu": "CPU", "metadata": "metadados",
+         "profile_metadata": "perfil dos metadados", "profile": "perfil do PDF", "abstract-nmf": "NMF K=10 (abstract)",
+         "summary": "resumo da IA", "nan": "—"}
+DECIMAL = re.compile(r"(?<![\w.])(-?\d+)\.(\d+)(?![\w.])")
+EXECUTION = re.compile(r"\b(r[123]|cpu)\b")
+
+
+def readable(text: str) -> str:
+    """A cell or title for a reader: plain names, the decimal comma; codes like T10476 and file names kept."""
+    text = NAMES.get(text, text)
+    return DECIMAL.sub(r"\1,\2", EXECUTION.sub(lambda m: NAMES[m.group(1)], text))
+
+
 def markdown(table: Table) -> str:
     def cell(value: Any) -> str:
-        return str(value).replace("|", "\\|") if value is not None else ""
+        return readable(str(value)).replace("|", "\\|") if value is not None else ""
 
-    lines = [f"**{table.id}.** {table.title}", "", "| " + " | ".join(table.columns) + " |",
+    lines = [f"**{table.id}.** {readable(table.title)}", "", "| " + " | ".join(table.columns) + " |",
              "|" + "---|" * len(table.columns)]
     lines += ["| " + " | ".join(cell(v) for v in row) + " |" for row in table.rows]
     files = sorted({f for s in table.sources for f in s.get("files", [])})

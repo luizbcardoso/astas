@@ -146,3 +146,13 @@ def test_the_monitor_reads_docker_memory_units():
 
     assert monitor.megabytes("1.5GiB") == "1536" and monitor.megabytes("512MiB") == "512"
     assert monitor.megabytes("bad") == ""
+
+
+def test_markdown_tables_use_plain_names_and_the_decimal_comma():
+    table = compare.Table("T-X", "ODS, execução r1", ["execução", "texto", "acerto", "código"],
+                          [["r1", "profile_metadata", "0.819 [0.769; 0.866]", "T10476"],
+                           ["cpu", "summary", "nan", "-0.05"]], [])
+    text = compare.markdown(table)
+    assert "ODS, execução GPU 1" in text
+    assert "| GPU 1 | perfil dos metadados | 0,819 [0,769; 0,866] | T10476 |" in text
+    assert "| CPU | resumo da IA | — | -0,05 |" in text
