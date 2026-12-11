@@ -128,10 +128,11 @@ class Exporter:
             select(PaperLine.paper_id, ResearchLine.name).join(ResearchLine, ResearchLine.id == PaperLine.line_id)
             .where(PaperLine.source == "capes", PaperLine.paper_id.in_(ids))).all())
         origin = self.table(("clean", "extract", "capes_lines"), "work.paper")
-        self.save("works.csv", ("handle", "program", "degree", "year", "text_status", "embargo_until",
+        self.save("works.csv", ("handle", "title", "program", "degree", "year", "text_status", "embargo_until",
                                 "has_abstract_en", "has_abstract_pt", "metadata_language", "first_supervisor",
                                 "capes_line"),
-                  ({**origin, "handle": p.handle, "program": p.program_id, "degree": p.degree, "year": p.year,
+                  ({**origin, "handle": p.handle, "title": " ".join(p.title.split()), "program": p.program_id,
+                    "degree": p.degree, "year": p.year,
                     "text_status": p.text_status, "embargo_until": p.embargo_until,
                     "has_abstract_en": bool(p.abstract_en),
                     "has_abstract_pt": bool(p.abstract_pt), "metadata_language": embeddings.metadata_language(p),

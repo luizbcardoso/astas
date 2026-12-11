@@ -1,4 +1,4 @@
-.PHONY: ci up down job jobs dump restore-common results lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
+.PHONY: ci up down job jobs dump restore-common results compare lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -134,6 +134,17 @@ results: report-run
 	test ! -f logs/$(RUN)/resources.csv || cp logs/$(RUN)/resources.csv data/results/$(RUN)/
 	test "$(PROFILE)" != gpu || curl -sf http://localhost:11434/api/tags > data/results/$(RUN)/ollama-tags.json \
 		|| echo "Ollama not reachable: no digest saved"
+
+# The comparison of the executions (core/results/compare.py) from data/results only, then its tables, figures,
+# sources.csv and decisions.json copied to the documents: `make compare EXECUTIONS="r1 cpu"` for the preliminary one
+EXECUTIONS ?= r1 r2 r3 cpu
+DOCS ?= /home/lb/astas-docs/04-astas-final
+compare:
+	$(WORKER) python -m core.results.compare data/results data/results/compare $(EXECUTIONS)
+	mkdir -p $(DOCS)/tables $(DOCS)/figures
+	cp data/results/compare/tables/* $(DOCS)/tables/
+	cp data/results/compare/figures/* $(DOCS)/figures/
+	cp data/results/compare/sources.csv data/results/compare/decisions.json $(DOCS)/
 
 # Screenshots of the dashboard on the published data (the API on :8000 through the preview proxy), into
 # web/test-results/real/; PAGES and WIDTHS narrow them
