@@ -20,7 +20,7 @@ REPOSITORY = "BAAI/bge-m3"
 REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # 2024-07-03
 DIMENSIONS = 1024
 MAX_TOKENS = 8192
-ABSTRACT, PROFILE = "abstract", "profile"
+ABSTRACT, PROFILE, METADATA = "abstract", "profile", "metadata"
 
 
 class Encoder(Protocol):
@@ -75,6 +75,26 @@ def abstract_text(paper: Paper) -> str | None:
         return None
     parts = [paper.title_en, paper.abstract_en, "; ".join(paper.keywords_en or [])]
     return "\n\n".join(part for part in parts if part)
+
+
+def metadata_language(paper: Paper) -> str:
+    """The language of the `metadata` text: `en` with an English abstract, `pt` with only the Portuguese one, `title`
+    when the work has no abstract at all (title and keywords only)."""
+    if paper.abstract_en:
+        return "en"
+    return "pt" if paper.abstract_pt else "title"
+
+
+def metadata_text(paper: Paper) -> str | None:
+    """Every work's metadata, the text of the topics' first step: title, abstract and keywords in English, or in
+    Portuguese when the work has no English abstract (the `abstract` text leaves those works out)."""
+    language = metadata_language(paper)
+    if language == "en":
+        parts = [paper.title_en or paper.title, paper.abstract_en, "; ".join(paper.keywords_en or paper.keywords_pt)]
+    else:
+        parts = [paper.title, paper.abstract_pt, "; ".join(paper.keywords_pt or paper.keywords_en)]
+    text = "\n\n".join(part for part in parts if part)
+    return text or None
 
 
 def embed(encoder: Encoder, content: str) -> tuple[list[float], int]:

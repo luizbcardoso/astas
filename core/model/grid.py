@@ -19,7 +19,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from core.config import get_settings
-from core.corpus.embeddings import abstract_text
+from core.corpus.embeddings import abstract_text, metadata_language, metadata_text
 from core.db.models import (
     Authorship,
     Embedding,
@@ -48,7 +48,8 @@ RUN_MEASURES = ("n_topics", "effective_topics", "coverage", "npmi", "c_v", "dive
 
 @dataclass(frozen=True)
 class Model:
-    """What is modeled and how: `text` is `profile` (the LLM profile) or `abstract` (title, abstract, keywords)."""
+    """What is modeled and how: `text` is `profile` (the LLM profile), `abstract` (English title, abstract and
+    keywords; the works without an English abstract are left out) or `metadata` (the same in Portuguese for those)."""
 
     text: str
     method: str
@@ -99,15 +100,39 @@ def vectors_of(session: Session, papers: list[Paper], model: str, input_name: st
     return np.array([found[paper.id] for paper in papers], dtype=float)
 
 
-def build_text(session: Session, model: Model, papers: list[Paper]) -> Text:
+def texts_of(session: Session, text: str, papers: list[Paper]) -> dict[int, str | None]:
+    if text == "abstract":
+        return {p.id: abstract_text(p) for p in papers}
+    if text == "metadata":
+        return {p.id: metadata_text(p) for p in papers}
     profiles = dict(session.execute(select(PaperProfile.paper_id, PaperProfile.text)).all())
-    texts = {p.id: abstract_text(p) if model.text == "abstract" else profiles.get(p.id) for p in papers}
+    return {p.id: profiles.get(p.id) for p in papers}
+
+
+def tokenized_by_language(texts: list[str], languages: list[str]) -> list[list[str]]:
+    """Each language through its own spaCy model, plural map and phrases, back in the input order; works with no
+    abstract (title and keywords only) are read as Portuguese, the language of the title."""
+    found: list[list[str]] = [[] for _ in texts]
+    for language in ("en", "pt"):
+        indexes = [i for i, lang in enumerate(languages) if (lang == "en") == (language == "en")]
+        if indexes:
+            for i, token_list in zip(indexes, tokens.tokenize([texts[i] for i in indexes], language).tokens,
+                                     strict=True):
+                found[i] = token_list
+    return found
+
+
+def build_text(session: Session, model: Model, papers: list[Paper]) -> Text:
+    texts = texts_of(session, model.text, papers)
     chosen = [p for p in papers if texts[p.id]]
-    tokenized = tokens.tokenize([texts[p.id] or "" for p in chosen], "en")
+    if model.text == "metadata":
+        token_lists = tokenized_by_language([texts[p.id] or "" for p in chosen], [metadata_language(p) for p in chosen])
+    else:
+        token_lists = tokens.tokenize([texts[p.id] or "" for p in chosen], "en").tokens
     vectors = vectors_of(session, chosen, model.embedding, model.text) if model.method == "bertopic" else None
     if model.method == "bertopic" and vectors is None:
         raise ValueError(f"no {model.embedding} vectors of the {model.text} text: run the jobs that make them first")
-    return Text([p.handle for p in chosen], tokenized.tokens, nmf.matrix(tokenized.tokens), vectors)
+    return Text([p.handle for p in chosen], token_lists, nmf.matrix(token_lists), vectors)
 
 
 def aligned(labels: list[int], handles: list[str], all_handles: list[str]) -> list[int]:

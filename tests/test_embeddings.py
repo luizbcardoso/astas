@@ -100,3 +100,16 @@ def test_full_precision_only_on_the_cpu(monkeypatch):
     assert embeddings.cpu_precision() == {"torch_dtype": "float32"}
     monkeypatch.setattr(embeddings, "device", lambda: "cuda")
     assert embeddings.cpu_precision() == {}
+
+
+def test_the_metadata_text_falls_back_to_portuguese_then_to_the_title():
+    english = Paper(handle="x", title="Título", title_en="Title", abstract_en="Abstract.", abstract_pt="Resumo.",
+                    keywords_en=[], keywords_pt=["prata"])
+    assert embeddings.metadata_text(english) == "Title\n\nAbstract.\n\nprata"
+    assert embeddings.metadata_language(english) == "en"
+    portuguese = Paper(handle="y", title="Título", abstract_en=None, abstract_pt="Resumo.", keywords_en=["silver"],
+                       keywords_pt=["prata"])
+    assert embeddings.metadata_text(portuguese) == "Título\n\nResumo.\n\nprata"
+    assert embeddings.metadata_language(portuguese) == "pt"
+    bare = Paper(handle="z", title="Título", abstract_en=None, abstract_pt=None, keywords_en=[], keywords_pt=[])
+    assert embeddings.metadata_text(bare) == "Título" and embeddings.metadata_language(bare) == "title"

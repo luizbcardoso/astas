@@ -1,4 +1,6 @@
 """The job kinds the worker runs, each a thin handler over `core`."""
+from collections import Counter
+
 import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -140,7 +142,8 @@ def count_tokens(context: JobContext) -> None:
 
 
 def embed(context: JobContext) -> None:
-    """Vectors of each work's English abstract: BGE-M3, SPECTER2 and the e5 instruction model."""
+    """Vectors of each work's English abstract (BGE-M3, SPECTER2 and the e5 instruction model) and the e5 vector of its
+    `metadata` text (English, or Portuguese without an English abstract)."""
     with Session(context.engine) as session:
         def on_paper(done: int, total: int) -> None:
             context.check_cancel()
@@ -156,6 +159,11 @@ def embed(context: JobContext) -> None:
         e5 = embeddings.Short(*embeddings.E5_INSTRUCT)
         context.metric["e5-instruct"] = embeddings.run_short(session, "e5-instruct", embeddings.ABSTRACT, e5,
                                                              embeddings.INSTRUCTION, embeddings.abstract_text)
+        session.commit()
+        context.metric["e5-instruct metadata"] = embeddings.run_short(
+            session, "e5-instruct", embeddings.METADATA, e5, embeddings.INSTRUCTION, embeddings.metadata_text)
+        context.metric["metadata_language"] = dict(Counter(
+            embeddings.metadata_language(p) for p in embeddings.papers_to_process(session)))
         session.commit()
     context.log("embed.done", works=context.metric["bge-m3"]["embedded"])
 
@@ -417,7 +425,6 @@ def sdg_classify(context: JobContext) -> None:
 def related_literature(context: JobContext) -> None:
     """The top 10 OpenAlex articles of every topic of the runs and of every program work, scored with `weights`
     (cosine, BM25, topic overlap), with the reason. API answers and the articles' vectors are kept."""
-    from collections import Counter
 
     a, b, c = (float(w) for w in context.params.get("weights") or literature.WEIGHTS)
     weights = (a, b, c)

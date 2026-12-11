@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     llm_api_model: str | None = None
     llm_fallback: Literal["none", "deepseek", "openai_compatible"] = "none"
 
-    topic_text: Literal["profile", "abstract"] = "profile"
+    topic_text: Literal["profile", "abstract", "metadata"] = "profile"
     topic_method: Literal["bertopic", "nmf", "lda"] = "bertopic"
     topic_clustering: Literal["kmeans", "hdbscan"] = "kmeans"
     topic_embedding: Literal["e5-instruct", "bge-m3"] = "e5-instruct"

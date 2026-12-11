@@ -74,3 +74,18 @@ def test_the_rule_prefers_coherence_among_diverse_settings():
                 {"setting": 30, "diversity": 0.6, "effective_topics": 25, "npmi": 0.30}]
     assert grid.choose(settings)[0]["setting"] == 10
     assert grid.choose([{**s, "effective_topics": 3} for s in settings])[0]["setting"] == 5
+
+
+def test_the_metadata_text_keeps_the_works_without_an_english_abstract(db):
+    works(db, profiles=0)
+    portuguese = db.scalars(select(Paper).where(Paper.handle == "UFN-BDTD/0")).one()
+    portuguese.abstract_en, portuguese.abstract_pt = None, "Nanoemulsões de óleos essenciais reduziram o biofilme."
+    for paper in db.scalars(select(Paper)):
+        db.add(Embedding(paper_id=paper.id, model="e5-instruct", input="metadata",
+                         vector=[1.0, 0.0] if paper.abstract_en and SILVER in paper.abstract_en else [0.0, 1.0]))
+    db.flush()
+    report = grid.run(db, grid.Model("metadata", "bertopic", "kmeans", "e5-instruct"), settings=(2,), seeds=(0,))
+    assert report["works"] == 12 and report["settings"][0]["coverage"] == 1
+    abstract_only = grid.build_text(db, grid.Model("abstract", "nmf", "kmeans", "e5-instruct"),
+                                    grid.program_works(db))
+    assert len(abstract_only.handles) == 11
