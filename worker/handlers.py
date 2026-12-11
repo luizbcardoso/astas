@@ -292,17 +292,30 @@ def capes_lines(context: JobContext) -> None:
                 matched={p["program"]: p["matched"] for p in context.metric["programs"]})
 
 
+def summaries_of(session: Session) -> dict[int, str]:
+    """paper id -> the AI summary: the modeling text of the LLM profile written from the PDF."""
+    return {paper: text for paper, text in session.execute(select(PaperProfile.paper_id, PaperProfile.text)).all()
+            if text}
+
+
 def assign_lines(context: JobContext) -> None:
-    """The LLM's research line for each work the catalogue has no line for, in the programs marked to process."""
+    """The LLM's research line for each work the catalogue has no line for, in the programs marked to process. With
+    `evaluate`, also the blind line of every work the catalogue has one for, measured against it (nothing stored);
+    `text` is `abstract` (default) or `summary` (the AI summary in the abstract's place: evaluation only)."""
     settings = client.primary("lines", think=True)
+    text = context.params.get("text", "abstract")
+    if text not in ("abstract", "summary"):
+        raise ValueError(f"text is abstract or summary, not {text!r}")
+    evaluate = bool(context.params.get("evaluate")) or text == "summary"
     with Session(context.engine) as session, httpx.Client(timeout=1800) as http:
         programs = session.scalars(select(Program).where(Program.process_enabled).order_by(Program.id)).all()
+        summaries = summaries_of(session) if text == "summary" else None
 
         def ask(system: str, prompt: str, schema: dict) -> client.Answer:
             context.check_cancel()
             return client.ask(session, http, settings, system, prompt, schema, 0, valid=client.is_json)[0]
 
-        reports = []
+        reports, evaluations = [], []
         for position, program in enumerate(programs):
 
             def on_work(done: int, total: int, position: int = position) -> None:
@@ -311,10 +324,19 @@ def assign_lines(context: JobContext) -> None:
                     session.commit()
                     context.log("lines.progress", done=done, of=total)
 
-            reports.append(lines.run(session, program, ask, on_work))
-        session.commit()
+            if text == "abstract":
+                reports.append(lines.run(session, program, ask, on_work))
+                session.commit()
+            if evaluate:
+                evaluations.append(lines.evaluate(session, program, ask, summaries, on_work))
+                session.commit()
         client.release(http, settings)
     context.metric["programs"] = reports
+    if evaluate:
+        context.metric["evaluation"] = evaluations
+        for found in evaluations:
+            context.log("lines.evaluated", program=found["program"], input=text, works=found["works"],
+                        accuracy=round(found.get("accuracy", 0.0), 3), kappa=round(found.get("kappa", 0.0), 3))
     context.log("lines.done", asked=sum(r.get("asked", 0) for r in reports))
 
 
