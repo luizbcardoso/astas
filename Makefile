@@ -38,8 +38,8 @@ down:
 # Queue a job and wait for it: `make job RUN=r1 KIND=topics PARAMS='{"text": "metadata"}'`; fails when the job fails
 job:
 	@test -n "$(KIND)" || (echo "KIND is required" && exit 1)
-	@id=$$($(EXEC) python -m worker enqueue $(KIND) --params '$(or $(PARAMS),{})') && echo "job $$id: $(KIND) $(PARAMS)" \
-		&& $(EXEC) python -m worker wait $$id
+	@id=$$($(EXEC) python -m worker enqueue $(KIND) --params '$(or $(PARAMS),{})' | tail -n 1) \
+		&& echo "job $$id: $(KIND) $(PARAMS)" && $(EXEC) python -m worker wait $$id
 
 jobs:
 	$(EXEC) python -m worker list --limit 40
