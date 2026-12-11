@@ -69,7 +69,7 @@ dockerfiles:
 # OpenAlex SDG classifier v1.0.0, pinned: https://github.com/ourresearch/openalex-sdgs
 SDGS_COMMIT := 359e75f275653aad146577bf856c3029e7d5157c
 
-# The OpenAlex topic classifier v2 into models/, each file checked against the release's sha256 (about 17 GB; only
+# The OpenAlex topic classifier v2 into models/, each file checked against the release's sha256 (15 GB; only
 # the GPU route uses it)
 openalex-classifier:
 	$(WORKER) python -m core.openalex.classify
