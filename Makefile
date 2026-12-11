@@ -1,4 +1,4 @@
-.PHONY: ci up down lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web secrets dockerfiles openalex-classifier openalex-sdgs report-run
+.PHONY: ci up down lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -84,3 +84,10 @@ openalex-sdgs:
 # The time and cost of every job, from logs/ only, into logs/report.md and logs/report.csv
 report-run:
 	$(WORKER) python -m core.run_report
+
+# Screenshots of the dashboard on the published data (the API on :8000 through the preview proxy), into
+# web/test-results/real/; PAGES and WIDTHS narrow them
+screens:
+	cd web && npm run build
+	docker run --rm --ipc=host --network host $(AS_ME) -e PAGES -e TOPIC -e WORK -e QUERY -e WIDTHS -v "$(CURDIR)":/repo -w /repo/web \
+		$(PLAYWRIGHT_IMAGE) npx playwright test --config scripts/screens.config.ts
