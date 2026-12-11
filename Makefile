@@ -1,4 +1,4 @@
-.PHONY: ci up down job jobs dump restore-common results compare lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
+.PHONY: ci up down job jobs dump restore-common results monitor compare lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -134,6 +134,11 @@ results: report-run
 	test ! -f logs/$(RUN)/resources.csv || cp logs/$(RUN)/resources.csv data/results/$(RUN)/
 	test "$(PROFILE)" != gpu || curl -sf http://localhost:11434/api/tags > data/results/$(RUN)/ollama-tags.json \
 		|| echo "Ollama not reachable: no digest saved"
+
+# GPU and worker load every 5 s to logs/$(RUN)/resources.csv, on the host, until stopped (Ctrl-C)
+monitor:
+	@test -n "$(RUN)" || (echo "RUN is required" && exit 1)
+	python3 core/results/monitor.py logs/$(RUN)/resources.csv astas-$(RUN)-worker-$(PROFILE)-1
 
 # The comparison of the executions (core/results/compare.py) from data/results only, then its tables, figures,
 # sources.csv and decisions.json copied to the documents: `make compare EXECUTIONS="r1 cpu"` for the preliminary one

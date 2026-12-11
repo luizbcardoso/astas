@@ -135,3 +135,10 @@ def test_a_gpu_execution_that_ran_on_the_cpu_is_refused(results):
     jobs(results / "r1", [{**row, "device": "cpu"} for row in rows])
     with pytest.raises(ValueError, match="did not run on cuda"):
         compare.Comparison(results, ["r1", "cpu"]).check_devices()
+
+
+def test_the_monitor_reads_docker_memory_units():
+    from core.results import monitor
+
+    assert monitor.megabytes("1.5GiB") == "1536" and monitor.megabytes("512MiB") == "512"
+    assert monitor.megabytes("bad") == ""

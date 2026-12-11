@@ -628,9 +628,40 @@ class Comparison:
                        f"= {words / READING_WORDS_PER_MINUTE / 60:.1f} h (Brysbaert, 2019)."))
         self.add(Table("T-P4-03", "Fase comum: tempo e custo de cada job, uma vez", ["job", "minutos", "US$"],
                        common, [provenance(self.common, ["report.csv"])]))
+        self.p4_resources()
         self.figures.append({"id": "F-P4-01", "kind": "times", "title": "Tempo por etapa, GPU (média) e CPU",
                              "rows": [r for r in rows if r[2] == r[2] and r[1] == r[1]], "table": "T-P4-01"})
         self.p4_effects(totals)
+
+    def p4_resources(self) -> None:
+        """Peak and mean of each job's GPU use and memory and worker CPU and memory, from resources.csv (the
+        monitor's 5-second samples between the job's start and end)."""
+        from datetime import datetime
+
+        rows: list[list[Any]] = []
+        for execution in self.executions.values():
+            samples = [(datetime.fromisoformat(r["time"]), r) for r in execution.rows("resources.csv")]
+            if not samples:
+                continue
+            for job in execution.jobs():
+                if job["job_id"] in self.common_jobs or not job.get("started_at") or not job.get("seconds"):
+                    continue
+                start = datetime.fromisoformat(job["started_at"])
+                end = start.timestamp() + float(job["seconds"])
+                inside = [r for t, r in samples if start.timestamp() <= t.timestamp() <= end]
+                if not inside:
+                    continue
+                values = {c: [number(r[c]) for r in inside if r[c] != ""] for c in
+                          ("gpu_percent", "gpu_memory_mb", "worker_cpu_percent", "worker_memory_mb")}
+                rows.append([execution.name, job["job_id"], job["kind"], len(inside),
+                             *[round(max(v), 1) if v else "—" for v in values.values()],
+                             *[round(float(np.mean(v)), 1) if v else "—" for v in values.values()]])
+        self.add(Table("T-P4-05", "Recursos por job: pico e média das amostras de 5 s", [
+            "execução", "job", "tipo", "amostras", "GPU pico (%)", "VRAM pico (MB)", "CPU do worker pico (%)",
+            "RAM do worker pico (MB)", "GPU média (%)", "VRAM média (MB)", "CPU do worker média (%)",
+            "RAM do worker média (MB)"], rows,
+            [provenance(e, ["resources.csv", "jobs.jsonl"]) for e in self.executions.values()],
+            "CPU do worker em % de um núcleo (docker stats): 2.400% = 24 threads cheias."))
 
     def p4_effects(self, totals: list[list[Any]]) -> None:
         rows: list[list[Any]] = []
