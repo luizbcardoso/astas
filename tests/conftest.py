@@ -6,6 +6,10 @@ os.environ["POSTGRES_DB"] = "astas_test"
 os.environ["LOG_DIR"] = tempfile.mkdtemp(prefix="astas-logs-")
 os.environ["ADMIN_SETUP_TOKEN"] = "test-setup-code"
 os.environ["PUBLIC_ORIGIN"] = "http://localhost:8080"
+# The test container reads .env: a real key there would let a test call a paid API. No test sees one; a test that
+# needs a key sets a fake one.
+for secret in ("OPENALEX_API_KEY", "DEEPSEEK_API_KEY", "LLM_API_KEY", "CLOUDFLARE_TUNNEL_TOKEN"):
+    os.environ.pop(secret, None)
 
 from collections.abc import Iterator  # noqa: E402
 
