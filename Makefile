@@ -1,9 +1,10 @@
-.PHONY: ci up down lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
+.PHONY: ci up down lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
 HADOLINT_IMAGE := hadolint/hadolint:v2.15.1
 PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.65.1-noble
+MERMAID_IMAGE := minlag/mermaid-cli:12.0.1
 AS_ME := --user "$$(id -u):$$(id -g)" -e HOME=/tmp
 TEST := docker compose --profile test run --rm --no-deps test
 TEST_DB := docker compose --profile test run --rm test
@@ -13,7 +14,7 @@ PROFILE := $(if $(PROFILE),$(PROFILE),gpu)
 WORKER := docker compose --profile $(PROFILE) run --rm --no-deps $(AS_ME) worker-$(PROFILE)
 
 # Everything the GitHub workflow runs, in the same order
-ci: lint typecheck test audit-python web-lint web-test e2e audit-web secrets dockerfiles
+ci: lint typecheck test audit-python web-lint web-test e2e audit-web diagrams secrets dockerfiles
 	@echo "make ci: all checks passed"
 
 # The runtime folders are created here, owned by the host user, before Docker would create them as root
@@ -59,6 +60,11 @@ e2e: web
 
 audit-web:
 	cd web && npm audit --audit-level=moderate
+
+# Every Mermaid diagram of the Markdown files renders without a syntax error
+diagrams:
+	for file in $$(grep -rl '```mermaid' --include='*.md' README.md README.pt-BR.md docs); do \
+		docker run --rm $(AS_ME) -v "$(CURDIR)":/data:ro $(MERMAID_IMAGE) -i "/data/$$file" -o /tmp/out.md -q || exit 1; done
 
 secrets:
 	docker run --rm $(AS_ME) -v "$(CURDIR)":/repo -w /repo $(GITLEAKS_IMAGE) git --redact --no-banner .
