@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** E10 screenshots on the real published data (the local API on :8000 through the preview proxy); not in CI. */
+/** Screenshots on the real published data (the local API on :8000 through the preview proxy); not in CI. */
 export default defineConfig({
   testDir: ".",
   testMatch: "screens.spec.ts",
