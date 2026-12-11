@@ -16,7 +16,7 @@ from core.db.models import ModelRun, Paper, PaperProfile, Program
 from core.jobs import Handler, JobContext
 from core.llm import client, profile, profiles
 from core.model import facets, grid, labels, lines, reassign, similar
-from core.openalex import classify, literature, sdg, taxonomy, trends
+from core.openalex import classify, literature, match, sdg, taxonomy, trends
 from core.openalex.api import Api
 
 USER_AGENT = "ASTAS research harvester (UFN)"
@@ -404,6 +404,28 @@ def openalex_classify(context: JobContext) -> None:
                            "runs": found_runs})
 
 
+def openalex_match(context: JobContext) -> None:
+    """The program works OpenAlex already indexes, by the criteria of `core/openalex/match.py`, and OpenAlex's own
+    primary topic, topics and SDGs of each match; answers are cached, so a rerun pays nothing."""
+    if not get_settings().openalex_api_key:
+        raise ValueError("openalex_match needs OPENALEX_API_KEY")
+    with Session(context.engine) as session, http_client() as client:
+        api = openalex_api(client)
+        papers = grid.program_works(session)
+
+        def on_work(done: int, total: int) -> None:
+            context.check_cancel()
+            context.progress(done / total)
+            if done % 25 == 0:
+                session.commit()
+                context.log("openalex_match.progress", done=done, of=total)
+
+        context.metric.update(match.run(session, api, papers, on_work))
+        session.commit()
+    context.metric.update({"calls": api.calls, "cost_usd": round(api.spent, 4)})
+    context.log("openalex_match.done", works=context.metric["works"], matched=context.metric["matched"])
+
+
 def runs_of(context: JobContext, session: Session) -> list[int]:
     """The job's `runs`, else the runs later steps built on, else the chosen run of the latest topic model."""
     runs = context.params.get("runs") or sorted(grid.protected(session, list(session.scalars(select(ModelRun.id)))))
@@ -543,6 +565,7 @@ HANDLERS: dict[str, Handler] = {"harvest": harvest, "web_check": web_check, "cle
                                 "reassign": reassign_works, "facets": facet_works,
                                 "capes_lines": capes_lines, "lines": assign_lines,
                                 "openalex_taxonomy": openalex_taxonomy, "openalex_classify": openalex_classify,
+                                "openalex_match": openalex_match,
                                 "openalex_trends": openalex_trends, "sdg": sdg_classify,
                                 "literature": related_literature, "similar": similar_works,
                                 "publish": publish_run}
