@@ -169,8 +169,11 @@ def embed(context: JobContext) -> None:
 
 
 def llm_profiles(context: JobContext) -> None:
-    """The LLM's research-theme profile of every work with a full version, then its BGE-M3 and e5 vectors."""
+    """The LLM's research-theme profile of every work with a full version (`input` pdf, the default: the AI summary),
+    or of every work from its metadata only (`input` metadata, the ablation), then its BGE-M3 and e5 vectors."""
     settings = client.primary("profile", think=True)
+    source = context.params.get("input", "pdf")
+    vector_input = embeddings.PROFILE if source == "pdf" else embeddings.PROFILE_METADATA
     with Session(context.engine) as session, httpx.Client(timeout=1800) as http:
         def ask(work: profiles.Work) -> client.Answer:
             context.check_cancel()
@@ -184,18 +187,19 @@ def llm_profiles(context: JobContext) -> None:
             if done % 10 == 0:
                 context.log("profiles.progress", done=done, of=total)
 
-        context.metric.update(profiles.run(session, ask, on_work))
+        context.metric.update(profiles.run(session, ask, on_work, source))
         session.commit()
         client.release(http, settings)
-        texts = dict(session.execute(select(PaperProfile.paper_id, PaperProfile.text)).all())
+        texts = dict(session.execute(select(PaperProfile.paper_id, PaperProfile.text)
+                                     .where(PaperProfile.input == source)).all())
 
         def text_of(paper: Paper) -> str | None:
             return texts.get(paper.id)
 
         bge = embeddings.Short(embeddings.REPOSITORY, embeddings.REVISION)
         context.metric["vectors"] = {
-            "bge-m3": embeddings.run_short(session, "bge-m3", embeddings.PROFILE, bge, "", text_of),
-            "e5-instruct": embeddings.run_short(session, "e5-instruct", embeddings.PROFILE,
+            "bge-m3": embeddings.run_short(session, "bge-m3", vector_input, bge, "", text_of),
+            "e5-instruct": embeddings.run_short(session, "e5-instruct", vector_input,
                                                 embeddings.Short(*embeddings.E5_INSTRUCT), embeddings.INSTRUCTION,
                                                 text_of)}
         session.commit()
@@ -307,8 +311,8 @@ def capes_lines(context: JobContext) -> None:
 
 def summaries_of(session: Session) -> dict[int, str]:
     """paper id -> the AI summary: the modeling text of the LLM profile written from the PDF."""
-    return {paper: text for paper, text in session.execute(select(PaperProfile.paper_id, PaperProfile.text)).all()
-            if text}
+    return {paper: text for paper, text in session.execute(select(PaperProfile.paper_id, PaperProfile.text)
+                                                           .where(PaperProfile.input == "pdf")).all() if text}
 
 
 def assign_lines(context: JobContext) -> None:

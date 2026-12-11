@@ -89,3 +89,14 @@ def test_the_metadata_text_keeps_the_works_without_an_english_abstract(db):
     abstract_only = grid.build_text(db, grid.Model("abstract", "nmf", "kmeans", "e5-instruct"),
                                     grid.program_works(db))
     assert len(abstract_only.handles) == 11
+
+
+def test_the_profile_texts_are_kept_apart_by_input(db):
+    works(db, profiles=12)
+    for profile in db.scalars(select(PaperProfile)):
+        db.add(PaperProfile(paper_id=profile.paper_id, input="metadata", provider="ollama", model="qwen3:14b",
+                            text="metadata only"))
+    db.flush()
+    papers = grid.program_works(db)
+    assert set(grid.texts_of(db, "profile", papers).values()) == {SILVER, OIL}
+    assert set(grid.texts_of(db, "profile_metadata", papers).values()) == {"metadata only"}

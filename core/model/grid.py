@@ -49,7 +49,8 @@ RUN_MEASURES = ("n_topics", "effective_topics", "coverage", "npmi", "c_v", "dive
 @dataclass(frozen=True)
 class Model:
     """What is modeled and how: `text` is `profile` (the LLM profile), `abstract` (English title, abstract and
-    keywords; the works without an English abstract are left out) or `metadata` (the same in Portuguese for those)."""
+    keywords; the works without an English abstract are left out), `metadata` (the same in Portuguese for those) or
+    `profile_metadata` (the LLM profile written from the metadata only, the ablation)."""
 
     text: str
     method: str
@@ -105,7 +106,9 @@ def texts_of(session: Session, text: str, papers: list[Paper]) -> dict[int, str 
         return {p.id: abstract_text(p) for p in papers}
     if text == "metadata":
         return {p.id: metadata_text(p) for p in papers}
-    profiles = dict(session.execute(select(PaperProfile.paper_id, PaperProfile.text)).all())
+    source = "metadata" if text == "profile_metadata" else "pdf"
+    profiles = dict(session.execute(select(PaperProfile.paper_id, PaperProfile.text)
+                                    .where(PaperProfile.input == source)).all())
     return {p.id: profiles.get(p.id) for p in papers}
 
 

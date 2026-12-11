@@ -1,9 +1,11 @@
-"""The research-theme profile of every work with a full version, and the text the topic models read from it.
+"""The research-theme profile of every work, and the text the topic models read from it.
 
-The LLM reads the work's context: title, keywords and English abstract from the metadata, and resumo, introduction
-and conclusion from the PDF (the metadata resumo when the PDF has none), in one call. Works with only a partial
-version are left out: their missing pages would bias the profile. A field whose evidence is not in the work's text
-is left out of the modeling text; the classes stay, they are not quotes.
+Input `pdf` (the AI summary): the LLM reads title, keywords and English abstract from the metadata, and resumo,
+introduction and conclusion from the PDF (the metadata resumo when the PDF has none), in one call; works with only a
+partial version are left out, since their missing pages would bias the profile. Input `metadata` (the ablation that
+separates the LLM rewriting from the LLM reading the PDF): the same instructions over title, keywords and the two
+abstracts of the metadata, for every work. A field whose evidence is not in the text the LLM read is left out of the
+modeling text; the classes stay, they are not quotes.
 """
 import statistics
 from collections import defaultdict
@@ -38,8 +40,22 @@ def context(paper: Paper, sections: dict[str, PaperSection]) -> str:
     return "\n\n".join(parts)
 
 
-def works(session: Session) -> list[Work]:
-    """Every work with a full version of the programs marked to process."""
+INPUTS = ("pdf", "metadata")
+
+
+def metadata_context(paper: Paper) -> str:
+    return "\n\n".join([f"TITLE (Portuguese): {paper.title}",
+                         f"KEYWORDS: {', '.join(paper.keywords_en or [])}; {', '.join(paper.keywords_pt or [])}",
+                         f"ABSTRACT (English):\n{paper.abstract_en or ''}",
+                         f"RESUMO (Portuguese):\n{paper.abstract_pt or ''}"])
+
+
+def works(session: Session, source: str = "pdf") -> list[Work]:
+    """`pdf`: every work with a full version of the programs marked to process; `metadata`: every work of them."""
+    if source == "metadata":
+        papers = session.scalars(select(Paper).join(Program, Program.id == Paper.program_id)
+                                 .where(Program.process_enabled).order_by(Paper.id)).all()
+        return [Work(p.id, p.handle, metadata_context(p), metadata_context(p)) for p in papers]
     papers = session.scalars(select(Paper).join(Program, Program.id == Paper.program_id)
                              .where(Program.process_enabled, Paper.text_status == "full").order_by(Paper.id)).all()
     found: dict[int, dict[str, PaperSection]] = defaultdict(dict)
@@ -79,8 +95,10 @@ def timing(seconds: list[float]) -> dict[str, float]:
 
 
 def run(session: Session, ask: Callable[[Work], client.Answer],
-        on_work: Callable[[int, int], None] | None = None) -> dict[str, Any]:
-    items = works(session)
+        on_work: Callable[[int, int], None] | None = None, source: str = "pdf") -> dict[str, Any]:
+    if source not in INPUTS:
+        raise ValueError(f"input is pdf or metadata, not {source!r}")
+    items = works(session, source)
     invalid, cut, seconds, rows = [], 0, [], []
     evidence_counts: dict[str, int] = dict.fromkeys(profile.EVIDENCE_FIELDS, 0)
     for index, work in enumerate(items, start=1):
@@ -94,16 +112,17 @@ def run(session: Session, ask: Callable[[Work], client.Answer],
             evidence = profile.checked(item, work.source)
             for name, found in evidence.items():
                 evidence_counts[name] += found
-            rows.append(PaperProfile(paper_id=work.paper_id, provider=answer.provider, model=answer.model,
-                                     profile=item.model_dump(), evidence=evidence,
+            rows.append(PaperProfile(paper_id=work.paper_id, input=source, provider=answer.provider,
+                                     model=answer.model, profile=item.model_dump(), evidence=evidence,
                                      text=modeling_text(item, evidence)))
         if on_work:
             on_work(index, len(items))
     # the earlier profiles go only now: a failed run must not leave the profiles half replaced
-    session.execute(delete(PaperProfile))
+    session.execute(delete(PaperProfile).where(PaperProfile.input == source))
     session.add_all(rows)
     session.flush()
     valid = len(items) - len(invalid)
-    return {"works": len(items), "valid_json": valid / len(items) if items else 0.0, "invalid": invalid,
-            "cut_by_length": cut, "evidence_by_field": {n: c / valid for n, c in evidence_counts.items()} if valid
-            else {}, "seconds_per_work": timing(seconds)}
+    return {"input": source, "works": len(items), "valid_json": valid / len(items) if items else 0.0,
+            "invalid": invalid, "cut_by_length": cut,
+            "evidence_by_field": {n: c / valid for n, c in evidence_counts.items()} if valid else {},
+            "seconds_per_work": timing(seconds)}

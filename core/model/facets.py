@@ -18,7 +18,7 @@ def store(session: Session, run_id: int) -> dict[str, tuple[profile.Profile, dic
     found = {}
     for handle, paper_id, data, evidence in session.execute(
             select(Paper.handle, Paper.id, PaperProfile.profile, PaperProfile.evidence)
-            .join(PaperProfile, PaperProfile.paper_id == Paper.id)):
+            .join(PaperProfile, PaperProfile.paper_id == Paper.id).where(PaperProfile.input == "pdf")):
         item = profile.Profile.model_validate(data)
         found[handle] = (item, evidence)
         for kind, value, quote in (

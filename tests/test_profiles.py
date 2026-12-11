@@ -79,3 +79,19 @@ def test_profiles_are_stored_for_works_with_a_full_version(db):
     assert report["works"] == 1 and report["valid_json"] == 1 and len(stored) == 1
     assert "INTRODUÇÃO:" in asked[0].context and stored[0].evidence["methods"] is True
     assert stored[0].text and stored[0].profile["nanosystem"]["value"].startswith("polymeric")
+
+
+def test_the_metadata_profile_reads_only_the_metadata_of_every_work_and_keeps_the_pdf_one(db):
+    test_profiles_are_stored_for_works_with_a_full_version(db)
+    asked = []
+
+    def ask(work):
+        asked.append(work)
+        return client.Answer("ollama", "qwen3:14b", answer(), 1.0, done_reason="stop")
+
+    report = profiles.run(db, ask, source="metadata")
+    assert report["input"] == "metadata" and report["works"] == 2
+    assert all("INTRODUÇÃO" not in w.context and "ABSTRACT (English):\nAbstract." in w.context for w in asked)
+    stored = db.scalars(select(PaperProfile).order_by(PaperProfile.input)).all()
+    assert [p.input for p in stored] == ["metadata", "metadata", "pdf"]
+    assert stored[0].evidence["methods"] is False  # its quote is in the introduction, not in the metadata

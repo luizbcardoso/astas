@@ -20,7 +20,7 @@ REPOSITORY = "BAAI/bge-m3"
 REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # 2024-07-03
 DIMENSIONS = 1024
 MAX_TOKENS = 8192
-ABSTRACT, PROFILE, METADATA = "abstract", "profile", "metadata"
+ABSTRACT, PROFILE, METADATA, PROFILE_METADATA = "abstract", "profile", "metadata", "profile_metadata"
 
 
 class Encoder(Protocol):

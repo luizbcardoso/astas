@@ -237,16 +237,18 @@ class Exporter:
                                    "answer"), rows)
 
     def facets(self) -> None:
-        job = self.last("profiles")
-        origin = self.of(job, "work.paper_profile") if job else {**dict.fromkeys(PROVENANCE, ""),
-                                                                 "source": "work.paper_profile"}
-        rows = self.session.execute(select(Paper.handle, PaperProfile.provider, PaperProfile.model,
+        origin = {}
+        for source in ("pdf", "metadata"):
+            found = [j for j in self.jobs if j.kind == "profiles" and j.params.get("input", "pdf") == source]
+            origin[source] = self.of(found[-1], "work.paper_profile") if found else {
+                **dict.fromkeys(PROVENANCE, ""), "source": "work.paper_profile"}
+        rows = self.session.execute(select(Paper.handle, PaperProfile.input, PaperProfile.provider, PaperProfile.model,
                                            PaperProfile.profile, PaperProfile.evidence)
                                     .join(Paper, Paper.id == PaperProfile.paper_id).order_by(Paper.handle)).all()
-        self.save("profiles.csv", ("handle", "provider", "model", "nanosystem", "application", "evidence"),
-                  ({**origin, "handle": r[0], "provider": r[1], "model": r[2],
-                    "nanosystem": (r[3].get("nanosystem") or {}).get("value", ""),
-                    "application": (r[3].get("application") or {}).get("value", ""), "evidence": r[4]}
+        self.save("profiles.csv", ("handle", "input", "provider", "model", "nanosystem", "application", "evidence"),
+                  ({**origin[r[1]], "handle": r[0], "input": r[1], "provider": r[2], "model": r[3],
+                    "nanosystem": (r[4].get("nanosystem") or {}).get("value", ""),
+                    "application": (r[4].get("application") or {}).get("value", ""), "evidence": r[5]}
                    for r in rows))
 
     # ---------- P3: lines, OpenAlex, SDGs ----------

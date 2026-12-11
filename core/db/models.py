@@ -435,16 +435,22 @@ class Metric(MetricColumns, WorkBase):
 
 class PaperProfile(WorkBase):
     """The LLM's research-theme profile of a work, with the evidence check of each field and the modeling text
-    assembled from the fields whose evidence was found."""
+    assembled from the fields whose evidence was found. `input` is what the LLM read: `pdf` (metadata and the PDF's
+    resumo, introduction and conclusion: the AI summary) or `metadata` (title, keywords and abstracts only)."""
 
     __tablename__ = "paper_profile"
     paper_id: Mapped[int] = ref("paper", primary_key=True)
+    input: Mapped[str] = mapped_column(primary_key=True, server_default="pdf")
     provider: Mapped[str]
     model: Mapped[str]
     profile: Mapped[dict[str, Any]] = mapped_column(server_default=EMPTY_JSON)
     evidence: Mapped[dict[str, Any]] = mapped_column(server_default=EMPTY_JSON)
     text: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(server_default=NOW)
+
+    @declared_attr.directive
+    def __table_args__(cls):
+        return table_args(cls, choices={"input": ("pdf", "metadata")})
 
 
 class Embedding(WorkBase):
