@@ -63,6 +63,10 @@ def execution(base, name, device, job_ids, permute=False, kappa_noise=0):
     table(folder, "report.csv", [{"job": "10", "kind": "topics", "machine": machine, "status": "done",
                                   "seconds": "60" if device == "cuda" else "120", "llm_calls": 0, "llm_cached": 0,
                                   "prompt_tokens": 0, "output_tokens": 0, "llm_usd": "0" if device == "cuda" else "0.5",
+                                  "openalex_usd": "0"},
+                                 {"job": "", "kind": "total", "machine": machine, "status": "",
+                                  "seconds": "60" if device == "cuda" else "120", "llm_calls": 0, "llm_cached": 0,
+                                  "prompt_tokens": 0, "output_tokens": 0, "llm_usd": "0" if device == "cuda" else "0.5",
                                   "openalex_usd": "0"}])
     return folder
 

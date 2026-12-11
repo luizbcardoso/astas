@@ -590,7 +590,8 @@ class Comparison:
     # ---------- P4 ----------
 
     def report(self, execution: Execution) -> list[dict[str, str]]:
-        return [r for r in execution.rows("report.csv") if int(r["job"]) not in self.common_jobs]
+        # the last row of report.csv is the total, with no job id: the totals here are summed from the jobs
+        return [r for r in execution.rows("report.csv") if r["job"] and int(r["job"]) not in self.common_jobs]
 
     def p4(self) -> None:
         kinds: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
