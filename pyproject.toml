@@ -46,6 +46,10 @@ model = [
     "spacy==3.8.18",
     "umap-learn==0.6.0",
 ]
+# The figures of `make compare` (core/results)
+results = [
+    "matplotlib==3.11.2",
+]
 
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]

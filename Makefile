@@ -1,4 +1,4 @@
-.PHONY: ci up down job jobs dump restore-common lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
+.PHONY: ci up down job jobs dump restore-common results lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -123,6 +123,17 @@ openalex-sdgs:
 # The time and cost of every job, from logs/ only, into logs/report.md and logs/report.csv
 report-run:
 	$(WORKER) python -m core.run_report
+
+# Everything an execution produced, to data/results/$(RUN)/ (core/results/export.py), with its time and cost table,
+# its resource log when there is one, and on a GPU run the digest of the Ollama model (read on the host)
+results: report-run
+	@test -n "$(RUN)" || (echo "RUN is required" && exit 1)
+	mkdir -p data/results/$(RUN)
+	$(EXEC) python -m core.results.export data/results/$(RUN)
+	cp logs/$(RUN)/report.csv logs/$(RUN)/report.md data/results/$(RUN)/
+	test ! -f logs/$(RUN)/resources.csv || cp logs/$(RUN)/resources.csv data/results/$(RUN)/
+	test "$(PROFILE)" != gpu || curl -sf http://localhost:11434/api/tags > data/results/$(RUN)/ollama-tags.json \
+		|| echo "Ollama not reachable: no digest saved"
 
 # Screenshots of the dashboard on the published data (the API on :8000 through the preview proxy), into
 # web/test-results/real/; PAGES and WIDTHS narrow them
