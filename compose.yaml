@@ -1,8 +1,25 @@
 name: astas
 
+# The settings an execution changes (config/run/<run>.env, loaded by the Makefile after .env for interpolation): passed
+# in `environment`, which wins over `env_file`, so one .env serves every run. Without a run file they come from .env.
+x-run: &run
+  ASTAS_RUN: ${ASTAS_RUN:-}
+  ASTAS_COMMIT: ${ASTAS_COMMIT:-}
+  LOG_DIR: ${LOG_DIR:-logs}
+  LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:14b}
+  DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+  LLM_FALLBACK: ${LLM_FALLBACK:-none}
+  OPENALEX_ROUTE: ${OPENALEX_ROUTE:-gpu}
+  TOPIC_TEXT: ${TOPIC_TEXT:-profile}
+  TOPIC_METHOD: ${TOPIC_METHOD:-bertopic}
+  TOPIC_CLUSTERING: ${TOPIC_CLUSTERING:-kmeans}
+  TOPIC_EMBEDDING: ${TOPIC_EMBEDDING:-e5-instruct}
+
 x-python: &python
   env_file: .env
   environment:
+    <<: *run
     POSTGRES_HOST: db
   extra_hosts:
     - "host.docker.internal:host-gateway"
@@ -17,6 +34,7 @@ x-worker: &worker
     - ./models:/app/models
     - ./logs:/app/logs
   environment:
+    <<: *run
     POSTGRES_HOST: db
     # The host user has no home inside the image; the Hugging Face cache goes to the mounted models/ folder
     HOME: /tmp
@@ -89,7 +107,7 @@ services:
       web: {condition: service_healthy}
     restart: unless-stopped
 
-  # The worker of the machine, chosen by COMPOSE_PROFILES in .env: gpu or cpu
+  # The worker of the machine, chosen by COMPOSE_PROFILES (in .env, or in config/run/<run>.env): gpu or cpu
   worker-gpu:
     <<: *worker
     profiles: [gpu]

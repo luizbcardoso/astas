@@ -15,7 +15,11 @@ def cpu_model() -> str:
 
 
 def machine() -> dict[str, Any]:
-    report: dict[str, Any] = {"cpu": cpu_model(), "threads": os.cpu_count(), "python": platform.python_version()}
+    """The hardware, plus the execution (`ASTAS_RUN`, from config/run/<run>.env) and the code's commit
+    (`ASTAS_COMMIT`, set by the Makefile when it builds), so every number can be traced to its run and code."""
+    report: dict[str, Any] = {"cpu": cpu_model(), "threads": os.cpu_count(), "python": platform.python_version(),
+                              "run": os.environ.get("ASTAS_RUN") or None,
+                              "commit": os.environ.get("ASTAS_COMMIT") or None}
     try:
         import torch
     except ImportError:

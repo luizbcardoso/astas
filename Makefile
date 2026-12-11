@@ -1,4 +1,4 @@
-.PHONY: ci up down lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
+.PHONY: ci up down job jobs dump restore-common lock hooks test-image lint typecheck test audit-python web web-lint web-test e2e audit-web diagrams secrets dockerfiles openalex-classifier openalex-sdgs report-run screens
 
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.8-python3.12-trixie-slim
 GITLEAKS_IMAGE := zricethezav/gitleaks:v8.30.1
@@ -8,10 +8,19 @@ MERMAID_IMAGE := minlag/mermaid-cli:12.0.1
 AS_ME := --user "$$(id -u):$$(id -g)" -e HOME=/tmp
 TEST := docker compose --profile test run --rm --no-deps test
 TEST_DB := docker compose --profile test run --rm test
-# The worker of COMPOSE_PROFILES in .env (gpu or cpu), for the setup steps that run on either machine
-PROFILE := $(shell sed -n 's/^COMPOSE_PROFILES=//p' .env 2>/dev/null | tr -d ' "' | cut -d, -f1)
+# An execution (`make <target> RUN=r1`): config/run/$(RUN).env is loaded after .env, so its values win, and the run has
+# its own Compose project (astas-$(RUN)): its own database, caches and logs/$(RUN)/. Without RUN, .env alone, as before.
+RUN ?=
+RUN_FILE := $(if $(RUN),config/run/$(RUN).env)
+$(if $(RUN),$(if $(wildcard $(RUN_FILE)),,$(error no $(RUN_FILE): RUN is one of $(basename $(notdir $(wildcard config/run/*.env))))))
+COMPOSE := docker compose --env-file .env $(if $(RUN),--env-file $(RUN_FILE) -p astas-$(RUN))
+# The code each job ran on, written in its job.started event (core/machine.py); -dirty when the tree had changes
+export ASTAS_COMMIT := $(shell git rev-parse --short=12 HEAD 2>/dev/null)$(shell git diff --quiet HEAD 2>/dev/null || echo -dirty)
+# The worker of COMPOSE_PROFILES (in the run file, else in .env): gpu or cpu
+PROFILE := $(shell sed -n 's/^COMPOSE_PROFILES=//p' $(or $(RUN_FILE),.env) 2>/dev/null | tr -d ' "' | cut -d, -f1)
 PROFILE := $(if $(PROFILE),$(PROFILE),gpu)
-WORKER := docker compose --profile $(PROFILE) run --rm --no-deps $(AS_ME) worker-$(PROFILE)
+WORKER := $(COMPOSE) --profile $(PROFILE) run --rm --no-deps $(AS_ME) worker-$(PROFILE)
+EXEC := $(COMPOSE) exec -T worker-$(PROFILE)
 
 # Everything the GitHub workflow runs, in the same order
 ci: lint typecheck test audit-python web-lint web-test e2e audit-web diagrams secrets dockerfiles
@@ -20,10 +29,34 @@ ci: lint typecheck test audit-python web-lint web-test e2e audit-web diagrams se
 # The runtime folders are created here, owned by the host user, before Docker would create them as root
 up:
 	mkdir -p media models data logs
-	docker compose up -d --build --wait
+	$(COMPOSE) up -d --build --wait
 
+# Stops the containers; the database stays in its volume (this file never removes a volume)
 down:
-	docker compose down
+	$(COMPOSE) down
+
+# Queue a job and wait for it: `make job RUN=r1 KIND=topics PARAMS='{"text": "metadata"}'`; fails when the job fails
+job:
+	@test -n "$(KIND)" || (echo "KIND is required" && exit 1)
+	@id=$$($(EXEC) python -m worker enqueue $(KIND) --params '$(or $(PARAMS),{})') && echo "job $$id: $(KIND) $(PARAMS)" \
+		&& $(EXEC) python -m worker wait $$id
+
+jobs:
+	$(EXEC) python -m worker list --limit 40
+
+# The run's database to data/runs/<run>-<time>.dump (custom format, for pg_restore)
+dump:
+	@test -n "$(RUN)" || (echo "RUN is required" && exit 1)
+	mkdir -p data/runs
+	$(COMPOSE) exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -Fc "$$POSTGRES_DB"' > data/runs/$(RUN)-$$(date +%Y%m%d-%H%M).dump
+	@ls -l data/runs/$(RUN)-*.dump | tail -1
+
+# A new run from the common phase, on the run's empty database before `make up RUN=<run>`:
+# `make restore-common RUN=r1 DUMP=data/runs/common-<time>.dump`
+restore-common:
+	@test -n "$(RUN)" && test -n "$(DUMP)" || (echo "RUN and DUMP are required" && exit 1)
+	$(COMPOSE) up -d --wait db
+	$(COMPOSE) exec -T db sh -c 'pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --no-owner --exit-on-error' < $(DUMP)
 
 lock:
 	docker run --rm $(AS_ME) -e UV_CACHE_DIR=/tmp/uv -v "$(CURDIR)":/app -w /app $(UV_IMAGE) uv lock
@@ -84,7 +117,7 @@ openalex-classifier:
 openalex-sdgs:
 	test -d models/openalex-sdgs || git clone -q https://github.com/ourresearch/openalex-sdgs.git models/openalex-sdgs
 	git -C models/openalex-sdgs fetch -q --depth 1 origin $(SDGS_COMMIT) && git -C models/openalex-sdgs checkout -q $(SDGS_COMMIT)
-	docker compose --profile $(PROFILE) run --rm --no-deps $(AS_ME) -w /app/models/openalex-sdgs worker-$(PROFILE) \
+	$(COMPOSE) --profile $(PROFILE) run --rm --no-deps $(AS_ME) -w /app/models/openalex-sdgs worker-$(PROFILE) \
 		python -m classifier.head --check
 
 # The time and cost of every job, from logs/ only, into logs/report.md and logs/report.csv

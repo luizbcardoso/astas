@@ -182,3 +182,23 @@ def test_cli_enqueues_into_the_same_queue(db, capsys, monkeypatch):
     assert worker_cli.main(["enqueue", "sample", "--params", '{"items": 2, "seconds": 0}']) == 0
     job_id = int(capsys.readouterr().out.strip().splitlines()[-1])
     assert job(db.get_bind(), job_id)["params"] == {"items": 2, "seconds": 0}
+
+
+def test_cli_waits_for_a_job_and_fails_when_it_fails(db, capsys, monkeypatch):
+    engine = db.get_bind()
+    good, bad = enqueue(engine, "sample", FAST), enqueue(engine, "missing-kind")
+    run_once(engine, "w1", HANDLERS)
+    run_once(engine, "w1", HANDLERS)
+    assert worker_cli.main(["wait", str(good), "--every", "0"]) == 0
+    assert worker_cli.main(["wait", str(bad), "--every", "0"]) == 1
+    assert capsys.readouterr().out.splitlines()[-1].startswith("failed: LookupError")
+
+
+def test_every_job_records_its_run_and_commit(db, own_log_dir, monkeypatch):
+    monkeypatch.setenv("ASTAS_RUN", "r1")
+    monkeypatch.setenv("ASTAS_COMMIT", "abc123def456")
+    engine = db.get_bind()
+    job_id = enqueue(engine, "sample", FAST)
+    run_once(engine, "w1", HANDLERS)
+    started = json.loads(job_file(job_id, "sample").read_text().splitlines()[0])
+    assert started["machine"]["run"] == "r1" and started["machine"]["commit"] == "abc123def456"

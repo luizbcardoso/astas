@@ -52,6 +52,13 @@ The jobs built on a run (labels, reassignment, facets, similar works, literature
 **A second copy on the same machine.** Another folder, `COMPOSE_PROJECT_NAME=astas-second`, other `WEB_PORT`,
 `API_PORT` and `PUBLIC_ORIGIN`. Compose keeps separate containers and a separate database volume.
 
+**Separate executions from one folder.** `config/run/<run>.env` holds what an execution changes over `.env` (machine
+profile, LLM, OpenAlex route, topic model, `LOG_DIR`), never a secret. `make <target> RUN=<run>` loads it after `.env`
+and gives the run its own Compose project (`astas-<run>`): its own database, caches and `logs/<run>/`. The runs of the
+final study are `common` (the machine-independent jobs, run once), `r1`, `r2` and `r3` (GPU, local) and `cpu` (APIs),
+with `cpu-smoke` for a trial on 3 works. `make dump RUN=common` saves a run's database and `make restore-common
+RUN=r1 DUMP=…` starts another run from it. Every job writes its run and the code's commit in `job.started`.
+
 **A public address.** Create a tunnel in the Cloudflare dashboard with a public hostname pointing to `http://web:80`,
 paste its token in `CLOUDFLARE_TUNNEL_TOKEN`, add `tunnel` to `COMPOSE_PROFILES` and set `PUBLIC_ORIGIN` to the https
 address. Without the profile, nothing of Cloudflare runs.
@@ -71,4 +78,6 @@ docker compose exec worker-gpu python -m worker cancel 12
 docker compose exec worker-gpu python -m worker check     # the machine the worker sees
 ```
 
-Use `worker-cpu` on a CPU machine. The order of a full run is in [benchmark.md](benchmark.md).
+Use `worker-cpu` on a CPU machine. The order of a full run is in [benchmark.md](benchmark.md). With a run,
+`make job RUN=r1 KIND=topics PARAMS='{"text": "abstract"}'` queues a job and waits for it (`python -m worker wait ID`),
+failing when the job fails, and `make jobs RUN=r1` lists the run's jobs.

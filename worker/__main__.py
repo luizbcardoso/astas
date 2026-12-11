@@ -1,4 +1,5 @@
-"""Worker and CLI: `python -m worker run | enqueue KIND [--params JSON] | cancel ID | list | check | healthy`."""
+"""Worker and CLI: `python -m worker run | enqueue KIND [--params JSON] | wait ID | cancel ID | list | check |
+healthy`."""
 import argparse
 import json
 import socket
@@ -44,6 +45,20 @@ def enqueue_command(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def wait_command(arguments: argparse.Namespace) -> int:
+    """Blocks until the job leaves the queue; exits 0 when it succeeded, 1 otherwise, so jobs can be chained."""
+    while True:
+        with get_engine().connect() as connection:
+            row = connection.execute(text("SELECT status, error FROM work.job WHERE id = :id"),
+                                     {"id": arguments.id}).first()
+        if row is None:
+            sys.exit(f"no job {arguments.id}")
+        if row.status not in ("queued", "running"):
+            print(row.status if row.error is None else f"{row.status}: {row.error}")
+            return 0 if row.status == "done" else 1
+        time.sleep(arguments.every)
+
+
 def cancel_command(arguments: argparse.Namespace) -> int:
     status = request_cancel(get_engine(), arguments.id)
     print(status or "not queued or running")
@@ -70,6 +85,10 @@ def parser() -> argparse.ArgumentParser:
     add.add_argument("kind")
     add.add_argument("--params", default="{}")
     add.set_defaults(handler=enqueue_command)
+    wait = commands.add_parser("wait")
+    wait.add_argument("id", type=int)
+    wait.add_argument("--every", type=float, default=10.0)
+    wait.set_defaults(handler=wait_command)
     stop = commands.add_parser("cancel")
     stop.add_argument("id", type=int)
     stop.set_defaults(handler=cancel_command)
