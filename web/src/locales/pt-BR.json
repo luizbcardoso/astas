@@ -1,0 +1,421 @@
+{
+  "app": {
+    "name": "ASTAS",
+    "fullName": "AI-Driven Scientific Trend Analysis System",
+    "documentTitle": "{page} · {program} · ASTAS"
+  },
+  "a11y": {
+    "skip": "Pular para o conteúdo",
+    "newTab": "(abre em nova aba)",
+    "sections": "Seções do painel",
+    "settings": "Idioma e tema"
+  },
+  "nav": {
+    "home": "Início",
+    "topics": "Tópicos",
+    "works": "Trabalhos",
+    "world": "Mundo",
+    "method": "Como foi feito",
+    "more": "Mais"
+  },
+  "settings": {
+    "language": "Idioma",
+    "theme": "Tema",
+    "light": "Tema claro",
+    "dark": "Tema escuro",
+    "pt": "Português",
+    "en": "English"
+  },
+  "invite": {
+    "full": "Avaliar os tópicos (5 min)",
+    "short": "Avaliar"
+  },
+  "footer": {
+    "credit": "Desenvolvido por"
+  },
+  "brand": {
+    "ufn": "Universidade Franciscana",
+    "overclock": "Overclock"
+  },
+  "programs": {
+    "title": "Painéis publicados",
+    "lead": "Escolha um programa de pós-graduação da UFN.",
+    "empty": "Nenhum programa publicado ainda.",
+    "notValidated": "Este painel ainda não foi avaliado com a comunidade do programa."
+  },
+  "pages": {
+    "home": "Início",
+    "topics": "Tópicos",
+    "works": "Trabalhos",
+    "world": "O programa na literatura mundial",
+    "method": "Como foi feito",
+    "soon": "Esta seção está em construção.",
+    "topic": "Tópico",
+    "work": "Trabalho"
+  },
+  "errors": {
+    "notFoundCode": "404",
+    "notFoundTitle": "Página não encontrada",
+    "notFoundDescription": "O endereço não existe ou o programa ainda não foi publicado.",
+    "back": "Voltar",
+    "home": "Ir para os painéis",
+    "load": "Não foi possível carregar.",
+    "retry": "Tentar de novo"
+  },
+  "search": {
+    "label": "Buscar nos trabalhos",
+    "hint": "Digite uma palavra da sua área de pesquisa e veja em quais tópicos ela aparece",
+    "submit": "Buscar",
+    "clear": "Limpar busca",
+    "placeholder": "Ex.: nanotubos, prata, pele",
+    "explore": "Explore o programa ou pesquise um tema:"
+  },
+  "home": {
+    "lead": "O {name} ({acronym}), criado em {year}, reúne {works} teses e dissertações.",
+    "numbers": "Números do programa",
+    "works": "Trabalhos",
+    "byDegree": "Dissertações / teses",
+    "years": "Defesas",
+    "advisors": "Orientadores",
+    "perYear": "Trabalhos por ano",
+    "degreeFilter": "Tipo de trabalho",
+    "featured": "Tópicos com mais trabalhos",
+    "allTopics": "Ver os {n} tópicos",
+    "changed": "O que mudou",
+    "changedNote": "Participação de cada tópico em {first} e em {last}.",
+    "grew": "Mais cresceram",
+    "shrank": "Mais diminuíram",
+    "allYears": "Todos os anos",
+    "periodFilter": "Período",
+    "coSupervised": "Com coorientação",
+    "openAccess": "Acesso aberto",
+    "sdgs": "ODS dos trabalhos",
+    "sdgsNote": "Marcados por IA em {n} dos {total} trabalhos.",
+    "noSdgs": "Nenhum ODS marcado ainda.",
+    "yearSummary": "Ano com mais trabalhos: {year} ({n}).",
+    "updated": "Última atualização em {date}",
+    "featuredNote": "Participação em {first} → {last}."
+  },
+  "topics": {
+    "lead": "Temas encontrados automaticamente nos textos dos trabalhos.",
+    "count": "{n} tópicos",
+    "areaFilter": "Filtrar por grande área",
+    "allAreas": "Todas",
+    "size": "{n} trabalho | {n} trabalhos",
+    "shareLabel": "Participação de {code} por período: {values}",
+    "matrix": "Tópicos por período",
+    "matrixNote": "Número de trabalhos e, entre parênteses, a participação no período.",
+    "topic": "Tópico",
+    "ai": "gerado por IA",
+    "terms": "Termos principais",
+    "termsNote": "Palavras que o modelo associou ao tópico, em inglês, na ordem de peso.",
+    "evolution": "Evolução",
+    "period": "Período",
+    "worksCol": "Trabalhos",
+    "shareCol": "Participação",
+    "world": "Este tópico no mundo",
+    "worldNote": "As classificações OpenAlex mais frequentes nos trabalhos do tópico.",
+    "worksOf": "Trabalhos do tópico ({n})",
+    "invite": "Este tópico ({code}) é da sua área? Diga o que achou no questionário: escolha {code}.",
+    "trend": "Tendência: programa, mundo e Brasil",
+    "trendNote": "Participação do tópico no programa e dos seus tópicos OpenAlex no mundo e no Brasil.",
+    "trendProgram": "Programa",
+    "trendWorld": "Mundo",
+    "trendBrazil": "Brasil",
+    "trendChange": "De {first} a {last}",
+    "grows": "▲ cresce",
+    "falls": "▼ cai",
+    "stable": "■ estável",
+    "times": "×{n}",
+    "coverage": "Indicação, não prova: o OpenAlex não cobre toda a literatura e os dados vão até {year}.",
+    "sdgs": "ODS do tópico",
+    "sdgsNote": "Marcados por IA nos trabalhos do tópico.",
+    "literature": "Artigos do mundo sobre este tema",
+    "literatureNote": "Os mais próximos do tópico no OpenAlex. Abrem em nova aba.",
+    "noLiterature": "Sem artigos do OpenAlex ligados a este tópico.",
+    "sharedTerms": "Termos em comum: {terms}",
+    "noSdgs": "Nenhum ODS marcado nos trabalhos deste tópico.",
+    "labelsNote": "Nomes gerados por IA.",
+    "cardsNote": "Participação em {first} → {last}.",
+    "footprint": "Tópicos OpenAlex comparados (os que têm pelo menos 2 trabalhos do tópico):",
+    "map": "Mapa dos trabalhos",
+    "mapNote": "Cada ponto é um trabalho; textos parecidos ficam perto. Escolha um tópico para destacá-lo.",
+    "mapNotePhone": "Cada ponto é um trabalho. No celular, escolha um tópico e use a lista abaixo.",
+    "mapChoose": "Destacar um tópico",
+    "mapNone": "Nenhum (todos os pontos)",
+    "mapLabel": "Mapa de {n} trabalhos; escolha um tópico e use a lista abaixo do mapa.",
+    "mapCount": "{shown} de {total} trabalhos no mapa; os demais não têm o texto usado pelo modelo.",
+    "mapList": "Trabalhos de {code} ({n})",
+    "openTopic": "Abrir a página de {code}"
+  },
+  "works": {
+    "lead": "Busque por palavra, filtre por tópico ou tipo e abra cada trabalho.",
+    "one": "Trabalho",
+    "degree": {
+      "all": "Todos",
+      "master": "Dissertação",
+      "doctorate": "Tese"
+    },
+    "anyTopic": "Todos os tópicos",
+    "topicFilter": "Tópico",
+    "degreeFilter": "Tipo",
+    "whereTerm": "Tópicos em que “{q}” aparece",
+    "results": "{n} trabalho | {n} trabalhos",
+    "emptyTitle": "Nenhum trabalho encontrado",
+    "emptyText": "Tente outra palavra ou tire um filtro.",
+    "inviteSearch": "Encontrou sua área? Avalie os tópicos no questionário.",
+    "aiTranslation": "tradução por IA",
+    "openTede": "Abrir no TEDE",
+    "embargoed": "PDF sob embargo",
+    "author": "Autoria",
+    "advisor": "Orientação",
+    "coAdvisor": "Coorientação",
+    "committee": "Banca",
+    "keywords": "Palavras-chave",
+    "abstract": "Resumo",
+    "more": "Ler o resumo inteiro",
+    "less": "Mostrar menos",
+    "topics": "Tópicos deste trabalho",
+    "primary": "principal",
+    "secondary": "secundário",
+    "openalex": "Classificação OpenAlex:",
+    "similar": "Trabalhos parecidos",
+    "similarNote": "Os cinco trabalhos do programa com o texto mais parecido com este.",
+    "sdgFilter": "ODS",
+    "anySdg": "Todos os ODS",
+    "lineFilter": "Linha de pesquisa",
+    "anyLine": "Todas as linhas",
+    "yearFrom": "De",
+    "yearTo": "Até",
+    "anyYear": "Qualquer ano",
+    "partial": "tem {n} de {of} palavras (falta: {missing})",
+    "allTerms": "Nenhum trabalho tem todas as palavras; abaixo, os que têm mais delas. | {n} trabalho tem todas as palavras; depois, os que têm parte delas. | {n} trabalhos têm todas as palavras; depois, os que têm parte delas.",
+    "emptySearch": "Tente um sinônimo, a palavra no singular ou o termo em inglês. Não encontrar também é uma resposta: o tema pode não ter sido estudado no programa.",
+    "filters": "Filtros",
+    "filtersActive": "Filtros ({n})",
+    "whereWords": "Tópicos dos trabalhos com alguma das palavras",
+    "withAll": "nenhum com todas as palavras | {n} com todas as palavras | {n} com todas as palavras",
+    "allTopicsShown": "Ver os {n} tópicos",
+    "fewerTopics": "Mostrar menos",
+    "noTopic": "Sem tópico neste modelo",
+    "pdf": "PDF no TEDE",
+    "noAbstract": "Resumo não disponível no TEDE.",
+    "literature": "Artigos do mundo sobre este trabalho",
+    "literatureNote": "Os mais próximos deste trabalho no OpenAlex. Abrem em nova aba.",
+    "noLiterature": "Sem artigos do OpenAlex ligados a este trabalho.",
+    "showResults": "Ver {n} trabalhos",
+    "defended": "Defesa",
+    "clearSearch": "Limpar a busca",
+    "clearFilters": "Limpar os filtros"
+  },
+  "areas": {
+    "physical_sciences": "Ciências Físicas",
+    "life_sciences": "Ciências da Vida",
+    "health_sciences": "Ciências da Saúde",
+    "social_sciences": "Ciências Sociais",
+    "multidisciplinary": "Multidisciplinar",
+    "legend": "Cor = grande área:"
+  },
+  "world": {
+    "lead": "Onde os trabalhos do programa se encaixam na literatura mundial, segundo o OpenAlex.",
+    "coverage": "Indicação, não prova: o OpenAlex não cobre toda a literatura e os dados vão até {year}.",
+    "domains": "Grandes áreas",
+    "classified": "{n} trabalhos classificados pelo OpenAlex.",
+    "fields": "Campos",
+    "fieldsNote": "Os oito campos com mais trabalhos.",
+    "byTopic": "Cada tópico aqui, no mundo e no Brasil",
+    "byTopicNote": "Participação de cada tópico do primeiro ao último período: no programa, no mundo e no Brasil.",
+    "mainSubfield": "Subcampo mais frequente:",
+    "sparse": "Períodos com poucas publicações no mundo",
+    "sparseNote": "Tópico OpenAlex com menos de {threshold} artigos no mundo nos {window} anos até o trabalho: {n} de {checked} trabalhos.",
+    "worldCount": "{n} artigos no mundo",
+    "noSparse": "Nenhum trabalho abaixo do limite.",
+    "subfields": "Subcampos",
+    "subfieldsNote": "Os oito subcampos com mais trabalhos, com os nomes do OpenAlex.",
+    "ratioNote": "×1,4 = 1,4 vez a participação inicial; de ×0,9 a ×1,1, estável."
+  },
+  "method": {
+    "lead": "Como os tópicos foram encontrados, de onde vêm os dados e quais são os limites.",
+    "name": {
+      "q": "O que é o ASTAS?",
+      "a": [
+        "ASTAS quer dizer AI-Driven Scientific Trend Analysis System: um sistema que usa inteligência artificial para analisar tendências científicas.",
+        "Ele mostra os temas das teses e dissertações de um programa de pós-graduação e compara esses temas com a literatura mundial."
+      ]
+    },
+    "sdgs": {
+      "q": "A quais ODS o próprio ASTAS serve?",
+      "a": [
+        "9.5, fortalecer a pesquisa científica: dá ao programa um mapa da própria produção, para autoavaliação e planejamento.",
+        "16.10, acesso público à informação: torna navegável e pública, sem login, a produção que já está no TEDE.",
+        "4, educação de qualidade: ajuda ingressantes e candidatos a entender as linhas do programa antes de escolher tema e orientação."
+      ]
+    },
+    "data": {
+      "q": "De onde vêm os dados?",
+      "a": [
+        "Os trabalhos vêm do repositório TEDE da UFN, pelo protocolo OAI-PMH: título, resumo, palavras-chave, autoria, orientação, banca e ano. O texto dos PDFs também foi lido, quando o PDF é aberto.",
+        "A classificação e a literatura mundial vêm do OpenAlex, um catálogo aberto da literatura científica. Nada é consultado na hora da visita: tudo foi calculado antes e publicado."
+      ]
+    },
+    "topics": {
+      "q": "Como os tópicos foram encontrados?",
+      "a": [
+        "Cada trabalho foi resumido por um modelo de linguagem a partir do seu texto, e um modelo de tópicos agrupou os trabalhos com resumos parecidos.",
+        "Cada trabalho entra no tópico que mais combina com ele; alguns ficam sem tópico. Os nomes dos tópicos foram escritos por IA a partir das palavras e dos trabalhos de cada grupo, e por isso levam a marca “gerado por IA”."
+      ]
+    },
+    "metrics": {
+      "q": "Como saber se os tópicos são bons?",
+      "a": [
+        "Quatro medidas, todas calculadas sem ver os nomes dos tópicos. Cobertura: a parte dos trabalhos que ficou em algum tópico. Coerência NPMI e CV: se as palavras de cada tópico costumam aparecer juntas nos textos; quanto maior, mais coerente. Relação com a orientação (AMI): quanto os tópicos acompanham os grupos de orientadores; 0 é nenhuma relação e 1 é igual.",
+        "Os valores desta versão estão abaixo. Os detalhes da escolha do modelo estão na dissertação."
+      ]
+    },
+    "labels": {
+      "q": "O que quer dizer “tradução por IA” e “gerado por IA”?",
+      "a": [
+        "Quando o trabalho não tinha título, resumo ou palavras-chave em inglês, eles foram traduzidos por IA, e a marca “tradução por IA” mostra cada caso.",
+        "Os nomes dos tópicos e o que trata cada trabalho (nanossistema e aplicação) foram escritos por IA, com a marca “gerado por IA”. Podem ser revistos pela coordenação."
+      ]
+    },
+    "world": {
+      "q": "O que é a comparação com o mundo?",
+      "a": [
+        "Cada trabalho recebeu uma classificação do OpenAlex: grande área, campo, subcampo e tópico. A tendência compara a participação de cada tópico no programa com a participação dos tópicos OpenAlex correspondentes em todos os artigos do mundo e do Brasil, de 2008 a 2025.",
+        "É uma indicação, não prova: o OpenAlex cobre melhor o que está em inglês e não cobre toda a produção do Brasil."
+      ]
+    },
+    "sdgTags": {
+      "q": "Como os ODS dos trabalhos foram marcados?",
+      "a": [
+        "Um classificador aberto do OpenAlex leu o título e o resumo em inglês de cada trabalho e deu uma nota a cada um dos 17 objetivos. Só aparecem os objetivos com nota de pelo menos 0,5.",
+        "É uma marcação automática e pode errar; o número do objetivo sempre aparece escrito, e a cor é só um apoio."
+      ]
+    },
+    "limits": {
+      "q": "Quais são os limites?",
+      "a": [
+        "Os tópicos são uma leitura automática: ajudam a ver o conjunto, mas não substituem a avaliação de quem conhece a área.",
+        "Os números dependem do que está no repositório; trabalhos sem ano ficam fora das séries, e trabalhos sem texto ficam fora do mapa."
+      ]
+    },
+    "privacy": {
+      "q": "O site guarda dados de quem visita?",
+      "a": [
+        "Não. A parte pública não tem login, cookies de rastreamento nem registro de acessos."
+      ]
+    },
+    "credits": {
+      "q": "Quem fez?",
+      "a": [
+        "O ASTAS foi desenvolvido numa dissertação de mestrado do Programa de Pós-Graduação em Nanociências da Universidade Franciscana, com a Overclock."
+      ]
+    },
+    "version": "Nesta versão",
+    "versionModel": "Modelo: {method}, {topics} tópicos, a partir de {text}.",
+    "metricNames": {
+      "coverage": "Cobertura",
+      "npmi": "Coerência NPMI",
+      "c_v": "Coerência CV",
+      "supervisor_ami_all": "Relação com a orientação (AMI)"
+    },
+    "methodNames": {
+      "bertopic_kmeans": "agrupamento dos trabalhos por semelhança (BERTopic com k-means)",
+      "bertopic_hdbscan": "agrupamento dos trabalhos por densidade (BERTopic com HDBSCAN)",
+      "nmf": "fatoração de matrizes (NMF)",
+      "lda": "alocação latente de Dirichlet (LDA)"
+    },
+    "scales": {
+      "coverage": "de 0 a 100%; maior = mais trabalhos com tópico",
+      "npmi": "de −1 a 1; maior = mais coerente",
+      "c_v": "de 0 a 1; maior = mais coerente",
+      "supervisor_ami_all": "de 0 a 1; 0 = sem relação, 1 = igual"
+    },
+    "texts": {
+      "profile": "um resumo do trabalho escrito por IA a partir do seu texto",
+      "abstract": "título, resumo e palavras-chave"
+    }
+  },
+  "sdg": {
+    "tag": "ODS {id} · {name}",
+    "note": "Marcados automaticamente por IA; pode haver erros.",
+    "how": "Como é feito",
+    "none": "Nenhum ODS marcado para este trabalho.",
+    "works": "{n} trabalho | {n} trabalhos",
+    "heading": "Objetivos de Desenvolvimento Sustentável",
+    "noteEmpty": "A marcação é automática, por IA; pode haver erros."
+  },
+  "lines": {
+    "title": "Linhas de pesquisa",
+    "note": "Linha de cada trabalho no Catálogo de Teses e Dissertações da CAPES.",
+    "periodFilter": "Período das linhas de pesquisa",
+    "ai": "Nenhum trabalho com linha atribuída por IA. | 1 trabalho sem linha no catálogo (de 2025 em diante ou não informada) recebeu uma linha atribuída por IA. | {n} trabalhos sem linha no catálogo (de 2025 em diante ou não informada) receberam uma linha atribuída por IA.",
+    "none": "Nenhum trabalho fora das linhas. | 1 trabalho não se encaixa em nenhuma das linhas, segundo a IA. | {n} trabalhos não se encaixam em nenhuma das linhas, segundo a IA.",
+    "empty": "Nenhum trabalho com linha de pesquisa neste período.",
+    "topicNote": "Linhas dos trabalhos do tópico, segundo o Catálogo de Teses e Dissertações da CAPES.",
+    "work": "Linha de pesquisa",
+    "workNone": "Não se encaixa em nenhuma das linhas do programa",
+    "workSource": "Catálogo da CAPES"
+  },
+  "facets": {
+    "title": "Do que tratam os trabalhos",
+    "note": "Lidos por IA no texto de cada trabalho; pode haver erros.",
+    "nanosystem": "Nanossistema principal",
+    "application": "Aplicação principal",
+    "values": {
+      "polymeric_nanocapsules_or_nanoparticles": "Nanocápsulas ou nanopartículas poliméricas",
+      "lipid_nanocarriers_liposomes_solid_lipid_nanoparticles_nanostructured_lipid_carriers": "Nanocarreadores lipídicos",
+      "nanoemulsions": "Nanoemulsões",
+      "cyclodextrin_inclusion_complexes": "Complexos de inclusão com ciclodextrinas",
+      "carbon_nanotubes": "Nanotubos de carbono",
+      "graphene_fullerenes_and_other_2d_nanomaterials": "Grafeno, fulerenos e outros nanomateriais 2D",
+      "metal_or_metal_oxide_nanoparticles": "Nanopartículas metálicas ou de óxidos metálicos",
+      "nanocomposites_films_and_biomaterials": "Nanocompósitos, filmes e biomateriais",
+      "other_nanomaterial": "Outro nanomaterial",
+      "no_specific_nanosystem": "Sem nanossistema específico",
+      "drug_delivery_and_therapy": "Liberação de fármacos e terapia",
+      "toxicology_and_safety": "Toxicologia e segurança",
+      "skin_cosmetics_and_topical_use": "Pele, cosméticos e uso tópico",
+      "antimicrobial_and_antiparasitic": "Antimicrobianos e antiparasitários",
+      "food_and_agriculture": "Alimentos e agricultura",
+      "environment_and_water_treatment": "Meio ambiente e tratamento de água",
+      "radiation_imaging_and_medical_physics": "Radiação, imagem e física médica",
+      "sensors_electronics_and_energy": "Sensores, eletrônica e energia",
+      "construction_and_engineering_materials": "Construção e materiais de engenharia",
+      "bioinformatics_and_health_informatics": "Bioinformática e informática em saúde",
+      "science_society_regulation_and_innovation": "Ciência, sociedade, regulação e inovação",
+      "fundamental_properties": "Propriedades fundamentais"
+    }
+  },
+  "openalex": {
+    "fields": {
+      "agricultural_and_biological_sciences": "Ciências Agrárias e Biológicas",
+      "arts_and_humanities": "Artes e Humanidades",
+      "biochemistry_genetics_and_molecular_biology": "Bioquímica, Genética e Biologia Molecular",
+      "business_management_and_accounting": "Negócios, Gestão e Contabilidade",
+      "chemical_engineering": "Engenharia Química",
+      "chemistry": "Química",
+      "computer_science": "Ciência da Computação",
+      "decision_sciences": "Ciências da Decisão",
+      "dentistry": "Odontologia",
+      "earth_and_planetary_sciences": "Ciências da Terra e Planetárias",
+      "economics_econometrics_and_finance": "Economia, Econometria e Finanças",
+      "energy": "Energia",
+      "engineering": "Engenharia",
+      "environmental_science": "Ciências Ambientais",
+      "health_professions": "Profissões da Saúde",
+      "immunology_and_microbiology": "Imunologia e Microbiologia",
+      "materials_science": "Ciência dos Materiais",
+      "mathematics": "Matemática",
+      "medicine": "Medicina",
+      "neuroscience": "Neurociência",
+      "nursing": "Enfermagem",
+      "pharmacology_toxicology_and_pharmaceutics": "Farmacologia, Toxicologia e Farmácia",
+      "physics_and_astronomy": "Física e Astronomia",
+      "psychology": "Psicologia",
+      "social_sciences": "Ciências Sociais",
+      "veterinary": "Veterinária"
+    }
+  }
+}

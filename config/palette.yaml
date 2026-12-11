@@ -1,0 +1,24 @@
+# Fixed colour per category. Colour follows the category, never its rank, and is never the
+# only cue: the topic code and the area name are always written.
+# Values are FUSE palette primitives (web/src/assets/css/base.css and colors.css), one shade per theme.
+# Checked by web/tests/palette.test.ts; numbers in docs/stage2.md.
+#
+# Thresholds:
+# - text_contrast: WCAG 2.2 SC 1.4.3, 4.5:1 for body text.
+# - non_text_contrast: WCAG 2.2 SC 1.4.11, 3:1 for graphical objects (map points, bars, dots) against the page and cards.
+# - cvd_delta_e: smallest CIEDE2000 difference between any two category colours, under normal vision and simulated
+#   protanopia, deuteranopia and tritanopia (Machado et al., 2009, severity 1). Chosen here, not from a standard.
+thresholds:
+  text_contrast: 4.5
+  non_text_contrast: 3.0
+  cvd_delta_e: 10
+
+# Topic colour = most frequent OpenAlex domain among its works; a tie gives "multidisciplinary".
+# Chosen by an exhaustive search over the FUSE scales (4 of 16, shades 300-900, grey fixed) for the largest smallest
+# CIEDE2000 difference under the four visions in both themes, with 3:1 against page and card (docs/stage2.md).
+areas:
+  physical_sciences: {light: electric-indigo-800, dark: electric-indigo-500}
+  life_sciences: {light: green-bell-pepper-700, dark: green-bell-pepper-500}
+  health_sciences: {light: electric-crimson-900, dark: electric-crimson-500}
+  social_sciences: {light: sizzling-sunrise-500, dark: sizzling-sunrise-300}
+  multidisciplinary: {light: obsidian-600, dark: obsidian-400}

@@ -1,0 +1,40 @@
+/* ASTAS tokens on top of FUSE (theming.md: globals.css belongs to the library, theme.css is ours).
+   Area colours mirror config/palette.yaml; tests/palette.test.ts keeps them in sync. */
+:root {
+  --area-physical-sciences: var(--color-electric-indigo-800);
+  --area-life-sciences: var(--color-green-bell-pepper-700);
+  --area-health-sciences: var(--color-electric-crimson-900);
+  --area-social-sciences: var(--color-sizzling-sunrise-500);
+  --area-multidisciplinary: var(--color-obsidian-600);
+}
+
+.dark {
+  --area-physical-sciences: var(--color-electric-indigo-500);
+  --area-life-sciences: var(--color-green-bell-pepper-500);
+  --area-health-sciences: var(--color-electric-crimson-500);
+  --area-social-sciences: var(--color-sizzling-sunrise-300);
+  --area-multidisciplinary: var(--color-obsidian-400);
+}
+
+@theme inline {
+  --color-area-physical-sciences: var(--area-physical-sciences);
+  --color-area-life-sciences: var(--area-life-sciences);
+  --color-area-health-sciences: var(--area-health-sciences);
+  --color-area-social-sciences: var(--area-social-sciences);
+  --color-area-multidisciplinary: var(--area-multidisciplinary);
+}
+
+/* Printing a report: only the page content, on white, whatever the theme. */
+@media print {
+  .admin-shell [data-collapsed],
+  .admin-shell header:has([data-sidebar-trigger]) {
+    display: none !important;
+  }
+  .admin-shell main > * {
+    max-width: none;
+    padding: 0;
+  }
+  @page {
+    margin: 16mm 14mm;
+  }
+}

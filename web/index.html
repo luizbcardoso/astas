@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/brand/astas/astas-icon-solid-on-light.svg" />
+    <title>ASTAS</title>
+    <meta name="description" content="Temas das teses e dissertações de programas de pós-graduação da UFN, comparados com a literatura mundial." />
+    <script>
+      try {
+        const t = localStorage.getItem("fuse-ui-theme") || "system";
+        const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
