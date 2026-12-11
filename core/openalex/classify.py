@@ -27,6 +27,7 @@ RELEASE_FILES = f"https://raw.githubusercontent.com/ourresearch/openalex-topic-c
 MAX_TOKENS = 384  # the release's cut
 API_CHARACTERS = 2000  # title plus abstract accepted by /text/topics
 NOT_CLASSIFIABLE = "NOT_CLASSIFIABLE"
+API_VERSION = "2"  # the hosted classifier, pinned to the release run locally (OpenAlex keeps version 1 to 2027-01-13)
 TOP = 3  # topics stored per work
 
 Scored = list[tuple[str, float]]
@@ -96,12 +97,14 @@ def load(model_dir: Path = MODEL_DIR) -> Classifier:
 
 
 def by_api(session: Session, api: Api, title: str, abstract: str) -> Scored:
-    """Up to 3 topics from the hosted classifier, best first; an answer is kept, so a work is paid for once."""
+    """Up to 3 topics from the hosted classifier (version 2), best first; an answer is kept, so a work is paid for
+    once."""
     body = {"title": title, "abstract": api_abstract(title, abstract)}
-    key = "openalex-text:" + hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+    material = json.dumps({**body, "version": API_VERSION}, sort_keys=True)
+    key = "openalex-text:" + hashlib.sha256(material.encode()).hexdigest()
     cached = session.get(Cache, key)
     if cached is None:
-        cached = Cache(key=key, kind="openalex", value=api.post("text/topics", body))
+        cached = Cache(key=key, kind="openalex", value=api.post("text/topics", body, {"version": API_VERSION}))
         session.add(cached)
         session.commit()
     return [(short(t["id"]), float(t["score"])) for t in cached.value.get("topics", [])][:TOP]

@@ -65,3 +65,20 @@ def test_one_run_on_a_cpu_by_default(corpus, tmp_path, monkeypatch):
     monkeypatch.setattr(sdg, "embed_in_process", lambda texts: np.zeros((len(texts), 4), np.float32))
     monkeypatch.setattr(handlers.embeddings, "device", lambda: "cpu")
     assert run_job(corpus.get_bind(), handlers.sdg_classify)["runs"] == 1
+
+
+def test_the_summary_scores_go_only_to_the_result(modeled, tmp_path, monkeypatch):
+    db, _ = modeled
+    monkeypatch.setattr(sdg, "HEAD", head_file(tmp_path))
+    seen = []
+
+    def embed(texts):
+        seen.extend(texts)
+        return np.zeros((len(texts), 4), np.float32)
+
+    monkeypatch.setattr(sdg, "embed_in_process", embed)
+    metric = run_job(db.get_bind(), handlers.sdg_classify, {"runs": 1, "text": "summary"})
+    assert metric["text"] == "summary" and metric["with_text"] == 8 and len(metric["scores"]) == 8
+    assert all(len(row) == 17 for row in metric["scores"].values()) and "stored_rows" not in metric
+    assert all("Work " not in t for t in seen)
+    assert not db.scalars(select(PaperSdg)).all()

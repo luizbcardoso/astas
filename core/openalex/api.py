@@ -32,8 +32,8 @@ class Api:
     def get(self, path: str, params: dict | None = None) -> dict:
         return self.call("GET", path, params)
 
-    def post(self, path: str, body: dict) -> dict:
-        return self.call("POST", path, None, body)
+    def post(self, path: str, body: dict, params: dict | None = None) -> dict:
+        return self.call("POST", path, params, body)
 
     def call(self, method: str, path: str, params: dict | None = None, body: dict | None = None) -> dict:
         query = {**(params or {}), **({"api_key": self.key} if self.key else {})}

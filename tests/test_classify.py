@@ -53,3 +53,41 @@ def test_the_api_route_needs_a_key(modeled):
     db, _ = modeled
     with pytest.raises(ValueError, match="OPENALEX_ROUTE=api needs OPENALEX_API_KEY"):
         run_job(db.get_bind(), handlers.openalex_classify, {"route": "api"})
+
+
+def test_the_api_is_asked_for_version_2_and_the_version_is_in_the_cache_key(db):
+    seen = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        seen.append(dict(request.url.params))
+        return api_answer(request)
+
+    api = Api(httpx.Client(transport=httpx.MockTransport(answer)))
+    classify.by_api(db, api, "Grafeno", "graphene sheets")
+    assert seen == [{"version": "2"}]
+    assert db.scalars(select(Cache)).one().value["topics"][0]["id"] == "https://openalex.org/T10063"
+
+
+def test_the_summary_is_classified_locally_without_the_api_and_not_stored(modeled, monkeypatch):
+    db, _ = modeled
+    db.add(OpenAlexTopic(id="T1", level="topic", name="one"))
+    db.commit()
+    seen = []
+
+    def local(texts, top=3):
+        seen.extend(texts)
+        return [[(classify.NOT_CLASSIFIABLE, 0.9), ("T1", 0.1)] for _ in texts]
+
+    monkeypatch.setattr(classify, "load", lambda: local)
+    monkeypatch.setenv("OPENALEX_API_KEY", "key")
+    handlers.get_settings.cache_clear()
+    try:
+        metric = run_job(db.get_bind(), handlers.openalex_classify,
+                         {"route": "gpu", "text": "summary", "api_fallback": False})
+    finally:
+        monkeypatch.undo()  # the environment back first, then the settings read again from it
+        handlers.get_settings.cache_clear()
+    assert metric["text"] == "summary" and metric["works"] == 8 and metric["api_calls"] == 0
+    assert metric["classified"] == 0 and "stored_rows" not in metric
+    assert all("Abstract: " in t and "Work " not in t for t in seen)
+    assert not db.scalars(select(PaperOpenAlexTopic)).all()
