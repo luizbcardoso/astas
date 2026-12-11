@@ -89,7 +89,10 @@ def results(tmp_path):
                                 for i, h in enumerate(HANDLES)])
     table(common, "sections.csv", [{**PROV, "handle": h, "section": s, "status": "found"}
                                    for h in HANDLES[:19] for s in ("introduction", "conclusion")])
-    table(common, "review.csv", [{**PROV, "review_kind": "name_near_miss", "status": "resolved"}])
+    table(common, "review.csv", [{**PROV, "item": "1", "review_kind": "name_near_miss", "status": "resolved"},
+                                 {**PROV, "item": "2", "review_kind": "no_year", "status": "open"}])
+    table(common, "review-author.csv", [{"item": "2", "review_kind": "no_year", "key": "h", "ppgnano": "sim",
+                                         "what_it_means": "sem ano", "author_decision": "conferida pelo autor"}])
     table(common, "report.csv", [{"job": "1", "kind": "harvest", "seconds": "10", "openalex_usd": "0"}])
     table(common, "words.csv", [{**PROV, "works": 19, "words": 23800}])
     table(common, "match.csv", [{**PROV, "handle": "h0", "status": "matched", "primary_topic": "T1",
@@ -120,7 +123,9 @@ def test_the_comparison_writes_every_table_with_its_sources(results, tmp_path):
     assert {"T-P1-01", "T-P2-01", "T-P2-05", "T-P3-01", "T-P3-07", "T-P4-02", "T-P4-04", "T-QUAL-01"} <= ids
     funnel = comparison.tables_by_id("T-P1-01")
     assert [row[1] for row in funnel[:6]] == [30, 22, 20, 19, 1, 19]
-    assert summary["decisions"]["P1"]["passes"] is True
+    assert summary["decisions"]["P1"]["passes"] is True  # the open item counts as resolved: the author checked it
+    assert ["no_year", "conferida pelo autor", 1] in comparison.tables_by_id("T-P1-04")
+    assert comparison.tables_by_id("T-P1-05")[1][-1] == "conferida pelo autor"
     machine = {row[0]: row[4] for row in comparison.tables_by_id("T-P4-04")}
     assert machine == {"metadata": 1.0, "profile": 1.0}  # permuted codes, same partition
     lines = {row[0]: row for row in comparison.tables_by_id("T-P3-01")}

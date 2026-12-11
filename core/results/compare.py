@@ -178,12 +178,29 @@ class Comparison:
                        [[y, by_year[y]["master"], by_year[y]["doctorate"]] for y in years],
                        [provenance(common, ["works.csv"])]))
         review = common.rows("review.csv")
-        kinds = Counter((r["review_kind"], r["status"]) for r in review)
+        # the author's check, recorded apart from the system (review-author.csv, one row per item checked)
+        checked = {r["item"]: r for r in common.rows("review-author.csv")}
+
+        def situation(item: dict[str, str]) -> str:
+            return "conferida pelo autor" if item["status"] == "open" and item["item"] in checked else item["status"]
+
+        kinds = Counter((r["review_kind"], situation(r)) for r in review)
         self.add(Table("T-P1-04", "Fila de revisão manual por tipo e situação", ["tipo", "situação", "itens"],
-                       [[k, s, n] for (k, s), n in sorted(kinds.items())], [provenance(common, ["review.csv"])]))
+                       [[k, s, n] for (k, s), n in sorted(kinds.items())],
+                       [provenance(common, ["review.csv", "review-author.csv"])],
+                       "Os itens conferidos pelo autor ficaram abertos no sistema; a conferência está registrada em "
+                       "review-author.csv, com a data e a decisão."))
+        self.add(Table("T-P1-05", "Cada item da fila de revisão: o que é, se toca o PPGNano e a decisão",
+                       ["item", "tipo", "chave", "PPGNano", "o que significa", "decisão"],
+                       [[r["item"], r["review_kind"], checked.get(r["item"], {}).get("key", ""),
+                         checked.get(r["item"], {}).get("ppgnano", ""),
+                         checked.get(r["item"], {}).get("what_it_means", ""),
+                         checked[r["item"]]["author_decision"] if r["item"] in checked else r["status"]]
+                        for r in sorted(review, key=lambda r: int(r["item"]))],
+                       [provenance(common, ["review.csv", "review-author.csv"])]))
         intro = len(found["introduction"] & full_handles) / len(full) if full else float("nan")
         conclusion = len(found["conclusion"] & full_handles) / len(full) if full else float("nan")
-        resolved = sum(r["status"] != "open" for r in review) / len(review) if review else 1.0
+        resolved = sum(situation(r) != "open" for r in review) / len(review) if review else 1.0
         criteria = CRITERIA["P1"]
         self.decisions["P1"] = {
             "mismatches_280": int(collection.get("oai", -1) != collection.get("web", -2)),
