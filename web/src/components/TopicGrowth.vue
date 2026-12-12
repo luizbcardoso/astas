@@ -18,10 +18,11 @@ const rows = computed(() => props.topics.map((topic) => {
 }));
 const groups = computed(() => ["both", "here", "there", "neither", "unknown"].map((key) => {
   const first = key === "there" ? "world" : "program";
-  return { key, rows: rows.value.filter((row) => row.key === key).sort((a, b) => (b.change[first] ?? 0) - (a.change[first] ?? 0)) };
+  return { key, rows: rows.value.filter((row) => row.key === key).sort((a, b) => order(b.change[first]) - order(a.change[first])) };
 }).filter((group) => group.rows.length));
 const compared = computed(() => groups.value.filter((group) => group.key !== "unknown"));
 
+const order = (value: number | null) => (value === null ? 0 : value === Infinity ? Number.MAX_VALUE : value);
 const COLUMNS = "grid gap-x-4 gap-y-3 tablet:grid-cols-[minmax(0,1fr)_repeat(3,10.5rem)]";
 </script>
 

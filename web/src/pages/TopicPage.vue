@@ -21,7 +21,7 @@ import { PageHeader } from "@/ui/page-header";
 import { Pagination } from "@/ui/pagination";
 import { SectionHeader } from "@/ui/section-header";
 
-const { t, slug, to, text, language } = useDashboard();
+const { t, slug, to, text, language, number } = useDashboard();
 const route = useRoute();
 const code = computed(() => String(route.params.code).toUpperCase());
 const page = ref(1);
@@ -82,6 +82,7 @@ const near = computed(() => {
               <span :lang="language">{{ t("topics.size", data.works) }}</span>
               <span v-if="data.area" :lang="language">{{ t(`areas.${data.area}`) }}</span>
               <span :lang="language">{{ t("topics.aiName") }}</span>
+              <span v-if="language === 'en' && data.keywords_ai?.en" :lang="language">{{ t("topics.keywordsAi", { n: number(data.keywords_ai.en) }, data.keywords_ai.en) }}</span>
             </template>
             <p v-if="summary" class="max-w-prose text-body-lg text-pretty" :lang="language">{{ summary }}</p>
           </PageHeader>
@@ -92,7 +93,7 @@ const near = computed(() => {
       <section v-if="data.trend.periods.length" class="flex flex-col gap-6">
         <SectionHeader :title="t('topics.evolution')" :description="t('topics.evolutionNote')" :bordered="false" class="max-w-prose" />
         <TopicEvolution :topic="data" />
-        <p class="max-w-prose text-body-sm text-pretty text-muted-foreground">{{ t("topics.coverage", { year: data.trend.last_year ?? "—" }) }}</p>
+        <p class="max-w-prose text-body-sm text-pretty text-muted-foreground">{{ data.trend.last_year === null ? t("world.noTrends") : t("topics.coverage", { year: data.trend.last_year }) }}</p>
       </section>
 
       <section v-if="facets.length" class="flex flex-col gap-6">
@@ -103,7 +104,7 @@ const near = computed(() => {
       <section class="flex flex-col gap-3">
         <SectionHeader :title="t('topics.worksOf', { n: data.total })" :bordered="false" />
         <ul>
-          <WorkItem v-for="(work, index) in data.items" :key="work.id" :work="work" :same-year="index > 0 && work.year === data.items[index - 1].year" hide-topic />
+          <WorkItem v-for="work in data.items" :key="work.id" :work="work" hide-topic />
         </ul>
         <Pagination v-if="data.total > data.page_size" v-model="page" :total="data.total" :items-per-page="data.page_size" variant="spread" />
       </section>

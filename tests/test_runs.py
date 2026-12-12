@@ -13,14 +13,14 @@ def values(path: Path) -> dict[str, str]:
 
 def test_every_run_file_names_its_run_and_holds_no_secret():
     found = {path.stem: values(path) for path in RUNS.glob("*.env")}
-    assert set(found) == {"common", "r1", "r2", "r3", "gpu", "cpu", "cpu-smoke"}
+    assert set(found) == {"common", "r1", "r2", "r3", "gpu", "cpu", "cpu-smoke", "pub"}
     for run, settings in found.items():
         assert set(settings) <= ALLOWED, run
         assert settings["ASTAS_RUN"] == run and settings["LOG_DIR"] == f"logs/{run}"
 
 
 def test_the_gpu_runs_are_local_and_the_cpu_runs_use_the_apis():
-    for run in ("common", "r1", "r2", "r3", "gpu"):
+    for run in ("common", "r1", "r2", "r3", "gpu", "pub"):
         settings = values(RUNS / f"{run}.env")
         assert (settings["COMPOSE_PROFILES"], settings["LLM_PROVIDER"], settings["OPENALEX_ROUTE"]) == (
             "gpu", "ollama", "gpu")
@@ -30,7 +30,7 @@ def test_the_gpu_runs_are_local_and_the_cpu_runs_use_the_apis():
             "cpu", "deepseek", "api")
 
 
-def test_the_three_gpu_runs_differ_only_in_their_name():
+def test_the_gpu_runs_and_the_dashboard_copy_differ_only_in_their_name():
     base = {k: v for k, v in values(RUNS / "r1.env").items() if k not in ("ASTAS_RUN", "LOG_DIR")}
-    for run in ("r2", "r3"):
+    for run in ("r2", "r3", "pub"):  # pub: the copy of r1 that only feeds the dashboard
         assert {k: v for k, v in values(RUNS / f"{run}.env").items() if k not in ("ASTAS_RUN", "LOG_DIR")} == base

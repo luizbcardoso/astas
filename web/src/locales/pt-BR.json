@@ -349,7 +349,7 @@
         "openalex_taxonomy": "Baixa a lista de áreas e tópicos do OpenAlex.",
         "openalex_classify": "Coloca cada trabalho em uma área e um tópico do OpenAlex.",
         "openalex_trends": "Conta as publicações por ano no mundo e no Brasil.",
-        "sdg": "Marca os Objetivos de Desenvolvimento Sustentável de cada trabalho, com IA.",
+        "sdg": "Marca os Objetivos de Desenvolvimento Sustentável (ODS) de cada trabalho, com IA.",
         "literature": "Escolhe artigos relacionados a cada tópico e trabalho."
       },
       "now": "Situação atual",
@@ -522,7 +522,7 @@
     "changedNote": "Os tópicos que mais ganharam e os que mais perderam espaço, em porcentagem dos trabalhos de cada período.",
     "grew": "Subiu de {first} para {last}",
     "shrank": "Caiu de {first} para {last}",
-    "sdgs": "Objetivos de Desenvolvimento Sustentável",
+    "sdgs": "Objetivos de Desenvolvimento Sustentável (ODS)",
     "sdgsNote": "Marcados por IA em {n} dos {total} trabalhos.",
     "sdgsOf": "dos {n} objetivos",
     "noSdgs": "Nenhum ODS marcado ainda.",
@@ -539,6 +539,7 @@
     "topic": "Tópico",
     "ai": "gerado por IA",
     "aiName": "Nome gerado por IA",
+    "keywordsAi": "{n} trabalho com palavras-chave traduzidas por IA | {n} trabalhos com palavras-chave traduzidas por IA",
     "evolution": "Como o tópico evoluiu",
     "about": "Os trabalhos tratam principalmente de {nanosystem}, com aplicação em {application}.",
     "near": "Tópicos próximos",
@@ -625,11 +626,12 @@
     "legend": "Grandes áreas"
   },
   "world": {
+    "noTrends": "Ainda não há dados do OpenAlex sobre a literatura mundial para comparar com o programa.",
     "lead": "Onde os trabalhos do programa se encaixam na literatura mundial, segundo o OpenAlex.",
     "coverage": "Indicação, não prova: o OpenAlex não cobre toda a literatura e os dados vão até {year}.",
     "classified": "A área e o campo de {n} trabalhos, segundo o OpenAlex.",
     "byTopic": "O que cresce no programa também cresce no mundo?",
-    "byTopicNote": "Comparamos o espaço de cada tópico entre as publicações em {first} e em {last}.",
+    "byTopicNote": "Comparamos o espaço de cada tópico entre as publicações em {first} e em {last}. “Surgiu”: sem trabalhos no primeiro período.",
     "sparse": "Trabalhos em temas pouco publicados no mundo",
     "sparseNote": "{n} de {checked} trabalhos trataram de temas com menos de {threshold} artigos no mundo nos {window} anos até a defesa.",
     "worldCount": "artigo no mundo | artigos no mundo",
@@ -645,6 +647,7 @@
     "grew": "cresceu {n}",
     "fell": "caiu {n}",
     "same": "quase igual",
+    "appeared": "surgiu",
     "noData": "sem dados"
   },
   "method": {
@@ -770,7 +773,7 @@
     "code": "ODS {id}",
     "note": "Marcados automaticamente por IA; pode haver erros.",
     "works": "{n} trabalho | {n} trabalhos",
-    "heading": "Objetivos de Desenvolvimento Sustentável"
+    "heading": "Objetivos de Desenvolvimento Sustentável (ODS)"
   },
   "lines": {
     "title": "Linhas de pesquisa",

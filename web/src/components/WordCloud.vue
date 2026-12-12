@@ -2,13 +2,12 @@
 import { computed, onMounted, ref } from "vue";
 import type { Area, Keyword } from "@/api";
 import { AREA_VAR } from "@/areas";
-import { cloud, type Stamp } from "@/cloud";
+import { cloud, frame, LONGEST, type Stamp } from "@/cloud";
 
 const props = defineProps<{ words: Keyword[]; area: Area | null }>();
 
 const PAD = 4;
 const WEIGHT = 600;
-const LONGEST = 22;
 const MOST_WORDS = 22;
 const [LEAST, MOST] = [13, 42];
 const WIDEST = 270;
@@ -62,10 +61,8 @@ const drawing = computed(() => {
     const spot = spots[index];
     return spot ? [{ ...word, left: spot.x, top: spot.y, x: spot.x + word.width / 2, y: spot.y + word.height / 2 }] : [];
   });
-  const [left, above] = [Math.min(...placed.map((word) => word.left)), Math.min(...placed.map((word) => word.top))];
-  const width = Math.max(...placed.map((word) => word.left + word.width)) - left;
-  const height = Math.max(...placed.map((word) => word.top + word.height)) - above;
-  return { placed, box: `${left} ${above} ${width} ${height}` };
+  const box = frame(placed);
+  return box && { placed, ...box };
 });
 </script>
 

@@ -49,8 +49,9 @@ def commas(fig: Any) -> None:
                     axis.set_minor_formatter(NullFormatter())
 
 
-def save(fig: Any, folder: Path, name: str, header: list[str], rows: list[list[Any]]) -> None:
-    fig.tight_layout()
+def save(fig: Any, folder: Path, name: str, header: list[str], rows: list[list[Any]],
+         rect: tuple[float, float, float, float] = (0, 0, 1, 1)) -> None:
+    fig.tight_layout(rect=rect)
     fig.savefig(folder / f"{name}.svg")
     fig.savefig(folder / f"{name}.png", dpi=200)
     with (folder / f"{name}.csv").open("w", newline="", encoding="utf-8") as file:
@@ -93,10 +94,10 @@ def years(spec: dict[str, Any], folder: Path, plt: Any) -> None:
 
 def per_k(spec: dict[str, Any], folder: Path, plt: Any) -> None:
     measures = [("npmi", "NPMI"), ("diversity", "diversidade"), ("silhouette_all", "silhueta"),
-                ("supervisor_ami_all", "AMI com orientadores"), ("AMI entre sementes", "AMI entre sementes")]
+                ("supervisor_ami_all", "AMI com orientadores"), ("AMI entre sementes", "estabilidade")]
     columns = spec["columns"]
     rows = [r for r in spec["rows"] if r[1] in ("metadata", "profile_metadata", "profile")]
-    executions = sorted({r[0] for r in rows})
+    executions = sorted({r[0] for r in rows}, key=lambda e: (e == "cpu", e))  # the GPU executions first
     if not rows:
         return
     fig, axes = plt.subplots(len(executions), len(measures), figsize=(9.6, 2.0 * len(executions)), squeeze=False)
@@ -109,13 +110,27 @@ def per_k(spec: dict[str, Any], folder: Path, plt: Any) -> None:
                 if points:
                     ax.plot([p[0] for p in points], [p[1] for p in points], color=SERIES[k], linewidth=2,
                             marker="os^"[k], markersize=4, label=TEXTS[text])
-            ax.set_title(f"{label} · {execution}", loc="left", fontsize=8)
+            ax.set_title(f"{label} · {name(execution)}", loc="left", fontsize=8)
             if i == len(executions) - 1:
                 ax.set_xlabel("K (tópicos)")
-    axes[0][0].legend(loc="best", fontsize=7)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", ncol=len(labels), fontsize=8)
     fig.suptitle(spec["title"], x=0.01, ha="left", color=INK)
-    save(fig, folder, spec["id"], columns, rows)
+    save(fig, folder, spec["id"], columns, rows, rect=(0, 0, 1, 0.94))
     plt.close(fig)
+
+
+# Job kinds as a reader names them, for the axes
+JOBS = {"embed": "vetores de texto", "profiles": "perfis do LLM", "labels": "rótulos dos tópicos",
+        "reassign": "reatribuição", "lines": "linhas às cegas", "openalex_classify": "classificador OpenAlex",
+        "sdg": "ODS", "topics": "tópicos (grid)", "facets": "facetas"}
+
+
+def name(code: str) -> str:
+    """An execution, text or job as the documents name it: 'cpu · summary' becomes 'CPU · resumo da IA'."""
+    from core.results.compare import NAMES, readable
+
+    return " · ".join(JOBS.get(part, NAMES.get(part, readable(part))) for part in str(code).split(" · "))
 
 
 def intervals(spec: dict[str, Any], folder: Path, plt: Any) -> None:
@@ -132,7 +147,7 @@ def intervals(spec: dict[str, Any], folder: Path, plt: Any) -> None:
     ax.set_ylim(-0.9, len(rows) - 0.5)
     ax.axvline(spec["threshold"], color=BASELINE, linewidth=1, linestyle="--")
     ax.text(spec["threshold"], -0.75, f" limiar {decimal(spec['threshold'], 2)}", color=SECONDARY, fontsize=8)
-    ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+    ax.set_yticks(range(len(rows)), [name(r[0]) for r in rows])
     ax.set_xlabel(f"{spec['axis']} (IC 95%)")
     ax.grid(axis="y", visible=False)
     ax.set_title(spec["title"], loc="left")
@@ -152,7 +167,7 @@ def levels(spec: dict[str, Any], folder: Path, plt: Any) -> None:
     for i, (execution, agree) in enumerate(rows):
         xs = [n + i * width for n in range(len(names))]
         ax.bar(xs, [agree[lv] for lv in names], width=width * 0.9, color=SERIES[0], alpha=1 - 0.25 * i,
-               label=f"{execution} × API")
+               label=f"{name(execution)} × API")
         table.append([execution, *[agree[lv] for lv in names]])
     ax.set_xticks([n + width * (len(rows) - 1) / 2 for n in range(len(names))], [shown[lv] for lv in names])
     ax.set_ylim(0, 1)
@@ -172,14 +187,15 @@ def times(spec: dict[str, Any], folder: Path, plt: Any) -> None:
     rows.sort(key=lambda r: r[2])
     fig, ax = plt.subplots(figsize=(6.4, 0.4 * len(rows) + 1.2))
     ys = range(len(rows))
-    ax.barh([y + 0.2 for y in ys], [r[1] for r in rows], height=0.38, color=SERIES[0], label="GPU (média r1–r3)")
+    ax.barh([y + 0.2 for y in ys], [r[1] for r in rows], height=0.38, color=SERIES[0],
+            label="GPU (média das execuções)")
     ax.barh([y - 0.2 for y in ys], [r[2] for r in rows], height=0.38, color=SERIES[1], label="CPU")
     for y, row in zip(ys, rows, strict=True):
         ax.text(row[1], y + 0.2, f" {decimal(row[1], 1)}", va="center", fontsize=7, color=INK)
         ax.text(row[2], y - 0.2, f" {decimal(row[2], 1)}", va="center", fontsize=7, color=INK)
     ax.set_xscale("log")
     ax.set_xlim(right=max(max(r[1], r[2]) for r in rows) * 3)
-    ax.set_yticks(list(ys), [r[0] for r in rows])
+    ax.set_yticks(list(ys), [name(r[0]) for r in rows])
     ax.set_xlabel("tempo (min, escala log)")
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, fontsize=7)
     ax.grid(axis="y", visible=False)

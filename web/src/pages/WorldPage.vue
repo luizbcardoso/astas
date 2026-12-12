@@ -18,13 +18,15 @@ const { data, state, reload } = useResource(slug, async () => {
 const ROWS = 8;
 const sparse = computed(() => [...(data.value?.sparse.works ?? [])].sort((a, b) => a.world - b.world));
 const all = ref(false);
+// No OpenAlex series yet (the trends job has not run for this program): one plain notice instead of empty counts
+const trends = computed(() => !!data.value && data.value.sparse.last_year !== null);
 </script>
 
 <template>
   <article class="flex flex-col gap-16">
     <PageHeader :title="t('pages.world')" :description="t('world.lead')" :bordered="false">
       <template v-if="data" #meta>
-        <p>{{ t("world.coverage", { year: data.sparse.last_year ?? "—" }) }}</p>
+        <p>{{ trends ? t("world.coverage", { year: data.sparse.last_year }) : t("world.noTrends") }}</p>
       </template>
     </PageHeader>
 
@@ -32,7 +34,8 @@ const all = ref(false);
     <template v-if="state === 'ready' && data">
       <section class="flex flex-col gap-6">
         <SectionHeader :title="t('world.byTopic')" :description="t('world.byTopicNote', span(data.periods))" :bordered="false" class="max-w-prose" />
-        <TopicGrowth :topics="data.topics" :named="data.named" />
+        <TopicGrowth v-if="trends" :topics="data.topics" :named="data.named" />
+        <p v-else class="max-w-prose text-body-sm text-muted-foreground">{{ t("world.noTrends") }}</p>
       </section>
 
       <section class="flex flex-col gap-6">
@@ -41,8 +44,9 @@ const all = ref(false);
       </section>
 
       <section class="flex flex-col gap-4">
-        <SectionHeader :title="t('world.sparse')" :description="t('world.sparseNote', { threshold: number(data.sparse.threshold), window: data.sparse.window, checked: number(data.sparse.checked), n: number(sparse.length) })" :bordered="false" class="max-w-prose" />
-        <template v-if="sparse.length">
+        <SectionHeader :title="t('world.sparse')" :description="trends ? t('world.sparseNote', { threshold: number(data.sparse.threshold), window: data.sparse.window, checked: number(data.sparse.checked), n: number(sparse.length) }) : undefined" :bordered="false" class="max-w-prose" />
+        <p v-if="!trends" class="max-w-prose text-body-sm text-muted-foreground">{{ t("world.noTrends") }}</p>
+        <template v-else-if="sparse.length">
           <ul class="border-t border-border">
             <li v-for="work in all ? sparse : sparse.slice(0, ROWS)" :key="work.id" class="border-b border-border last:border-b-0">
               <div class="relative my-1.5 grid gap-x-6 gap-y-1 rounded-lg p-3 transition-colors duration-75 hover:bg-foreground/[0.07] tablet:grid-cols-[4rem_minmax(0,1fr)_auto]">

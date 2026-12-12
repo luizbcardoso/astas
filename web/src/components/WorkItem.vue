@@ -3,14 +3,14 @@ import type { WorkCard } from "@/api";
 import TopicTag from "@/components/TopicTag.vue";
 import { useDashboard } from "@/composables/useDashboard";
 
-defineProps<{ work: WorkCard; note?: string; hideTopic?: boolean; showMissingTopic?: boolean; sameYear?: boolean }>();
+defineProps<{ work: WorkCard; note?: string; hideTopic?: boolean; showMissingTopic?: boolean }>();
 const { t, to, degree, language } = useDashboard();
 </script>
 
 <template>
   <li class="@container border-b border-border last:border-b-0">
     <div class="relative my-1.5 grid gap-x-3 rounded-lg p-3 transition-colors duration-75 has-[.work-link:hover]:bg-foreground/[0.07] @md:grid-cols-[3.25rem_minmax(0,1fr)] @4xl:gap-x-6" :class="hideTopic ? '@4xl:grid-cols-[4rem_minmax(0,1fr)]' : '@4xl:grid-cols-[4rem_minmax(0,1fr)_20rem]'">
-      <p class="text-body-md font-medium text-muted-foreground tabular-nums"><span :class="sameYear && 'sr-only'">{{ work.year ?? t("works.noYear") }}</span></p>
+      <p class="text-body-md font-medium text-muted-foreground tabular-nums">{{ work.year ?? t("works.noYear") }}</p>
       <div class="flex min-w-0 flex-col gap-1">
         <RouterLink
           :to="to('work', { id: work.id })"

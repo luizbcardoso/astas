@@ -121,7 +121,7 @@ const isWide = useMediaQuery("(min-width: 1280px)");
         </p>
         <ul v-if="data.items.length" class="border-t border-border transition-opacity" :class="state === 'loading' && 'opacity-60'">
           <WorkItem
-            v-for="(work, index) in data.items" :key="work.id" :work="work" :note="partial(work)" :same-year="index > 0 && data.items[index - 1].year === work.year"
+            v-for="work in data.items" :key="work.id" :work="work" :note="partial(work)"
             :hide-topic="chosen.topic.length === 1" show-missing-topic
           />
         </ul>

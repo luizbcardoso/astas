@@ -349,7 +349,7 @@
         "openalex_taxonomy": "Downloads OpenAlex's list of fields and topics.",
         "openalex_classify": "Places each work in an OpenAlex field and topic.",
         "openalex_trends": "Counts the publications per year in the world and in Brazil.",
-        "sdg": "Tags each work's Sustainable Development Goals, with AI.",
+        "sdg": "Tags each work's Sustainable Development Goals (SDGs), with AI.",
         "literature": "Chooses articles related to each topic and work."
       },
       "now": "Current state",
@@ -522,7 +522,7 @@
     "changedNote": "The topics that gained and lost the most ground, as a percentage of the works in each period.",
     "grew": "Rose from {first} to {last}",
     "shrank": "Fell from {first} to {last}",
-    "sdgs": "Sustainable Development Goals",
+    "sdgs": "Sustainable Development Goals (SDGs)",
     "sdgsNote": "Tagged by AI in {n} of the {total} works.",
     "sdgsOf": "of the {n} goals",
     "noSdgs": "No SDG tagged yet.",
@@ -539,6 +539,7 @@
     "topic": "Topic",
     "ai": "AI-generated",
     "aiName": "AI-generated name",
+    "keywordsAi": "{n} work with keywords translated by AI | {n} works with keywords translated by AI",
     "evolution": "How the topic evolved",
     "about": "The works deal mainly with {nanosystem}, applied to {application}.",
     "near": "Nearby topics",
@@ -625,11 +626,12 @@
     "legend": "Broad areas"
   },
   "world": {
+    "noTrends": "There is no OpenAlex data on the world literature to compare with the program yet.",
     "lead": "Where the program's works fit in world literature, according to OpenAlex.",
     "coverage": "An indication, not proof: OpenAlex does not cover all literature and the data end in {year}.",
     "classified": "The area and the field of {n} works, according to OpenAlex.",
     "byTopic": "Does what grows in the program also grow in the world?",
-    "byTopicNote": "We compare each topic's share of publications in {first} and in {last}.",
+    "byTopicNote": "We compare each topic's share of publications in {first} and in {last}. “Appeared”: no works in the first period.",
     "sparse": "Works on themes with few publications in the world",
     "sparseNote": "{n} of {checked} works dealt with themes with fewer than {threshold} articles in the world in the {window} years up to the defence.",
     "worldCount": "article in the world | articles in the world",
@@ -645,6 +647,7 @@
     "grew": "grew {n}",
     "fell": "fell {n}",
     "same": "almost the same",
+    "appeared": "appeared",
     "noData": "no data"
   },
   "method": {
@@ -770,7 +773,7 @@
     "code": "SDG {id}",
     "note": "Tagged automatically by AI; there may be errors.",
     "works": "{n} work | {n} works",
-    "heading": "Sustainable Development Goals"
+    "heading": "Sustainable Development Goals (SDGs)"
   },
   "lines": {
     "title": "Research lines",

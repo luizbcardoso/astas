@@ -404,6 +404,13 @@ def keyword_counts(live: Live, paper_ids: list[int]) -> dict[str, list[dict[str,
     return result
 
 
+def keywords_by_ai(live: Live, paper_ids: list[int]) -> dict[str, int]:
+    """How many of the works have English keywords written by the AI (the word cloud in English says so)."""
+    rows = live.all(select(PubPaper.provenance).where(PubPaper.snapshot_id == live.snapshot,
+                                                      PubPaper.id.in_(paper_ids)))
+    return {"en": sum(row["provenance"].get("keywords_en") == "ia" for row in rows)}
+
+
 def footprint(live: Live, paper_ids: list[int]) -> list[str]:
     """The OpenAlex topics (rank 1) of at least 2 of the works, or the most frequent one (the trends' footprint)."""
     rows = live.db.scalars(select(PubPaperOpenAlexTopic.openalex_topic_id).where(
@@ -542,6 +549,7 @@ def topic(slug: str, code: str, db: Db, request: Request, response: Response,
             **found,
             "terms": terms,
             "keywords": keyword_counts(live, ids),
+            "keywords_ai": keywords_by_ai(live, ids),
             "openalex": [{"path": path.split(" › "), "works": works} for path, works in openalex],
             "facets": facet_counts(live, ids),
             "lines": line_counts(live, ids),
@@ -653,8 +661,11 @@ def work(slug: str, number: int, db: Db, request: Request, response: Response) -
         return {
             "id": number, "title": paper.title_display or paper.title, "title_en": paper.title_en,
             "degree": paper.degree,
-            "year": paper.year, "defended_on": paper.defended_on, "abstract_pt": paper.abstract_pt,
-            "abstract_en": paper.abstract_en, "keywords_pt": paper.keywords_pt, "keywords_en": paper.keywords_en,
+            "year": paper.year,
+            # TEDE labels dc.date.issued "Data de defesa"; a date taken from a merged duplicate is not this record's
+            "defended_on": paper.defended_on if paper.year_source == "metadata" else None,
+            "abstract_pt": paper.abstract_pt, "abstract_en": paper.abstract_en,
+            "keywords_pt": paper.keywords_pt, "keywords_en": paper.keywords_en,
             "access": paper.access_rights, "source_url": paper.source_url, "pdf_url": paper.pdf_url,
             "ai": {key: value == "ia" for key, value in paper.provenance.items()
                    if key in ("title_en", "abstract_en", "keywords_en")},

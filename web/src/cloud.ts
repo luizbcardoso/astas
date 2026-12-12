@@ -22,3 +22,15 @@ export function cloud(stamps: Stamp[], stretch: number) {
     return undefined;
   });
 }
+
+/** Words longer than this stay out of the cloud (they would not fit); they still go to the screen-reader list. */
+export const LONGEST = 22;
+
+/** The box around the placed words, or undefined when no word found a spot (an empty cloud is not drawn). */
+export function frame(placed: { left: number; top: number; width: number; height: number }[]) {
+  if (!placed.length) return undefined;
+  const [left, above] = [Math.min(...placed.map((word) => word.left)), Math.min(...placed.map((word) => word.top))];
+  const width = Math.max(...placed.map((word) => word.left + word.width)) - left;
+  const height = Math.max(...placed.map((word) => word.top + word.height)) - above;
+  return { width, box: `${left} ${above} ${width} ${height}` };
+}
