@@ -88,18 +88,39 @@ test("without OpenAlex series a topic's evolution shows only the program", async
   await expect(page.getByText("Ainda não há dados do OpenAlex")).toBeVisible();
 });
 
-test("“O que o programa pesquisa” shows the areas and the map as cards, two per row", async ({ page }) => {
+test("“O que o programa pesquisa” shows the four OpenAlex domains as cards, two per row, and the map below", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await prepare(page, "light");
   await page.goto("/dashboard/ppgnano");
   const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "O que o programa pesquisa" }) });
   const cards = section.locator("ul > li");
-  await expect(cards.last().locator("svg")).toBeVisible();
+  await expect(cards).toHaveCount(4);
+  await expect(cards.locator("h3")).toHaveText(["Ciências da Vida", "Ciências Físicas", "Ciências da Saúde", "Ciências Sociais"]);
+  const social = section.locator('li[data-area="social_sciences"]');
+  await expect(social).toContainText("0 trabalhos. Nenhum tópico nesta área.");
+  await expect(social.getByRole("link")).toHaveCount(0);
   const boxes = await Promise.all((await cards.all()).map((card) => card.boundingBox()));
-  expect(boxes.length).toBeGreaterThanOrEqual(3);
   expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThan(2);
+  expect(Math.abs(boxes[2]!.y - boxes[3]!.y)).toBeLessThan(2);
   expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 2);
+  const map = section.locator("svg").last();
+  await expect(map).toBeVisible();
+  expect((await map.boundingBox())!.y).toBeGreaterThan(boxes[3]!.y + boxes[3]!.height);
   await page.screenshot({ path: "test-results/screens/home-featured-1280.png", fullPage: true });
+});
+
+test("a topic in the social sciences fills that card instead of the zero", async ({ page }) => {
+  await prepare(page, "light");
+  await page.route((url) => url.pathname.endsWith("/api/public/programs/ppgnano/overview"), async (route) => {
+    const overview = dashboardAnswer("overview", new URLSearchParams()) as { topics: { area: string }[] };
+    const topics = overview.topics.map((topic, index) => index === 2 ? { ...topic, area: "social_sciences" } : topic);
+    return route.fulfill({ json: { ...overview, topics } });
+  });
+  await page.goto("/dashboard/ppgnano");
+  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "O que o programa pesquisa" }) });
+  await expect(section.locator("ul > li")).toHaveCount(4);
+  await expect(section.locator('li[data-area="social_sciences"]').getByRole("link", { name: "Genes no câncer" })).toBeVisible();
+  await expect(section.locator('li[data-area="health_sciences"]')).toContainText("Nenhum tópico nesta área.");
 });
 
 test("the SDG heading of a work names the acronym (ODS)", async ({ page }) => {

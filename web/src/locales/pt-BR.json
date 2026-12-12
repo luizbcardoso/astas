@@ -517,6 +517,7 @@
     "featured": "O que o programa pesquisa",
     "featuredNote": "No mapa, cada ponto é um trabalho e cada cor é uma área. Nomes gerados por IA.",
     "areaSize": "{works} em {topics}. O maior tópico é:",
+    "areaEmpty": "{works}. Nenhum tópico nesta área.",
     "areaTopics": "{n} tópico | {n} tópicos",
     "changed": "O que mudou com o tempo",
     "changedNote": "Quanto do programa cada tópico ocupa. Em destaque, os que mais ganharam e os que mais perderam espaço.",
