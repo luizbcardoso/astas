@@ -19,8 +19,8 @@ for (const language of ["pt-BR", "en"] as const) {
     const q = `lang=${language}`;
 
     await page.goto(`/dashboard/ppgnano/trabalhos/2?${q}`);
-    await expect(page.getByText(pt ? "Nenhum ODS marcado para este trabalho." : "No SDG tagged for this work.")).toBeVisible();
     await expect(page.getByText(pt ? "Resumo não disponível no TEDE." : "Abstract not available on TEDE.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: pt ? "Objetivos de Desenvolvimento Sustentável" : "Sustainable Development Goals" })).toHaveCount(0);
     await clean(page, `empty-work-${language}`);
 
     await page.goto(`/dashboard/ppgnano/topicos/T03?${q}`);
@@ -33,7 +33,7 @@ for (const language of ["pt-BR", "en"] as const) {
 
     await page.route("**/api/public/programs/ppgnano/overview", (route) => route.fulfill({ status: 500, json: {} }));
     await page.goto(`/dashboard/ppgnano?${q}`);
-    await expect(page.getByText(pt ? "Não foi possível carregar." : /Could not load/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: pt ? "Não foi possível carregar os dados" : "Could not load the data" })).toBeVisible();
     await expect(page.getByRole("button", { name: pt ? "Tentar de novo" : "Try again" })).toBeVisible();
     await clean(page, `error-load-${language}`);
 

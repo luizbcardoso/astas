@@ -36,17 +36,34 @@ test("phone targets are at least 24 x 24 px on every dashboard page (WCAG 2.5.8)
   }
 });
 
-test("the topic page on a phone shows “Este tópico no mundo” with the trend as cards", async ({ page }) => {
+test("the topic page on a phone shows how the topic evolved and “Este tópico no mundo”", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await prepare(page, "light");
   await page.goto("/dashboard/ppgnano/topicos/T01");
+  await expect(page.getByText("Os trabalhos tratam principalmente de nanoemulsões, com aplicação em pele, cosméticos e uso tópico.")).toBeVisible();
   const world = page.getByRole("heading", { name: "Este tópico no mundo" });
   await world.scrollIntoViewIfNeeded();
   await expect(world).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Como o tópico evoluiu" })).toBeVisible();
   await expect(page.getByText("Indicação, não prova", { exact: false })).toBeVisible();
   await expect(page.locator("#world ul li").first()).toBeVisible();
   await clean(page);
   await page.screenshot({ path: "test-results/screens/topic-world-360-light-pt-BR.png", fullPage: true });
+});
+
+test("the work page shows the abstract first and leads to the topic, the advisor's works and a keyword's works", async ({ page }) => {
+  await prepare(page, "light");
+  await page.goto("/dashboard/ppgnano/trabalhos/1");
+  await expect(page.getByText("Resumo escrito à mão para o teste.")).toBeVisible();
+  await clean(page);
+  await page.getByRole("link", { name: "hidrogel", exact: true }).click();
+  await expect(page).toHaveURL(/trabalhos\?q=hidrogel$/);
+  await page.goBack();
+  await page.getByRole("link", { name: "Orientadora A" }).click();
+  await expect(page).toHaveURL(/trabalhos\?q=Orientadora(\+|%20)A$/);
+  await page.goBack();
+  await page.locator("section").filter({ has: page.getByRole("heading", { name: "Tópico", exact: true }) }).getByRole("link", { name: /^Nanocápsulas para a pele/ }).click();
+  await expect(page).toHaveURL(/topicos\/T01$/);
 });
 
 test("the world page groups the topics by whether they grow here and in the world, and writes every change", async ({ page }) => {

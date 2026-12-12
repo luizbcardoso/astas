@@ -35,9 +35,13 @@
     "overclock": "Overclock"
   },
   "programs": {
-    "title": "Painéis publicados",
-    "lead": "Escolha um programa de pós-graduação da UFN.",
-    "empty": "Nenhum programa publicado ainda.",
+    "title": "Programas",
+    "heading": "O que a pós-graduação da UFN pesquisa",
+    "lead": "O ASTAS lê as teses e dissertações de cada programa e mostra os temas, como eles mudaram e onde entram na literatura mundial. Escolha um programa para começar.",
+    "change": "Trocar de programa",
+    "all": "Ver todos os programas",
+    "empty": "Nenhum painel publicado ainda",
+    "emptyText": "Os painéis aparecem aqui assim que forem publicados.",
     "notValidated": "Este painel ainda não foi avaliado com a comunidade do programa."
   },
   "pages": {
@@ -56,7 +60,11 @@
     "notFoundDescription": "O endereço não existe ou o programa ainda não foi publicado.",
     "back": "Voltar",
     "home": "Ir para os painéis",
+    "missingDescription": "Este endereço não existe neste painel. O item pode ter mudado de código na última atualização.",
+    "programHome": "Ir para o início",
     "load": "Não foi possível carregar.",
+    "loadTitle": "Não foi possível carregar os dados",
+    "loadDescription": "Pode ser a sua internet ou uma falha nossa. Espere um instante e tente de novo.",
     "retry": "Tentar de novo"
   },
   "admin": {
@@ -72,7 +80,7 @@
       "openalex": "OpenAlex e ODS",
       "reports": "Relatórios",
       "publication": "Publicação",
-      "jobs": "Jobs"
+      "jobs": "Tarefas"
     },
     "login": {
       "title": "Entrar na administração",
@@ -97,23 +105,22 @@
       "password_too_short": "A senha precisa de pelo menos 12 caracteres.",
       "invalid_email": "E-mail inválido.",
       "origin_not_allowed": "Endereço não autorizado. Confira PUBLIC_ORIGIN no .env.",
-      "job_already_queued": "Esse job já está na fila ou rodando.",
-      "job_not_active": "O job já terminou.",
+      "job_already_queued": "Essa tarefa já está na fila ou rodando.",
+      "job_not_active": "A tarefa já terminou.",
       "invalid_input": "Valor inválido. Use um link que comece com https://.",
       "not_authenticated": "Sessão expirada. Entre de novo.",
       "snapshot_frozen": "A versão no ar está congelada. Descongele antes de mudar.",
       "publish_disabled": "A publicação deste programa está desligada em Programas.",
-      "run_not_found": "Run não encontrada para este programa.",
+      "run_not_found": "Modelo não encontrado para este programa.",
       "not_published": "Nada publicado para este programa.",
       "snapshot_not_found": "Versão não encontrada.",
-      "labels_frozen": "Os rótulos desta run estão congelados.",
+      "labels_frozen": "Os rótulos deste modelo estão congelados.",
       "program_not_found": "Nenhum programa marcado para processar."
     },
     "jobs": {
       "cancel": "Cancelar",
       "progress": "Progresso",
-      "log": "Registro do job",
-      "seconds": "{n} s",
+      "log": "Registro da tarefa",
       "kind": {
         "harvest": "Coleta",
         "web_check": "Conferência com o site",
@@ -139,36 +146,33 @@
       "status": {
         "queued": "Na fila",
         "running": "Rodando",
-        "done": "Concluído",
+        "done": "Concluída",
         "failed": "Falhou",
-        "cancelled": "Cancelado"
-      }
+        "cancelled": "Cancelada"
+      },
+      "sofar": "{percent}% em {time}"
     },
     "programs": {
-      "lead": "Os 5 programas da UFN no TEDE. Escolha quais processar (baixar PDFs e modelar) e publicar, e o link do questionário de cada um.",
-      "oai": "Conexão com o TEDE (OAI-PMH)",
+      "lead": "Escolha quais programas processar e publicar.",
       "test": "Testar conexão",
       "oaiOk": "Conectado: {name} ({url}).",
       "oaiFailed": "Sem resposta de {url} ({error}).",
-      "collection": "coleção {c}",
-      "counts": "{papers} trabalhos · {pdfs} PDFs baixados",
+      "collection": "Coleção {c}",
       "process": "Processar",
       "publish": "Publicar",
       "survey": "Link do questionário",
-      "surveyHint": "Fica só no banco; não aparece no painel."
+      "surveyHint": "Só a administração vê. Não aparece no painel.",
+      "pdfs": "{n} PDF baixado | {n} PDFs baixados",
+      "processNote": "Baixa os PDFs e inclui os trabalhos nas análises.",
+      "publishNote": "Permite colocar o programa no painel público."
     },
     "harvest": {
-      "lead": "Traz os registros do TEDE pelo OAI-PMH. “Atualizar” busca só o que mudou desde a última coleta.",
+      "lead": "Traz os registros dos trabalhos guardados no TEDE, o repositório da UFN.",
       "update": "Atualizar",
       "full": "Coletar tudo de novo",
       "check": "Conferir com o site do TEDE",
       "last": "Última coleta",
       "never": "Nenhuma coleta ainda.",
-      "mode": {
-        "full": "Completa",
-        "incremental": "Incremental",
-        "undefined": "—"
-      },
       "new": "Novos",
       "changed": "Alterados",
       "unchanged": "Iguais",
@@ -177,11 +181,17 @@
       "collections": "Por coleção",
       "collection": "Coleção",
       "web": "Site do TEDE",
-      "oaiOnly": "só no OAI-PMH: {items}",
-      "total": "{n} registros ativos, {deleted} apagados."
+      "oaiOnly": "Só aqui: {items}",
+      "total": "{n} registros ativos, {deleted} apagados.",
+      "steps": {
+        "update": "Busca só o que mudou desde a última coleta.",
+        "full": "Busca de novo todos os registros, do começo.",
+        "check": "Compara o que temos com o que o site do TEDE mostra."
+      },
+      "here": "Aqui"
     },
     "cleaning": {
-      "lead": "Refaz a limpeza a partir dos registros coletados: nomes, resumos, datas, pessoas, duplicatas e ano pela capa. No fim sincroniza os PDFs dos programas marcados para processar.",
+      "lead": "Corrige os registros coletados e separa o que precisa de uma decisão sua.",
       "rerun": "Limpar de novo",
       "last": "Última limpeza",
       "records": "Registros",
@@ -190,7 +200,8 @@
       "unique": "Trabalhos",
       "harvested": "Coletados",
       "pairs": "Duplicatas",
-      "files": "PDFs dos programas ativos: {files} arquivos, {onDisk} no disco, {embargoed} sob embargo."
+      "files": "PDFs dos programas ativos: {files} arquivos, {onDisk} no disco, {embargoed} sob embargo.",
+      "step": "Corrige nomes, datas e resumos, junta duplicatas e atualiza os PDFs dos programas ativos."
     },
     "review": {
       "title": "Fila de revisão",
@@ -200,7 +211,7 @@
         "resolved": "Resolvidos",
         "dismissed": "Descartados"
       },
-      "kinds": "Tipos",
+      "kinds": "Tipo",
       "all": "Todos",
       "empty": "Nada nesta lista.",
       "note": "Nota",
@@ -213,7 +224,7 @@
         "duplicate_same_pdf_unrelated_titles": "Mesmo PDF, títulos diferentes",
         "duplicate_date_conflict": "Título igual, datas diferentes",
         "merge_conflict": "Conflito na fusão",
-        "program_mismatch": "Programa × coleção",
+        "program_mismatch": "Programa diferente da coleção",
         "no_year": "Sem ano",
         "version_review": "Versão do PDF",
         "section_missing": "Seção não achada",
@@ -230,21 +241,23 @@
         "version_review": "Outro PDF não parcial tem 15% mais texto que o escolhido ({reason}).",
         "section_missing": "{section} não foi achada na versão completa.",
         "section_out_of_range": "{section} tem {chars} caracteres (p. {first}–{last}), fora da faixa esperada."
-      }
+      },
+      "open": "Nada espera por você. | {n} item espera por você. | {n} itens esperam por você.",
+      "noted": "Nota: {note}"
     },
     "texts": {
-      "lead": "Escolhe a versão final de cada PDF, corta resumo, abstract, introdução e conclusão, conta os tokens do contexto do LLM e gera os embeddings. Só para os programas marcados para processar.",
+      "lead": "Tira de cada PDF as partes que o modelo de IA lê.",
       "extract": "Extrair textos",
       "tokens": "Contar tokens",
       "embed": "Gerar embeddings",
       "sections": "Seções",
-      "works": "{n} trabalhos",
+      "works": "Trabalhos",
       "section": "Seção",
       "status": {
-        "full": "versão completa",
-        "partial_only": "só parcial",
-        "none": "sem PDF legível",
-        "unknown": "não extraído"
+        "full": "Versão completa",
+        "partial_only": "Só parcial",
+        "none": "Sem PDF legível",
+        "unknown": "Não extraído"
       },
       "state": {
         "found": "Achada",
@@ -258,19 +271,20 @@
         "introduction": "Introdução",
         "conclusion": "Conclusão"
       },
-      "context": "Contexto do LLM (tokens)",
+      "context": "Tamanho dos textos",
       "noTokens": "Tokens ainda não contados.",
       "median": "Mediana",
       "p95": "Percentil 95",
       "max": "Máximo",
-      "abstractEn": "Abstract em inglês",
       "source": {
-        "metadata": "metadados",
-        "pdf": "PDF",
-        "none": "sem abstract"
+        "metadata": "Resumo em inglês do TEDE",
+        "pdf": "Resumo em inglês do PDF",
+        "none": "Sem resumo em inglês"
       },
-      "embeddings": "Embeddings (BGE-M3)",
-      "embedded": "Abstract: {abstract} trabalhos · perfil: {profile} trabalhos",
+      "embedded": {
+        "abstract": "Resumos convertidos",
+        "profile": "Perfis convertidos"
+      },
       "attention": "Trabalhos para olhar",
       "none": "Nenhum trabalho com problema.",
       "issue": {
@@ -285,10 +299,21 @@
         "conclusion_omitted": "Conclusão em branco",
         "conclusion_out_of_range": "Conclusão fora da faixa"
       },
-      "fit": "Contexto do perfil: {over} trabalhos passam de {budget} tokens de texto e {overWindow} passam da janela de 16K."
+      "fit": "Trabalhos com mais de {budget} tokens: {over}. Trabalhos que não cabem no modelo de IA: {overWindow}.",
+      "steps": {
+        "extract": "Escolhe a versão final de cada PDF e separa resumo, abstract, introdução e conclusão.",
+        "tokens": "Confere se o texto de cada trabalho cabe no modelo de IA.",
+        "embed": "Transforma os textos em números, para comparar os trabalhos entre si."
+      },
+      "attentionNote": "A extração achou algo fora do esperado nestes trabalhos.",
+      "sectionsNote": "Quantos trabalhos têm cada parte do texto.",
+      "where": "{section}: páginas {first} a {last}, {chars} caracteres",
+      "contextNote": "Em tokens, os pedaços de palavra que o modelo de IA conta.",
+      "prepared": "Prontos para a análise",
+      "preparedNote": "De onde veio o resumo em inglês e quantos textos já viraram números."
     },
     "openalex": {
-      "lead": "Coloca os trabalhos na taxonomia do OpenAlex (domínio, campo, subcampo e tópico), busca as séries anuais do mundo e do Brasil, marca os ODS e escolhe artigos relacionados a cada tópico e trabalho. O classificador roda na GPU; a API do OpenAlex é a reserva.",
+      "lead": "Liga os trabalhos ao OpenAlex, um catálogo mundial de pesquisa, e aos ODS da ONU.",
       "start": {
         "openalex_taxonomy": "Carregar taxonomia",
         "openalex_classify": "Classificar trabalhos",
@@ -296,52 +321,52 @@
         "sdg": "Marcar ODS",
         "literature": "Buscar literatura"
       },
-      "works": "Trabalhos",
-      "classified": "Classificados",
-      "series": "Séries",
-      "withSdg": "Com ODS (≥ 0,5)",
+      "classified": "Classificados, de {total}",
+      "series": "Séries anuais",
+      "withSdg": "Com ODS",
       "literature": "Artigos relacionados",
-      "taxonomy": "Taxonomia e classificação",
+      "taxonomy": "O catálogo tem {levels}. Classificação feita {route}.",
       "level": {
-        "domain": "Domínios",
-        "field": "Campos",
-        "subfield": "Subcampos",
-        "topic": "Tópicos"
+        "domain": "{n} domínios",
+        "field": "{n} campos",
+        "subfield": "{n} subcampos",
+        "topic": "{n} tópicos"
       },
-      "route": "Rota: {route}",
       "routes": {
-        "gpu": "GPU local",
-        "api": "API do OpenAlex"
+        "gpu": "na GPU local",
+        "api": "pela API do OpenAlex"
       },
-      "source": {
-        "local": "local",
-        "api": "API"
-      },
-      "fields": "Campos do tópico principal",
+      "fields": "Áreas dos trabalhos",
       "noClassification": "Nenhum trabalho classificado ainda.",
       "sdgs": "ODS do programa",
-      "consistency": "Três rodadas: mesmo conjunto em {same} dos trabalhos; maior diferença de escore {gap}.",
+      "consistency": "Em três rodadas, {same} dos trabalhos receberam os mesmos ODS. A maior diferença de confiança foi {gap}.",
       "noSdgs": "Nenhum ODS marcado ainda.",
       "goal": "Objetivo",
-      "atAnalysis": "≥ 0,4",
-      "atDashboard": "≥ 0,5",
-      "tag": "ODS {id} · {name}",
-      "cuts": "As análises usam 0,4, o corte do OpenAlex; o painel mostra só 0,5 ou mais. Marcados automaticamente por IA; pode haver erros."
+      "atAnalysis": "Nas análises",
+      "atDashboard": "No painel",
+      "cuts": "Marcados por IA, pode haver erros. As análises contam a partir de 0,4 de confiança e o painel, a partir de 0,5.",
+      "steps": {
+        "openalex_taxonomy": "Baixa a lista de áreas e tópicos do OpenAlex.",
+        "openalex_classify": "Coloca cada trabalho em uma área e um tópico do OpenAlex.",
+        "openalex_trends": "Conta as publicações por ano no mundo e no Brasil.",
+        "sdg": "Marca os Objetivos de Desenvolvimento Sustentável de cada trabalho, com IA.",
+        "literature": "Escolhe artigos relacionados a cada tópico e trabalho."
+      },
+      "now": "Situação atual",
+      "fieldsNote": "Número de trabalhos pelo tópico principal de cada um."
     },
     "reports": {
-      "lead": "Relatório do programa e de uma run: trabalhos, modelo, tópicos com termos, OpenAlex, ODS e literatura. Escolha o idioma, exporte as tabelas em CSV e imprima ou salve em PDF pelo navegador.",
-      "chooseRun": "Run",
+      "lead": "Monte o relatório de um modelo para imprimir, salvar em PDF ou baixar em CSV.",
+      "chooseRun": "Modelo",
       "language": "Idioma do relatório",
       "print": "Imprimir ou salvar PDF",
       "csv": "Baixar CSV",
-      "run": "Run {id}",
-      "live": "no ar",
-      "empty": "Nenhuma run com rótulos ainda. Gere os rótulos em Rótulos e facetas.",
+      "run": "Modelo {id}",
+      "empty": "Nenhum modelo com rótulos ainda.",
       "kicker": "Relatório ASTAS",
       "title": "{program} ({acronym})",
-      "subtitle": "Run {run} · gerado em {date}",
-      "snapshot": "versão publicada v{version} (run {run})",
-      "notPublished": "nenhuma versão publicada",
+      "snapshot": "Versão {version} no ar, do modelo {run}",
+      "notPublished": "Nenhuma versão publicada",
       "program": "Programa",
       "works": "Trabalhos",
       "masters": "Dissertações",
@@ -353,7 +378,7 @@
       "period": "Período",
       "noYear": "Sem ano",
       "model": "Modelo",
-      "modelLine": "Método {method}, texto {text}, {k} tópicos, semente {seed}.",
+      "modelLine": "Feito por {method}. Lê {text}. São {k} tópicos, com semente {seed}.",
       "metric": {
         "n_topics": "Tópicos",
         "effective_topics": "Tópicos efetivos",
@@ -385,13 +410,14 @@
       "sdgTitle": "ODS do programa",
       "goal": "Objetivo",
       "noSdgs": "Nenhum ODS marcado.",
-      "notes": "ODS com escore ≥ {cut} (classificador openalex-sdgs). Campo e tópico OpenAlex pelo classificador de tópicos v2, local ou pela API. Três períodos de cerca de seis anos."
+      "notes": "ODS marcados por IA, com confiança a partir de {cut}. Campo e tópico do OpenAlex dados pelo classificador de tópicos v2. Cada período tem cerca de seis anos.",
+      "made": "Gerado em {date}"
     },
     "publication": {
-      "lead": "O painel mostra só a versão publicada. Publicar copia uma run para uma nova versão; voltar reativa uma versão anterior; congelar trava a versão no ar e os rótulos durante a coleta.",
+      "lead": "Escolha qual versão de cada programa aparece no painel público.",
       "empty": "Nenhum programa marcado para processar ou publicar.",
-      "liveVersion": "No ar: v{version}",
-      "offline": "Fora do ar",
+      "liveVersion": "Versão {version} no ar desde {date}.",
+      "offline": "Fora do ar.",
       "frozen": "Congelada",
       "freeze": "Congelar",
       "unfreeze": "Descongelar",
@@ -399,13 +425,13 @@
       "publish": "Publicar",
       "rollback": "Voltar para esta",
       "disabled": "A publicação está desligada para este programa. Ligue em Programas.",
-      "frozenNote": "Versão congelada: não pode ser despublicada nem substituída, e os rótulos da run estão travados.",
-      "run": "Run a publicar",
-      "noRuns": "Nenhuma run com rótulos para publicar.",
+      "frozenNote": "Esta versão está congelada. Para trocar ou tirar do ar, descongele antes. Os rótulos também estão travados.",
+      "run": "Modelo a publicar",
+      "noRuns": "Nenhum modelo com rótulos para publicar.",
       "history": "Versões",
       "noSnapshots": "Nenhuma versão publicada ainda.",
       "version": "Versão",
-      "runColumn": "Run",
+      "runColumn": "Modelo",
       "status": "Estado",
       "publishedAt": "Publicada em",
       "works": "Trabalhos",
@@ -420,19 +446,19 @@
       "confirm": {
         "publish": {
           "title": "Publicar uma nova versão de {program}?",
-          "text": "A run escolhida é copiada para uma nova versão, que passa a ser a do painel. A versão atual fica no histórico."
+          "text": "O modelo escolhido vira uma nova versão, que passa a aparecer no painel. A versão atual fica no histórico."
         },
         "unpublish": {
           "title": "Despublicar {program}?",
           "text": "O painel deixa de mostrar este programa. As versões ficam no histórico e podem voltar."
         },
         "rollback": {
-          "title": "Voltar {program} para a v{version}?",
+          "title": "Voltar {program} para a versão {version}?",
           "text": "A versão escolhida volta a ser a do painel. Nada é apagado."
         },
         "freeze": {
           "title": "Congelar a versão no ar de {program}?",
-          "text": "Enquanto congelada, ela não pode ser despublicada nem substituída, e os rótulos da run ficam travados. Use quando a versão precisa ficar fixa, por exemplo durante uma avaliação."
+          "text": "Enquanto congelada, ela não pode ser trocada nem sair do ar, e os rótulos ficam travados. Use quando a versão precisa ficar fixa, por exemplo durante uma avaliação."
         },
         "unfreeze": {
           "title": "Descongelar {program}?",
@@ -441,16 +467,30 @@
       }
     },
     "jobsPage": {
-      "lead": "A fila e o histórico dos jobs. Abra um job para ver o progresso, o tempo e o registro.",
+      "lead": "Tudo o que já rodou e o que está na fila.",
       "kind": "Tipo",
       "status": "Estado",
       "allKinds": "Todos os tipos",
       "allStatuses": "Todos os estados",
-      "created": "Criado em",
+      "created": "Criada em",
       "duration": "Duração",
       "open": "Abrir",
-      "openJob": "Abrir o job {id}",
-      "empty": "Nenhum job com esses filtros."
+      "openJob": "Abrir a tarefa {id}",
+      "empty": "Nenhuma tarefa com esses filtros.",
+      "number": "Número"
+    },
+    "lastTime": "Última vez: {date}",
+    "model": "Modelo {id}, {method} com {n} tópicos",
+    "modelLive": "Modelo {id}, {method} com {n} tópicos (no ar)",
+    "time": {
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "hours": "{h} h {m} min"
+    },
+    "groups": {
+      "prepare": "Preparar os dados",
+      "publish": "Publicar",
+      "follow": "Acompanhar"
     }
   },
   "search": {
@@ -462,29 +502,32 @@
     "explore": "Explore o programa ou pesquise um tema:"
   },
   "home": {
-    "lead": "O {name} ({acronym}), criado em {year}, reúne {works} teses e dissertações.",
-    "numbers": "Números do programa",
-    "works": "Trabalhos",
-    "byDegree": "Dissertações / teses",
-    "years": "Defesas",
-    "advisors": "Orientadores",
+    "lead": "O que o {name} ({acronym}) pesquisa desde {year}, em {topics} tópicos encontrados nas suas teses e dissertações.",
+    "leadUndated": "O que o {name} ({acronym}) pesquisa, em {topics} tópicos encontrados nas suas teses e dissertações.",
     "perYear": "Trabalhos por ano",
-    "degreeFilter": "Tipo de trabalho",
-    "featured": "Tópicos com mais trabalhos",
-    "allTopics": "Ver os {n} tópicos",
-    "changed": "O que mudou",
-    "changedNote": "Participação de cada tópico em {first} e em {last}.",
-    "grew": "Mais cresceram",
-    "shrank": "Mais diminuíram",
-    "allYears": "Todos os anos",
-    "periodFilter": "Período",
-    "coSupervised": "Com coorientação",
-    "openAccess": "Acesso aberto",
-    "sdgs": "ODS dos trabalhos",
+    "sinceYear": "trabalhos desde {year}",
+    "degrees": {
+      "master": "dissertação | dissertações",
+      "doctorate": "tese | teses"
+    },
+    "yearText": "{year}: dissertações, {master}; teses, {doctorate}.",
+    "advisors": "orientador | orientadores",
+    "openAccess": "em acesso aberto ({n})",
+    "coSupervised": "com coorientação ({n})",
+    "featured": "O que o programa pesquisa",
+    "featuredNote": "No mapa, cada ponto é um trabalho e cada cor é uma área. Nomes gerados por IA.",
+    "areaSize": "{works} em {topics}. O maior tópico é:",
+    "areaTopics": "{n} tópico | {n} tópicos",
+    "changed": "O que mudou com o tempo",
+    "changedNote": "Quanto do programa cada tópico ocupa. Em destaque, os que mais ganharam e os que mais perderam espaço.",
+    "grew": "Subiu de {first} para {last}",
+    "shrank": "Caiu de {first} para {last}",
+    "sdgs": "Objetivos de Desenvolvimento Sustentável",
     "sdgsNote": "Marcados por IA em {n} dos {total} trabalhos.",
+    "sdgsOf": "dos {n} objetivos",
     "noSdgs": "Nenhum ODS marcado ainda.",
-    "yearSummary": "Ano com mais trabalhos: {year} ({n}).",
-    "updated": "Última atualização em {date}"
+    "updated": "Última atualização em {date}",
+    "allTopics": "Ver os {n} tópicos"
   },
   "topics": {
     "lead": "Temas encontrados automaticamente nos textos dos trabalhos.",
@@ -495,40 +538,32 @@
     "shareLabel": "Participação de {code} por período: {values}",
     "topic": "Tópico",
     "ai": "gerado por IA",
-    "terms": "Termos principais",
-    "termsNote": "Palavras que o modelo associou ao tópico, em inglês, na ordem de peso.",
-    "evolution": "Evolução",
-    "period": "Período",
-    "worksCol": "Trabalhos",
-    "shareCol": "Participação",
+    "aiName": "Nome gerado por IA",
+    "keywords": "Palavras-chave dos trabalhos. Quanto maior, mais trabalhos.",
+    "evolution": "Como o tópico evoluiu",
+    "about": "Os trabalhos tratam principalmente de {nanosystem}, com aplicação em {application}.",
+    "near": "Tópicos próximos",
+    "nearNote": "Os que têm os trabalhos mais parecidos com os deste.",
+    "evolutionNote": "O crescimento do tópico no programa e dos temas mais próximos dele no mundo e no Brasil.",
     "world": "Este tópico no mundo",
-    "worldNote": "As classificações OpenAlex mais frequentes nos trabalhos do tópico.",
+    "worldNote": "Os temas do OpenAlex mais frequentes nos trabalhos do tópico.",
     "worksOf": "Trabalhos do tópico ({n})",
-    "trend": "Tendência: programa, mundo e Brasil",
-    "trendNote": "Participação do tópico no programa e dos seus tópicos OpenAlex no mundo e no Brasil.",
     "trendProgram": "Programa",
     "trendWorld": "Mundo",
     "trendBrazil": "Brasil",
-    "trendChange": "De {first} a {last}",
-    "grows": "▲ cresce",
-    "falls": "▼ cai",
-    "stable": "■ estável",
-    "times": "×{n}",
     "coverage": "Indicação, não prova: o OpenAlex não cobre toda a literatura e os dados vão até {year}.",
     "sdgs": "ODS do tópico",
     "sdgsNote": "Marcados por IA nos trabalhos do tópico.",
     "literature": "Artigos do mundo sobre este tema",
-    "literatureNote": "Os mais próximos do tópico no OpenAlex. Abrem em nova aba.",
+    "literatureNote": "Os mais próximos do tópico no OpenAlex.",
     "noLiterature": "Sem artigos do OpenAlex ligados a este tópico.",
-    "sharedTerms": "Termos em comum: {terms}",
     "noSdgs": "Nenhum ODS marcado nos trabalhos deste tópico.",
-    "footprint": "Tópicos OpenAlex comparados (os que têm pelo menos 2 trabalhos do tópico):",
     "map": "Mapa dos tópicos",
     "mapNote": "Cada ponto é um trabalho. Escolha um tópico para abrir sua página.",
     "mapCount": "{shown} de {total} trabalhos estão em algum tópico."
   },
   "works": {
-    "lead": "As teses e dissertações do programa, das mais recentes às mais antigas.",
+    "lead": "As teses e dissertações do programa.",
     "one": "Trabalho",
     "degree": {
       "all": "Todos",
@@ -536,7 +571,6 @@
       "doctorate": "Tese"
     },
     "byYear": "Ano da defesa",
-    "yearHint": "Escolha um ano ou arraste pelo gráfico para marcar um período.",
     "yearSpan": "{from} a {to}",
     "applied": "Filtros aplicados",
     "removeFilter": "Tirar o filtro {name}",
@@ -549,20 +583,15 @@
     "aiTranslation": "tradução por IA",
     "openTede": "Abrir no TEDE",
     "embargoed": "PDF sob embargo",
-    "author": "Autoria",
     "advisor": "Orientação",
     "coAdvisor": "Coorientação",
     "committee": "Banca",
     "keywords": "Palavras-chave",
     "abstract": "Resumo",
-    "more": "Ler o resumo inteiro",
     "less": "Mostrar menos",
-    "topics": "Tópicos deste trabalho",
-    "primary": "principal",
-    "secondary": "secundário",
-    "openalex": "Classificação OpenAlex:",
+    "topics": "Tópico | Tópicos",
     "similar": "Trabalhos parecidos",
-    "similarNote": "Os cinco trabalhos do programa com o texto mais parecido com este.",
+    "similarNote": "Os trabalhos do programa com o texto mais parecido com este.",
     "sdgFilter": "ODS",
     "lineFilter": "Linha de pesquisa",
     "yearFrom": "Ano inicial",
@@ -574,15 +603,18 @@
     "filters": "Filtros",
     "filtersActive": "Filtros ({n})",
     "noTopic": "Sem tópico neste modelo",
-    "pdf": "PDF no TEDE",
+    "pdf": "Ler o PDF",
     "noAbstract": "Resumo não disponível no TEDE.",
     "literature": "Artigos do mundo sobre este trabalho",
-    "literatureNote": "Os mais próximos deste trabalho no OpenAlex. Abrem em nova aba.",
-    "noLiterature": "Sem artigos do OpenAlex ligados a este trabalho.",
+    "literatureNote": "Os mais próximos deste trabalho no OpenAlex.",
     "showResults": "Ver {n} trabalhos",
-    "defended": "Defesa",
     "clearSearch": "Limpar a busca",
-    "clearFilters": "Limpar os filtros"
+    "clearFilters": "Limpar os filtros",
+    "titleEn": "Título em inglês",
+    "titleAi": "Traduzido por IA",
+    "about": "Sobre o trabalho",
+    "defendedOn": "Defesa em {date}",
+    "world": "Tema no OpenAlex"
   },
   "areas": {
     "physical_sciences": "Ciências Físicas",
@@ -596,11 +628,11 @@
   "world": {
     "lead": "Onde os trabalhos do programa se encaixam na literatura mundial, segundo o OpenAlex.",
     "coverage": "Indicação, não prova: o OpenAlex não cobre toda a literatura e os dados vão até {year}.",
-    "classified": "Grande área e campo que o OpenAlex deu a {n} trabalhos. Quanto maior o espaço, mais trabalhos.",
+    "classified": "A área e o campo de {n} trabalhos, segundo o OpenAlex.",
     "byTopic": "O que cresce no programa também cresce no mundo?",
     "byTopicNote": "Comparamos o espaço de cada tópico entre as publicações em {first} e em {last}.",
     "sparse": "Trabalhos em temas pouco publicados no mundo",
-    "sparseNote": "O tópico OpenAlex do trabalho tinha menos de {threshold} artigos no mundo nos {window} anos até a defesa. Foi assim em {n} de {checked} trabalhos.",
+    "sparseNote": "{n} de {checked} trabalhos trataram de temas com menos de {threshold} artigos no mundo nos {window} anos até a defesa.",
     "worldCount": "artigo no mundo | artigos no mundo",
     "noSparse": "Nenhum trabalho abaixo do limite.",
     "unknown": "Sem dados para comparar",
@@ -618,6 +650,95 @@
   },
   "method": {
     "lead": "Como os tópicos foram encontrados, de onde vêm os dados e quais são os limites.",
+    "steps": {
+      "collect": {
+        "title": "Reunir os trabalhos",
+        "text": "As teses e dissertações vêm do TEDE, o repositório da UFN, pelo protocolo OAI-PMH: título, resumo, palavras-chave, autoria, orientação, banca e ano. Quando o PDF é aberto, o texto dele também é lido."
+      },
+      "read": {
+        "title": "Ler e resumir",
+        "text": "Um modelo de linguagem lê o texto de cada trabalho e escreve um resumo curto, sempre no mesmo formato. Assim, trabalhos escritos de jeitos diferentes podem ser comparados."
+      },
+      "group": {
+        "title": "Juntar os parecidos",
+        "text": "Trabalhos com resumos parecidos formam um grupo, e cada grupo é um tópico. A IA dá o nome ao tópico a partir das palavras e dos trabalhos dele. Alguns trabalhos ficam sem tópico."
+      },
+      "compare": {
+        "title": "Comparar com o mundo",
+        "text": "Cada trabalho recebe uma classificação do OpenAlex, um catálogo aberto da literatura científica. Com ela, o peso de cada tópico no programa é comparado com o peso do mesmo tema no mundo e no Brasil, de 2008 a 2025."
+      }
+    },
+    "quality": {
+      "title": "Os tópicos são bons?",
+      "note": "Estas medidas foram calculadas sem ver os nomes dos tópicos. A dissertação explica a escolha do modelo."
+    },
+    "versionModel": "Modelo: {method}, {topics} tópicos, a partir de {text}.",
+    "metricNames": {
+      "coverage": "Cobertura",
+      "npmi": "Coerência NPMI",
+      "c_v": "Coerência CV",
+      "supervisor_ami_all": "Relação com a orientação (AMI)"
+    },
+    "meanings": {
+      "coverage": "Trabalhos que ficaram em algum tópico",
+      "npmi": "As palavras de cada tópico aparecem juntas nos textos",
+      "c_v": "As palavras de cada tópico aparecem em contextos parecidos",
+      "supervisor_ami_all": "Os tópicos acompanham os grupos de orientadores"
+    },
+    "ends": {
+      "coverage": {
+        "low": "0%, nenhum",
+        "high": "100%, todos"
+      },
+      "npmi": {
+        "low": "−1, nunca juntas",
+        "high": "1, sempre juntas"
+      },
+      "c_v": {
+        "low": "0, nada coerente",
+        "high": "1, muito coerente"
+      },
+      "supervisor_ami_all": {
+        "low": "0, nenhuma relação",
+        "high": "1, grupos iguais"
+      }
+    },
+    "methodNames": {
+      "bertopic_kmeans": "agrupamento dos trabalhos por semelhança (BERTopic com k-means)",
+      "bertopic_hdbscan": "agrupamento dos trabalhos por densidade (BERTopic com HDBSCAN)",
+      "nmf": "fatoração de matrizes (NMF)",
+      "lda": "alocação latente de Dirichlet (LDA)"
+    },
+    "texts": {
+      "profile": "um resumo do trabalho escrito por IA a partir do seu texto",
+      "abstract": "título, resumo e palavras-chave"
+    },
+    "marks": {
+      "title": "O que a IA escreveu",
+      "note": "Os textos feitos por IA levam uma destas marcas.",
+      "generated": "Os nomes dos tópicos e o que trata cada trabalho (nanossistema e aplicação). A coordenação pode revisar esses textos.",
+      "translated": "Título, resumo ou palavras-chave em inglês, quando o trabalho só tinha esses textos em português."
+    },
+    "limits": {
+      "title": "O que levar em conta",
+      "automatic": {
+        "title": "Os tópicos são uma leitura automática",
+        "text": "Eles ajudam a ver o conjunto, mas não substituem a avaliação de quem conhece a área."
+      },
+      "world": {
+        "title": "O mundo é uma indicação, não uma prova",
+        "text": "O OpenAlex cobre melhor o que está em inglês e não cobre toda a produção do Brasil."
+      },
+      "sdgs": {
+        "title": "A marcação dos ODS pode errar",
+        "text": "Um classificador aberto do OpenAlex lê o título e o resumo em inglês e dá uma nota a cada um dos 17 objetivos. Só aparecem os que têm nota de pelo menos 0,5."
+      },
+      "repository": {
+        "title": "Os números dependem do repositório",
+        "text": "Trabalhos sem ano ficam fora das séries, e trabalhos sem texto ficam fora do mapa. Tudo foi calculado antes e publicado; nada é consultado na hora da visita."
+      }
+    },
+    "about": "Sobre o ASTAS",
     "name": {
       "q": "O que é o ASTAS?",
       "a": [
@@ -633,55 +754,6 @@
         "4, educação de qualidade: ajuda ingressantes e candidatos a entender as linhas do programa antes de escolher tema e orientação."
       ]
     },
-    "data": {
-      "q": "De onde vêm os dados?",
-      "a": [
-        "Os trabalhos vêm do repositório TEDE da UFN, pelo protocolo OAI-PMH: título, resumo, palavras-chave, autoria, orientação, banca e ano. O texto dos PDFs também foi lido, quando o PDF é aberto.",
-        "A classificação e a literatura mundial vêm do OpenAlex, um catálogo aberto da literatura científica. Nada é consultado na hora da visita: tudo foi calculado antes e publicado."
-      ]
-    },
-    "topics": {
-      "q": "Como os tópicos foram encontrados?",
-      "a": [
-        "Cada trabalho foi resumido por um modelo de linguagem a partir do seu texto, e um modelo de tópicos agrupou os trabalhos com resumos parecidos.",
-        "Cada trabalho entra no tópico que mais combina com ele; alguns ficam sem tópico. Os nomes dos tópicos foram escritos por IA a partir das palavras e dos trabalhos de cada grupo, e por isso levam a marca “gerado por IA”."
-      ]
-    },
-    "metrics": {
-      "q": "Como saber se os tópicos são bons?",
-      "a": [
-        "Quatro medidas, todas calculadas sem ver os nomes dos tópicos. Cobertura: a parte dos trabalhos que ficou em algum tópico. Coerência NPMI e CV: se as palavras de cada tópico costumam aparecer juntas nos textos; quanto maior, mais coerente. Relação com a orientação (AMI): quanto os tópicos acompanham os grupos de orientadores; 0 é nenhuma relação e 1 é igual.",
-        "Os valores desta versão estão abaixo. Os detalhes da escolha do modelo estão na dissertação."
-      ]
-    },
-    "labels": {
-      "q": "O que quer dizer “tradução por IA” e “gerado por IA”?",
-      "a": [
-        "Quando o trabalho não tinha título, resumo ou palavras-chave em inglês, eles foram traduzidos por IA, e a marca “tradução por IA” mostra cada caso.",
-        "Os nomes dos tópicos e o que trata cada trabalho (nanossistema e aplicação) foram escritos por IA, com a marca “gerado por IA”. Podem ser revistos pela coordenação."
-      ]
-    },
-    "world": {
-      "q": "O que é a comparação com o mundo?",
-      "a": [
-        "Cada trabalho recebeu uma classificação do OpenAlex: grande área, campo, subcampo e tópico. A tendência compara a participação de cada tópico no programa com a participação dos tópicos OpenAlex correspondentes em todos os artigos do mundo e do Brasil, de 2008 a 2025.",
-        "É uma indicação, não prova: o OpenAlex cobre melhor o que está em inglês e não cobre toda a produção do Brasil."
-      ]
-    },
-    "sdgTags": {
-      "q": "Como os ODS dos trabalhos foram marcados?",
-      "a": [
-        "Um classificador aberto do OpenAlex leu o título e o resumo em inglês de cada trabalho e deu uma nota a cada um dos 17 objetivos. Só aparecem os objetivos com nota de pelo menos 0,5.",
-        "É uma marcação automática e pode errar; o número do objetivo sempre aparece escrito, e a cor é só um apoio."
-      ]
-    },
-    "limits": {
-      "q": "Quais são os limites?",
-      "a": [
-        "Os tópicos são uma leitura automática: ajudam a ver o conjunto, mas não substituem a avaliação de quem conhece a área.",
-        "Os números dependem do que está no repositório; trabalhos sem ano ficam fora das séries, e trabalhos sem texto ficam fora do mapa."
-      ]
-    },
     "privacy": {
       "q": "O site guarda dados de quem visita?",
       "a": [
@@ -693,58 +765,30 @@
       "a": [
         "O ASTAS foi desenvolvido numa dissertação de mestrado do Programa de Pós-Graduação em Nanociências da Universidade Franciscana, com a Overclock."
       ]
-    },
-    "version": "Nesta versão",
-    "versionModel": "Modelo: {method}, {topics} tópicos, a partir de {text}.",
-    "metricNames": {
-      "coverage": "Cobertura",
-      "npmi": "Coerência NPMI",
-      "c_v": "Coerência CV",
-      "supervisor_ami_all": "Relação com a orientação (AMI)"
-    },
-    "methodNames": {
-      "bertopic_kmeans": "agrupamento dos trabalhos por semelhança (BERTopic com k-means)",
-      "bertopic_hdbscan": "agrupamento dos trabalhos por densidade (BERTopic com HDBSCAN)",
-      "nmf": "fatoração de matrizes (NMF)",
-      "lda": "alocação latente de Dirichlet (LDA)"
-    },
-    "scales": {
-      "coverage": "de 0 a 100%; maior = mais trabalhos com tópico",
-      "npmi": "de −1 a 1; maior = mais coerente",
-      "c_v": "de 0 a 1; maior = mais coerente",
-      "supervisor_ami_all": "de 0 a 1; 0 = sem relação, 1 = igual"
-    },
-    "texts": {
-      "profile": "um resumo do trabalho escrito por IA a partir do seu texto",
-      "abstract": "título, resumo e palavras-chave"
     }
   },
   "sdg": {
-    "tag": "ODS {id} · {name}",
-    "code": "ODS {id}",
     "code": "ODS {id}",
     "note": "Marcados automaticamente por IA; pode haver erros.",
     "how": "Como é feito",
-    "none": "Nenhum ODS marcado para este trabalho.",
     "works": "{n} trabalho | {n} trabalhos",
-    "heading": "Objetivos de Desenvolvimento Sustentável",
-    "noteEmpty": "A marcação é automática, por IA; pode haver erros."
+    "heading": "Objetivos de Desenvolvimento Sustentável"
   },
   "lines": {
     "title": "Linhas de pesquisa",
-    "note": "Linha de cada trabalho no Catálogo de Teses e Dissertações da CAPES.",
-    "periodFilter": "Período das linhas de pesquisa",
-    "ai": "Nenhum trabalho com linha atribuída por IA. | 1 trabalho sem linha no catálogo (de 2025 em diante ou não informada) recebeu uma linha atribuída por IA. | {n} trabalhos sem linha no catálogo (de 2025 em diante ou não informada) receberam uma linha atribuída por IA.",
+    "note": "Segundo o Catálogo de Teses e Dissertações da CAPES.",
+    "ai": "Nenhum trabalho com linha atribuída por IA. | 1 trabalho sem linha no catálogo recebeu a sua por IA. | {n} trabalhos sem linha no catálogo receberam a sua por IA.",
     "none": "Nenhum trabalho fora das linhas. | 1 trabalho não se encaixa em nenhuma das linhas, segundo a IA. | {n} trabalhos não se encaixam em nenhuma das linhas, segundo a IA.",
-    "empty": "Nenhum trabalho com linha de pesquisa neste período.",
-    "topicNote": "Linhas dos trabalhos do tópico, segundo o Catálogo de Teses e Dissertações da CAPES.",
+    "topicNote": "Segundo o Catálogo de Teses e Dissertações da CAPES.",
     "work": "Linha de pesquisa",
     "workNone": "Não se encaixa em nenhuma das linhas do programa",
-    "workSource": "Catálogo da CAPES"
+    "workSource": "Catálogo da CAPES",
+    "workAi": "Atribuída por IA"
   },
   "facets": {
     "title": "Do que tratam os trabalhos",
-    "note": "Lidos por IA no texto de cada trabalho; pode haver erros.",
+    "note": "O nanossistema principal e a aplicação de cada trabalho. Classificação feita por IA, pode ter erros.",
+    "others": "Outros: {names}",
     "nanosystem": "Nanossistema principal",
     "application": "Aplicação principal",
     "values": {

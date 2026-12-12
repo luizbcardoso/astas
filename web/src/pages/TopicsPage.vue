@@ -3,7 +3,6 @@ import { CircleDashed } from "@lucide/vue";
 import { computed } from "vue";
 import { api } from "@/api";
 import { AREA_ICON, AREA_VAR } from "@/areas";
-import PageCrumbs from "@/components/PageCrumbs.vue";
 import PageState from "@/components/PageState.vue";
 import TopicMap from "@/components/TopicMap.vue";
 import { useDashboard } from "@/composables/useDashboard";
@@ -27,8 +26,7 @@ const areas = computed(() => [...new Set(data.value?.topics.map((topic) => topic
 
 <template>
   <article class="flex flex-col gap-8">
-    <PageHeader :title="t('pages.topics')" :description="t(isPhone ? 'topics.lead' : 'topics.mapNote')">
-      <template #breadcrumb><PageCrumbs :current="t('nav.topics')" /></template>
+    <PageHeader :title="t('pages.topics')" :description="t(isPhone ? 'topics.lead' : 'topics.mapNote')" :bordered="false">
       <template v-if="!isPhone && areas.length" #meta>
         <ul :aria-label="t('areas.legend')" class="flex flex-wrap gap-x-6 gap-y-2">
           <li v-for="area in areas" :key="area.key" class="flex items-center gap-2">

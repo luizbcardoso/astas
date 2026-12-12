@@ -4,7 +4,6 @@ import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api } from "@/api";
 import FacetGroup from "@/components/FacetGroup.vue";
-import PageCrumbs from "@/components/PageCrumbs.vue";
 import PageState from "@/components/PageState.vue";
 import SearchForm from "@/components/SearchForm.vue";
 import WorkItem from "@/components/WorkItem.vue";
@@ -43,7 +42,7 @@ const years = computed(() => (overview.value?.per_year ?? []).map((item) => ({ y
 const groups = computed(() => {
   const all = overview.value;
   const named: Record<FacetKey, { value: string; label: string; lang?: string; code?: string }[]> = {
-    topic: (all?.topics ?? []).map((topic) => ({ value: topic.code, code: topic.code, label: text(topic.label).text, lang: text(topic.label).lang })),
+    topic: (all?.topics ?? []).map((topic) => ({ value: topic.code, label: text(topic.label).text, lang: text(topic.label).lang })),
     degree: (["master", "doctorate"] as const).map((value) => ({ value, label: degree(value) })),
     line: (all?.lines.lines ?? []).map((line) => ({ value: String(line.id), label: text(line.label).text, lang: text(line.label).lang })),
     sdg: (all?.sdgs ?? []).map((sdg) => ({ value: String(sdg.id), code: t("sdg.code", { id: sdg.id }), label: text(sdg.short).text, lang: text(sdg.short).lang })),
@@ -73,9 +72,7 @@ const isWide = useMediaQuery("(min-width: 1280px)");
 
 <template>
   <article class="flex flex-col gap-8">
-    <PageHeader :title="t('pages.works')" :description="t('works.lead')">
-      <template #breadcrumb><PageCrumbs :current="t('nav.works')" /></template>
-    </PageHeader>
+    <PageHeader :title="t('pages.works')" :description="t('works.lead')" :bordered="false" />
 
     <SearchForm :initial="filters.q" class="max-w-none!" />
     <YearFilter

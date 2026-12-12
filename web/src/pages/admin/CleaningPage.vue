@@ -1,51 +1,52 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { admin, AdminError, type CleaningStatus, type ReviewItem } from "@/admin/api";
-import JobCard from "@/admin/JobCard.vue";
+import { admin, type ReviewItem } from "@/admin/api";
+import FactList from "@/admin/FactList.vue";
+import StageSteps from "@/admin/StageSteps.vue";
+import { useFailure } from "@/admin/useFailure";
+import { useStage } from "@/admin/useStage";
+import { useTime } from "@/admin/useTime";
 import { Alert } from "@/ui/alert";
-import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
-import { Card } from "@/ui/card";
 import { EmptyState } from "@/ui/empty-state";
 import { Input } from "@/ui/input";
+import { PageHeader } from "@/ui/page-header";
+import { SectionHeader } from "@/ui/section-header";
+import { Select } from "@/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
 
-/** Rerun the cleaning (with the PDF sync) and work through the review queue. */
-const { t } = useI18n();
-const status = ref<CleaningStatus>();
-const watching = ref<number>();
-const failure = ref("");
+const { t, n } = useI18n();
+const { when } = useTime();
+const { status, watching, failure, load, start } = useStage(admin.cleaning);
+const { failure: reviewFailure, attempt } = useFailure();
 const reviewStatus = ref("open");
 const kind = ref("all");
 const review = ref<{ kinds: Record<string, number>; items: ReviewItem[] }>();
 const notes = ref<Record<number, string>>({});
 
-async function load() {
-  status.value = await admin.cleaning();
-  watching.value = status.value.running[0]?.id ?? watching.value;
-}
-async function loadReview() {
+const loadReview = () => attempt(async () => {
   review.value = await admin.review(reviewStatus.value, kind.value === "all" ? undefined : kind.value);
-}
-onMounted(() => Promise.all([load(), loadReview()]));
+});
+onMounted(loadReview);
 watch([reviewStatus, kind], loadReview);
 watch(reviewStatus, () => (kind.value = "all"));
 
-async function start(jobKind: string) {
-  failure.value = "";
-  try {
-    watching.value = (await admin.startJob(jobKind)).id;
-  } catch (error) {
-    failure.value = t(`admin.errors.${error instanceof AdminError ? error.code : "error"}`, t("admin.errors.error"));
-  }
-}
-
-async function decide(item: ReviewItem, decision: string) {
+const decide = (item: ReviewItem, decision: string) => attempt(async () => {
   await admin.decide(item.id, decision, notes.value[item.id] ?? "");
   await Promise.all([loadReview(), load()]);
-}
+});
+
+const steps = computed(() => [{ key: "clean", action: t("admin.cleaning.rerun"), text: t("admin.cleaning.step"), last: status.value?.last_clean, start: () => start("clean") }]);
+const summary = computed(() => status.value?.summary);
+const facts = computed(() => (["records", "people", "duplicate_pairs", "unique"] as const).map((key) => {
+  const value = summary.value?.[key];
+  return { label: t(`admin.cleaning.${key}`), value: value === undefined ? "—" : n(value) };
+}));
+const onDisk = computed(() => ["downloaded", "kept", "replaced"].reduce((sum, key) => sum + (summary.value?.files?.[key] ?? 0), 0));
+const kinds = computed(() => [{ value: "all", label: t("admin.review.all") },
+  ...Object.entries(review.value?.kinds ?? {}).map(([value, count]) => ({ value, label: `${t(`admin.review.kind.${value}`)} (${n(count)})` }))]);
 
 function describe(item: ReviewItem): string {
   const d = item.detail;
@@ -66,85 +67,62 @@ function describe(item: ReviewItem): string {
 </script>
 
 <template>
-  <header class="flex flex-col gap-2">
-    <h1 tabindex="-1" class="text-heading-3 font-semibold">{{ t("admin.nav.cleaning") }}</h1>
-    <p class="max-w-prose text-body-md text-muted-foreground">{{ t("admin.cleaning.lead") }}</p>
-  </header>
+  <article class="flex flex-col gap-12">
+    <PageHeader :title="t('admin.nav.cleaning')" :description="t('admin.cleaning.lead')" :bordered="false" />
+    <StageSteps :steps="steps" :watching="watching" :failure="failure" @finished="load(), loadReview()" />
 
-  <div class="flex flex-wrap gap-3">
-    <Button @click="start('clean')">{{ t("admin.cleaning.rerun") }}</Button>
-  </div>
-  <Alert v-if="failure" variant="soft" intent="danger" role="alert">{{ failure }}</Alert>
-  <JobCard v-if="watching" :job-id="watching" @finished="() => { load(); loadReview(); }" />
-
-  <Card v-if="status?.last_clean" class="flex flex-col gap-4 p-5">
-    <h2 class="text-body-md font-semibold">{{ t("admin.cleaning.last") }} <span class="font-normal text-muted-foreground">· {{ new Date(status.last_clean.finished_at ?? "").toLocaleString() }}</span></h2>
-    <dl class="grid grid-cols-2 gap-3 tablet:grid-cols-4">
-      <div v-for="key in (['records', 'people', 'duplicate_pairs', 'unique'] as const)" :key="key" class="flex flex-col">
-        <dt class="text-body-sm text-muted-foreground">{{ t(`admin.cleaning.${key}`) }}</dt>
-        <dd class="text-heading-5 font-semibold tabular-nums">{{ status.summary[key] ?? "—" }}</dd>
+    <section class="flex flex-col gap-5">
+      <SectionHeader :title="t('admin.review.title')" :description="status ? t('admin.review.open', { n: n(status.review_open) }, status.review_open) : undefined" :bordered="false" />
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <Tabs v-model="reviewStatus">
+          <TabsList variant="fill" :aria-label="t('admin.review.status')">
+            <TabsTrigger v-for="name in ['open', 'resolved', 'dismissed']" :key="name" :value="name" variant="fill">{{ t(`admin.review.statuses.${name}`) }}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <Select v-if="kinds.length > 2 || kind !== 'all'" id="revisao-tipo" v-model="kind" :options="kinds" :label="t('admin.review.kinds')" class="w-full tablet:w-72" />
       </div>
-    </dl>
-    <div class="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">{{ t("admin.harvest.collection") }}</TableHead>
-            <TableHead scope="col" class="text-right">{{ t("admin.cleaning.harvested") }}</TableHead>
-            <TableHead scope="col" class="text-right">{{ t("admin.cleaning.pairs") }}</TableHead>
-            <TableHead scope="col" class="text-right">{{ t("admin.cleaning.unique") }}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="(row, collection) in status.summary.by_collection" :key="collection">
-            <TableHead scope="row" class="font-normal tabular-nums">{{ collection }}</TableHead>
-            <TableCell class="text-right tabular-nums">{{ row.harvested }}</TableCell>
-            <TableCell class="text-right tabular-nums">{{ row.pairs }}</TableCell>
-            <TableCell class="text-right tabular-nums">{{ row.unique }}</TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
-    <p v-if="status.summary.files" class="text-body-sm tabular-nums">{{ t("admin.cleaning.files", { files: status.summary.files.files, onDisk: (status.summary.files.downloaded ?? 0) + (status.summary.files.kept ?? 0) + (status.summary.files.replaced ?? 0), embargoed: status.summary.files.embargoed ?? 0 }) }}</p>
-  </Card>
+      <Alert v-if="reviewFailure" variant="soft" intent="danger" role="alert">{{ reviewFailure }}</Alert>
+      <EmptyState v-if="review && !review.items.length" :title="t('admin.review.empty')" bordered />
+      <ul v-else-if="review" class="border-t border-border">
+        <li v-for="item in review.items" :key="item.id" class="grid grid-cols-1 gap-x-12 gap-y-4 border-b border-border py-5 last:border-b-0 desktop:grid-cols-[minmax(0,1fr)_22rem]">
+          <div class="flex min-w-0 flex-col gap-1">
+            <p class="flex flex-wrap gap-x-4 text-body-sm text-muted-foreground"><span>{{ t(`admin.review.kind.${item.kind}`) }}</span><span v-if="item.handle" class="tabular-nums">{{ item.handle }}</span></p>
+            <h3 v-if="item.title" class="text-body-md font-semibold text-pretty" lang="pt-BR">{{ item.title }}</h3>
+            <p class="max-w-prose text-body-md text-pretty">{{ describe(item) }}</p>
+            <p v-if="item.resolution?.note" class="text-body-sm text-muted-foreground">{{ t("admin.review.noted", { note: item.resolution.note }) }}</p>
+          </div>
+          <div v-if="item.status === 'open'" class="flex flex-col gap-3">
+            <Input :id="`nota-${item.id}`" v-model="notes[item.id]" :label="t('admin.review.note')" />
+            <div class="flex gap-2">
+              <Button variant="outline" @click="decide(item, 'resolved')">{{ t("admin.review.resolve") }}</Button>
+              <Button variant="ghost" @click="decide(item, 'dismissed')">{{ t("admin.review.dismiss") }}</Button>
+            </div>
+          </div>
+          <Button v-else variant="outline" size="sm" class="self-start justify-self-start desktop:justify-self-end" @click="decide(item, 'open')">{{ t("admin.review.reopen") }}</Button>
+        </li>
+      </ul>
+    </section>
 
-  <section class="flex flex-col gap-4" aria-labelledby="revisao">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <h2 id="revisao" class="text-heading-5 font-semibold">{{ t("admin.review.title") }}</h2>
-      <Tabs v-model="reviewStatus">
-        <TabsList variant="fill" :aria-label="t('admin.review.status')">
-          <TabsTrigger v-for="s in ['open', 'resolved', 'dismissed']" :key="s" :value="s" variant="fill">{{ t(`admin.review.statuses.${s}`) }}</TabsTrigger>
-        </TabsList>
-      </Tabs>
-    </div>
-    <div v-if="review" class="flex flex-wrap gap-2" role="group" :aria-label="t('admin.review.kinds')">
-      <Button :variant="kind === 'all' ? 'primary' : 'outline'" size="sm" :aria-pressed="kind === 'all'" @click="kind = 'all'">{{ t("admin.review.all") }}</Button>
-      <Button
-        v-for="(count, name) in review.kinds" :key="name" :variant="kind === name ? 'primary' : 'outline'" size="sm"
-        :aria-pressed="kind === name" @click="kind = String(name)"
-      >
-        {{ t(`admin.review.kind.${name}`) }} ({{ count }})
-      </Button>
-    </div>
-    <EmptyState v-if="review && !review.items.length" :title="t('admin.review.empty')" bordered />
-    <ul v-else-if="review" class="flex flex-col gap-3">
-      <li v-for="item in review.items" :key="item.id">
-        <Card class="flex flex-col gap-3 p-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <Badge variant="soft" intent="neutral" size="sm">{{ t(`admin.review.kind.${item.kind}`) }}</Badge>
-            <span v-if="item.handle" class="text-body-sm tabular-nums text-muted-foreground">{{ item.handle }}</span>
-          </div>
-          <p v-if="item.title" class="text-body-sm font-medium" lang="pt-BR">{{ item.title }}</p>
-          <p class="text-body-sm">{{ describe(item) }}</p>
-          <p v-if="item.resolution?.note" class="text-body-sm text-muted-foreground">{{ t("admin.review.note") }}: {{ item.resolution.note }}</p>
-          <div v-if="item.status === 'open'" class="flex flex-col gap-2 tablet:flex-row tablet:items-end">
-            <Input :id="`nota-${item.id}`" v-model="notes[item.id]" class="flex-1" :label="t('admin.review.note')" />
-            <Button variant="outline" @click="decide(item, 'resolved')">{{ t("admin.review.resolve") }}</Button>
-            <Button variant="ghost" @click="decide(item, 'dismissed')">{{ t("admin.review.dismiss") }}</Button>
-          </div>
-          <Button v-else variant="ghost" size="sm" class="self-start" @click="decide(item, 'open')">{{ t("admin.review.reopen") }}</Button>
-        </Card>
-      </li>
-    </ul>
-  </section>
+    <section v-if="status?.last_clean" class="flex flex-col gap-6">
+      <SectionHeader :title="t('admin.cleaning.last')" :description="when(status.last_clean.finished_at)" :bordered="false" />
+      <FactList :facts="facts" />
+      <div class="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{{ t("admin.harvest.collection") }}</TableHead>
+              <TableHead v-for="key in (['harvested', 'pairs', 'unique'] as const)" :key="key" scope="col" class="text-right">{{ t(`admin.cleaning.${key}`) }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="(row, collection) in status.summary.by_collection" :key="collection">
+              <TableHead scope="row" class="font-normal tabular-nums">{{ collection }}</TableHead>
+              <TableCell v-for="key in (['harvested', 'pairs', 'unique'] as const)" :key="key" class="text-right tabular-nums">{{ n(row[key]) }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+      <p v-if="status.summary.files" class="text-body-sm text-muted-foreground tabular-nums">{{ t("admin.cleaning.files", { files: n(status.summary.files.files), onDisk: n(onDisk), embargoed: n(status.summary.files.embargoed ?? 0) }) }}</p>
+    </section>
+  </article>
 </template>

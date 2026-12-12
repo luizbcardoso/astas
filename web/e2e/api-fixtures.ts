@@ -47,7 +47,7 @@ export const WORK = {
   ...WORKS[0], defended_on: null, abstract_pt: "Resumo escrito à mão para o teste.", abstract_en: "Hand-written abstract for the test.",
   keywords_pt: ["hidrogel", "pele"], keywords_en: ["hydrogel", "skin"], access: "open", source_url: "https://tede.example/1",
   ai: { title_en: true, keywords_en: false }, authors: ["Autora 1"], advisors: ["Orientadora A"], co_advisors: [], committee: ["Banca B"],
-  topics: [{ code: "T01", label: TOPICS[0].label, primary: true }],
+  topics: [{ code: "T01", label: TOPICS[0].label, area: "life_sciences", works: 2, primary: true }],
   sdgs: [{ ...SDGS[0], score: 0.8 }],
   line: { id: 21, label: LINES.lines[0].label, ai: false },
   openalex: ["Life Sciences", "Pharmacology", "Pharmaceutical Science", "Drug delivery"],
@@ -94,7 +94,8 @@ export function dashboardAnswer(path: string, query: URLSearchParams): unknown {
     const items = WORKS.filter((work) => work.topic.code === topic[1]);
     const empty = topic[1] === "T03";
     return found && {
-      ...found, openalex: [{ path: WORK.openalex, works: items.length }], total: items.length, page: 1, page_size: 10, items,
+      ...found, keywords: empty ? { pt: [], en: [] } : { pt: [{ word: "pele", works: 2 }, { word: "nanocápsulas", works: 1 }], en: [{ word: "skin", works: 2 }, { word: "nanocapsules", works: 1 }] },
+      openalex: [{ path: WORK.openalex, works: items.length }], total: items.length, page: 1, page_size: 10, items,
       facets: { nanosystem: empty ? [] : [{ key: "nanoemulsions", value: "nanoemulsions", works: 2 }], application: empty ? [] : [{ key: "skin_cosmetics_and_topical_use", value: "skin, cosmetics and topical use", works: 2 }] },
       sdgs: empty ? [] : [{ ...SDGS[0], works: 2 }],
       lines: empty ? { ...LINES, lines: [] } : { ...LINES, lines: [LINES.lines[0]] },

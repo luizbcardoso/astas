@@ -15,16 +15,13 @@ const { t } = useDashboard();
         target="_blank"
         rel="noopener"
         lang="en"
-        class="block rounded-sm text-body-md font-medium text-foreground transition-colors duration-75 hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        class="flex items-start justify-between gap-4 rounded-sm text-body-md font-medium text-foreground transition-colors duration-75 hover:text-primary-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        {{ item.title }}<ExternalLink aria-hidden="true" class="ml-1.5 inline size-3.5 align-baseline text-muted-foreground" />
-        <span class="sr-only">{{ t("a11y.newTab") }}</span>
+        <span class="min-w-0 text-pretty">{{ item.title }}<span class="sr-only">{{ t("a11y.newTab") }}</span></span>
+        <ExternalLink aria-hidden="true" class="mt-[0.5lh] size-4 shrink-0 -translate-y-1/2 text-muted-foreground" />
       </a>
-      <p class="text-body-sm text-muted-foreground">
-        <span v-if="item.venue" lang="en">{{ item.venue }}</span><template v-if="item.venue && item.year"> · </template>{{ item.year }}
-      </p>
-      <p v-if="item.terms.length" class="text-body-sm text-muted-foreground">
-        {{ t("topics.sharedTerms", { terms: "" }) }}<span lang="en">{{ item.terms.join(", ") }}</span>
+      <p class="flex flex-wrap gap-x-4 text-body-sm text-muted-foreground">
+        <span v-if="item.venue" lang="en">{{ item.venue }}</span><span v-if="item.year" class="tabular-nums">{{ item.year }}</span>
       </p>
     </li>
   </ul>

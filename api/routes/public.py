@@ -8,10 +8,10 @@ import hashlib
 import time
 
 from fastapi import APIRouter, HTTPException, Request, Response
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 
 from api.deps import Db
-from core.db.models import ActiveSnapshot, PubProgram, PubSnapshot, SurveyLink
+from core.db.models import ActiveSnapshot, PubPaper, PubProgram, PubSnapshot, SurveyLink
 from core.log import log_event
 
 routes = APIRouter(prefix="/api/public")
@@ -59,8 +59,10 @@ def programs(db: Db, request: Request, response: Response) -> list[dict] | Respo
     if not_modified(request, response, tag):
         log_event("public.programs", {"programs": len(rows), "not_modified": 1}, time.perf_counter() - start)
         return Response(status_code=304, headers=dict(response.headers))
+    works = dict(db.execute(select(PubPaper.snapshot_id, func.count()).group_by(PubPaper.snapshot_id)
+                            .where(PubPaper.snapshot_id.in_([row["snapshot_id"] for row in rows]))).all())
     log_event("public.programs", {"programs": len(rows)}, time.perf_counter() - start)
-    return [{field: row[field] for field in FIELDS} for row in rows]
+    return [{field: row[field] for field in FIELDS} | {"works": works.get(row["snapshot_id"], 0)} for row in rows]
 
 
 @routes.get("/programs/{slug}", response_model=None)

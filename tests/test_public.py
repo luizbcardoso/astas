@@ -38,7 +38,7 @@ def test_list_shows_only_live_programs(client):
     response = client.get("/api/public/programs")
     assert response.status_code == 200
     assert response.json() == [{"slug": "ppgnano", "acronym": "PPGNano", "name": NANO["name"],
-                                "is_validated": True, "logo": None, "version": 2}]
+                                "is_validated": True, "logo": None, "version": 2, "works": 0}]
     assert "set-cookie" not in response.headers
     assert response.headers["cache-control"] == "no-cache"
 

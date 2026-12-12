@@ -62,10 +62,7 @@ const edge = computed(() => `calc(${50 / props.totals.length}% - 0.5rem)`);
 
 <template>
   <section aria-labelledby="por-ano">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-      <h2 id="por-ano" class="text-body-sm font-semibold">{{ t("works.byYear") }}</h2>
-      <p class="text-body-sm text-muted-foreground">{{ t("works.yearHint") }}</p>
-    </div>
+    <h2 id="por-ano" class="text-body-sm font-semibold">{{ t("works.byYear") }}</h2>
     <div ref="chart" aria-hidden="true" class="mt-3 flex h-[5.25rem] cursor-pointer touch-pan-y items-stretch select-none" @pointerdown="start($event, false)" @pointermove="move" @pointerup="stop(false)" @pointercancel="cancel">
       <div v-for="item in totals" :key="item.year" class="group flex flex-1 flex-col justify-end px-px tablet:px-1">
         <span class="hidden text-center text-caption tabular-nums tablet:block" :class="inSpan(item.year) ? 'text-foreground' : 'text-muted-foreground/60'">{{ inSpan(item.year) && found[item.year] ? number(found[item.year]) : "" }}</span>

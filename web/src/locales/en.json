@@ -35,9 +35,13 @@
     "overclock": "Overclock"
   },
   "programs": {
-    "title": "Published dashboards",
-    "lead": "Choose a UFN graduate program.",
-    "empty": "No program published yet.",
+    "title": "Programs",
+    "heading": "What UFN's graduate programs research",
+    "lead": "ASTAS reads each program's theses and dissertations and shows their themes, how they changed and where they fit in the world literature. Choose a program to start.",
+    "change": "Change program",
+    "all": "See all programs",
+    "empty": "No dashboard published yet",
+    "emptyText": "Dashboards appear here as soon as they are published.",
     "notValidated": "This dashboard has not yet been reviewed with the program's community."
   },
   "pages": {
@@ -56,7 +60,11 @@
     "notFoundDescription": "The address does not exist or the program has not been published yet.",
     "back": "Go back",
     "home": "Go to dashboards",
+    "missingDescription": "This address does not exist in this dashboard. The item may have changed its code in the last update.",
+    "programHome": "Go to the start",
     "load": "Could not load.",
+    "loadTitle": "Could not load the data",
+    "loadDescription": "It may be your connection or a failure on our side. Wait a moment and try again.",
     "retry": "Try again"
   },
   "admin": {
@@ -72,7 +80,7 @@
       "openalex": "OpenAlex and SDGs",
       "reports": "Reports",
       "publication": "Publication",
-      "jobs": "Jobs"
+      "jobs": "Tasks"
     },
     "login": {
       "title": "Sign in to administration",
@@ -97,23 +105,22 @@
       "password_too_short": "The password needs at least 12 characters.",
       "invalid_email": "Invalid e-mail.",
       "origin_not_allowed": "Address not allowed. Check PUBLIC_ORIGIN in .env.",
-      "job_already_queued": "That job is already queued or running.",
-      "job_not_active": "The job has already finished.",
+      "job_already_queued": "That task is already queued or running.",
+      "job_not_active": "The task has already finished.",
       "invalid_input": "Invalid value. Use a link that starts with https://.",
       "not_authenticated": "Session expired. Sign in again.",
       "snapshot_frozen": "The live version is frozen. Unfreeze it before changing it.",
       "publish_disabled": "Publishing is off for this program in Programs.",
-      "run_not_found": "Run not found for this program.",
+      "run_not_found": "Model not found for this program.",
       "not_published": "Nothing is published for this program.",
       "snapshot_not_found": "Version not found.",
-      "labels_frozen": "The labels of this run are frozen.",
+      "labels_frozen": "The labels of this model are frozen.",
       "program_not_found": "No program is marked to process."
     },
     "jobs": {
       "cancel": "Cancel",
       "progress": "Progress",
-      "log": "Job log",
-      "seconds": "{n} s",
+      "log": "Task log",
       "kind": {
         "harvest": "Harvest",
         "web_check": "Check against the website",
@@ -142,33 +149,30 @@
         "done": "Done",
         "failed": "Failed",
         "cancelled": "Cancelled"
-      }
+      },
+      "sofar": "{percent}% in {time}"
     },
     "programs": {
-      "lead": "The 5 UFN programs in the TEDE. Choose which to process (download PDFs and model) and publish, and each one's questionnaire link.",
-      "oai": "Connection to the TEDE (OAI-PMH)",
+      "lead": "Choose which programs to process and publish.",
       "test": "Test connection",
       "oaiOk": "Connected: {name} ({url}).",
       "oaiFailed": "No answer from {url} ({error}).",
-      "collection": "collection {c}",
-      "counts": "{papers} works · {pdfs} PDFs downloaded",
+      "collection": "Collection {c}",
       "process": "Process",
       "publish": "Publish",
       "survey": "Questionnaire link",
-      "surveyHint": "Kept in the database only; not shown on the dashboard."
+      "surveyHint": "Only the administration sees it. Not shown on the dashboard.",
+      "pdfs": "{n} PDF downloaded | {n} PDFs downloaded",
+      "processNote": "Downloads the PDFs and includes the works in the analyses.",
+      "publishNote": "Allows the program on the public dashboard."
     },
     "harvest": {
-      "lead": "Brings the TEDE records through OAI-PMH. “Update” fetches only what changed since the last harvest.",
+      "lead": "Brings in the records of the works kept in the TEDE, UFN's repository.",
       "update": "Update",
       "full": "Harvest everything again",
       "check": "Check against the TEDE website",
       "last": "Last harvest",
       "never": "No harvest yet.",
-      "mode": {
-        "full": "Full",
-        "incremental": "Incremental",
-        "undefined": "—"
-      },
       "new": "New",
       "changed": "Changed",
       "unchanged": "Unchanged",
@@ -177,11 +181,17 @@
       "collections": "By collection",
       "collection": "Collection",
       "web": "TEDE website",
-      "oaiOnly": "only in OAI-PMH: {items}",
-      "total": "{n} active records, {deleted} deleted."
+      "oaiOnly": "Only here: {items}",
+      "total": "{n} active records, {deleted} deleted.",
+      "steps": {
+        "update": "Fetches only what changed since the last harvest.",
+        "full": "Fetches every record again, from the start.",
+        "check": "Compares what we have with what the TEDE website shows."
+      },
+      "here": "Here"
     },
     "cleaning": {
-      "lead": "Rebuilds the cleaning from the harvested records: names, abstracts, dates, people, duplicates and year from the cover. At the end it syncs the PDFs of the programs marked to process.",
+      "lead": "Corrects the harvested records and sets aside what needs your decision.",
       "rerun": "Clean again",
       "last": "Last cleaning",
       "records": "Records",
@@ -190,7 +200,8 @@
       "unique": "Works",
       "harvested": "Harvested",
       "pairs": "Duplicates",
-      "files": "PDFs of active programs: {files} files, {onDisk} on disk, {embargoed} embargoed."
+      "files": "PDFs of active programs: {files} files, {onDisk} on disk, {embargoed} embargoed.",
+      "step": "Corrects names, dates and abstracts, merges duplicates and updates the PDFs of the active programs."
     },
     "review": {
       "title": "Review queue",
@@ -200,7 +211,7 @@
         "resolved": "Resolved",
         "dismissed": "Dismissed"
       },
-      "kinds": "Kinds",
+      "kinds": "Kind",
       "all": "All",
       "empty": "Nothing in this list.",
       "note": "Note",
@@ -213,7 +224,7 @@
         "duplicate_same_pdf_unrelated_titles": "Same PDF, different titles",
         "duplicate_date_conflict": "Same title, different dates",
         "merge_conflict": "Merge conflict",
-        "program_mismatch": "Program × collection",
+        "program_mismatch": "Program differs from collection",
         "no_year": "No year",
         "version_review": "PDF version",
         "section_missing": "Section not found",
@@ -230,21 +241,23 @@
         "version_review": "Another non-partial PDF has 15% more text than the chosen one ({reason}).",
         "section_missing": "{section} was not found in the full version.",
         "section_out_of_range": "{section} has {chars} characters (p. {first}–{last}), outside the expected range."
-      }
+      },
+      "open": "Nothing is waiting for you. | {n} item is waiting for you. | {n} items are waiting for you.",
+      "noted": "Note: {note}"
     },
     "texts": {
-      "lead": "Chooses each work's final PDF, cuts resumo, abstract, introduction and conclusion, counts the LLM context tokens and builds the embeddings. Only for the programs marked to process.",
+      "lead": "Takes from each PDF the parts the AI model reads.",
       "extract": "Extract texts",
       "tokens": "Count tokens",
       "embed": "Build embeddings",
       "sections": "Sections",
-      "works": "{n} works",
+      "works": "Works",
       "section": "Section",
       "status": {
-        "full": "full version",
-        "partial_only": "partial only",
-        "none": "no readable PDF",
-        "unknown": "not extracted"
+        "full": "Full version",
+        "partial_only": "Partial only",
+        "none": "No readable PDF",
+        "unknown": "Not extracted"
       },
       "state": {
         "found": "Found",
@@ -258,19 +271,20 @@
         "introduction": "Introduction",
         "conclusion": "Conclusion"
       },
-      "context": "LLM context (tokens)",
+      "context": "Length of the texts",
       "noTokens": "Tokens not counted yet.",
       "median": "Median",
       "p95": "95th percentile",
       "max": "Maximum",
-      "abstractEn": "English abstract",
       "source": {
-        "metadata": "metadata",
-        "pdf": "PDF",
-        "none": "no abstract"
+        "metadata": "English abstract from the TEDE",
+        "pdf": "English abstract from the PDF",
+        "none": "No English abstract"
       },
-      "embeddings": "Embeddings (BGE-M3)",
-      "embedded": "Abstract: {abstract} works · profile: {profile} works",
+      "embedded": {
+        "abstract": "Abstracts converted",
+        "profile": "Profiles converted"
+      },
       "attention": "Works to look at",
       "none": "No work with a problem.",
       "issue": {
@@ -285,10 +299,21 @@
         "conclusion_omitted": "Blank conclusion",
         "conclusion_out_of_range": "Conclusion out of range"
       },
-      "fit": "Profile context: {over} works exceed {budget} text tokens and {overWindow} exceed the 16K window."
+      "fit": "Works with more than {budget} tokens: {over}. Works that do not fit in the AI model: {overWindow}.",
+      "steps": {
+        "extract": "Chooses the final version of each PDF and separates the Portuguese and English abstracts, introduction and conclusion.",
+        "tokens": "Checks that each work's text fits in the AI model.",
+        "embed": "Turns the texts into numbers, to compare the works with each other."
+      },
+      "attentionNote": "The extraction found something unexpected in these works.",
+      "sectionsNote": "How many works have each part of the text.",
+      "where": "{section}: pages {first} to {last}, {chars} characters",
+      "contextNote": "In tokens, the pieces of words the AI model counts.",
+      "prepared": "Ready for the analysis",
+      "preparedNote": "Where the English abstract came from and how many texts are already numbers."
     },
     "openalex": {
-      "lead": "Places the works in OpenAlex's taxonomy (domain, field, subfield and topic), fetches the yearly world and Brazil series, tags the SDGs and chooses articles related to each topic and work. The classifier runs on the GPU; OpenAlex's API is the fallback.",
+      "lead": "Links the works to OpenAlex, a worldwide research catalogue, and to the UN's SDGs.",
       "start": {
         "openalex_taxonomy": "Load taxonomy",
         "openalex_classify": "Classify works",
@@ -296,52 +321,52 @@
         "sdg": "Tag SDGs",
         "literature": "Find literature"
       },
-      "works": "Works",
-      "classified": "Classified",
-      "series": "Series",
-      "withSdg": "With SDGs (≥ 0.5)",
+      "classified": "Classified, of {total}",
+      "series": "Yearly series",
+      "withSdg": "With SDGs",
       "literature": "Related articles",
-      "taxonomy": "Taxonomy and classification",
+      "taxonomy": "The catalogue has {levels}. Classification made {route}.",
       "level": {
-        "domain": "Domains",
-        "field": "Fields",
-        "subfield": "Subfields",
-        "topic": "Topics"
+        "domain": "{n} domains",
+        "field": "{n} fields",
+        "subfield": "{n} subfields",
+        "topic": "{n} topics"
       },
-      "route": "Route: {route}",
       "routes": {
-        "gpu": "local GPU",
-        "api": "OpenAlex API"
+        "gpu": "on the local GPU",
+        "api": "through the OpenAlex API"
       },
-      "source": {
-        "local": "local",
-        "api": "API"
-      },
-      "fields": "Fields of the primary topic",
+      "fields": "Fields of the works",
       "noClassification": "No work classified yet.",
       "sdgs": "The program's SDGs",
-      "consistency": "Three runs: same set for {same} of the works; largest score difference {gap}.",
+      "consistency": "In three runs, {same} of the works got the same SDGs. The largest difference in confidence was {gap}.",
       "noSdgs": "No SDG tagged yet.",
       "goal": "Goal",
-      "atAnalysis": "≥ 0.4",
-      "atDashboard": "≥ 0.5",
-      "tag": "SDG {id} · {name}",
-      "cuts": "Analyses use 0.4, OpenAlex's cut-off; the dashboard shows only 0.5 or more. Tagged automatically by AI; there may be errors."
+      "atAnalysis": "In the analyses",
+      "atDashboard": "On the dashboard",
+      "cuts": "Tagged by AI, there may be errors. The analyses count from 0.4 confidence and the dashboard from 0.5.",
+      "steps": {
+        "openalex_taxonomy": "Downloads OpenAlex's list of fields and topics.",
+        "openalex_classify": "Places each work in an OpenAlex field and topic.",
+        "openalex_trends": "Counts the publications per year in the world and in Brazil.",
+        "sdg": "Tags each work's Sustainable Development Goals, with AI.",
+        "literature": "Chooses articles related to each topic and work."
+      },
+      "now": "Current state",
+      "fieldsNote": "Number of works by each one's main topic."
     },
     "reports": {
-      "lead": "Report of the program and one run: works, model, topics with terms, OpenAlex, SDGs and literature. Choose the language, export the tables as CSV and print or save as PDF from the browser.",
-      "chooseRun": "Run",
+      "lead": "Build a model's report to print, save as PDF or download as CSV.",
+      "chooseRun": "Model",
       "language": "Report language",
       "print": "Print or save PDF",
       "csv": "Download CSV",
-      "run": "Run {id}",
-      "live": "live",
-      "empty": "No run with labels yet. Make the labels in Labels and facets.",
+      "run": "Model {id}",
+      "empty": "No model with labels yet.",
       "kicker": "ASTAS report",
       "title": "{program} ({acronym})",
-      "subtitle": "Run {run} · made on {date}",
-      "snapshot": "published version v{version} (run {run})",
-      "notPublished": "no published version",
+      "snapshot": "Version {version} live, from model {run}",
+      "notPublished": "No published version",
       "program": "Program",
       "works": "Works",
       "masters": "Master's dissertations",
@@ -353,7 +378,7 @@
       "period": "Period",
       "noYear": "No year",
       "model": "Model",
-      "modelLine": "Method {method}, text {text}, {k} topics, seed {seed}.",
+      "modelLine": "Made by {method}. It reads {text}. There are {k} topics, with seed {seed}.",
       "metric": {
         "n_topics": "Topics",
         "effective_topics": "Effective topics",
@@ -385,13 +410,14 @@
       "sdgTitle": "SDGs of the program",
       "goal": "Goal",
       "noSdgs": "No SDGs tagged.",
-      "notes": "SDGs with score ≥ {cut} (openalex-sdgs classifier). OpenAlex field and topic from the v2 topic classifier, local or through the API. Three periods of about six years."
+      "notes": "SDGs tagged by AI, with confidence from {cut}. OpenAlex field and topic given by the v2 topic classifier. Each period has about six years.",
+      "made": "Made on {date}"
     },
     "publication": {
-      "lead": "The dashboard shows only the published version. Publishing copies a run into a new version; rolling back makes an earlier version live; freezing locks the live version and its labels during data collection.",
+      "lead": "Choose which version of each program appears on the public dashboard.",
       "empty": "No program is marked to process or publish.",
-      "liveVersion": "Live: v{version}",
-      "offline": "Offline",
+      "liveVersion": "Version {version} live since {date}.",
+      "offline": "Offline.",
       "frozen": "Frozen",
       "freeze": "Freeze",
       "unfreeze": "Unfreeze",
@@ -399,13 +425,13 @@
       "publish": "Publish",
       "rollback": "Roll back to this",
       "disabled": "Publishing is off for this program. Turn it on in Programs.",
-      "frozenNote": "Frozen version: it cannot be unpublished or replaced, and the run's labels are locked.",
-      "run": "Run to publish",
-      "noRuns": "No run with labels to publish.",
+      "frozenNote": "This version is frozen. Unfreeze it before replacing it or taking it down. The labels are locked too.",
+      "run": "Model to publish",
+      "noRuns": "No model with labels to publish.",
       "history": "Versions",
       "noSnapshots": "No published version yet.",
       "version": "Version",
-      "runColumn": "Run",
+      "runColumn": "Model",
       "status": "Status",
       "publishedAt": "Published on",
       "works": "Works",
@@ -420,19 +446,19 @@
       "confirm": {
         "publish": {
           "title": "Publish a new version of {program}?",
-          "text": "The chosen run is copied into a new version, which the dashboard then shows. The current version stays in the history."
+          "text": "The chosen model becomes a new version, which then appears on the dashboard. The current version stays in the history."
         },
         "unpublish": {
           "title": "Unpublish {program}?",
           "text": "The dashboard stops showing this program. The versions stay in the history and can come back."
         },
         "rollback": {
-          "title": "Roll {program} back to v{version}?",
+          "title": "Roll {program} back to version {version}?",
           "text": "The chosen version becomes the dashboard's again. Nothing is deleted."
         },
         "freeze": {
           "title": "Freeze the live version of {program}?",
-          "text": "While frozen it cannot be unpublished or replaced, and the run's labels are locked. Use it when the version must stay fixed, for example during an evaluation."
+          "text": "While frozen it cannot be replaced or taken down, and the labels are locked. Use it when the version must stay fixed, for example during an evaluation."
         },
         "unfreeze": {
           "title": "Unfreeze {program}?",
@@ -441,7 +467,7 @@
       }
     },
     "jobsPage": {
-      "lead": "The job queue and history. Open a job to see its progress, time and log.",
+      "lead": "Everything that has run and what is queued.",
       "kind": "Kind",
       "status": "Status",
       "allKinds": "All kinds",
@@ -449,8 +475,22 @@
       "created": "Created",
       "duration": "Duration",
       "open": "Open",
-      "openJob": "Open job {id}",
-      "empty": "No job with these filters."
+      "openJob": "Open task {id}",
+      "empty": "No task with these filters.",
+      "number": "Number"
+    },
+    "lastTime": "Last time: {date}",
+    "model": "Model {id}, {method} with {n} topics",
+    "modelLive": "Model {id}, {method} with {n} topics (live)",
+    "time": {
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "hours": "{h} h {m} min"
+    },
+    "groups": {
+      "prepare": "Prepare the data",
+      "publish": "Publish",
+      "follow": "Follow up"
     }
   },
   "search": {
@@ -462,29 +502,32 @@
     "explore": "Explore the program or search a theme:"
   },
   "home": {
-    "lead": "The {name} ({acronym}), created in {year}, gathers {works} theses and dissertations.",
-    "numbers": "Program figures",
-    "works": "Works",
-    "byDegree": "Dissertations / theses",
-    "years": "Defences",
-    "advisors": "Supervisors",
+    "lead": "What the {name} ({acronym}) has researched since {year}, in {topics} topics found in its theses and dissertations.",
+    "leadUndated": "What the {name} ({acronym}) researches, in {topics} topics found in its theses and dissertations.",
     "perYear": "Works per year",
-    "degreeFilter": "Type of work",
-    "featured": "Topics with the most works",
-    "allTopics": "See the {n} topics",
-    "changed": "What changed",
-    "changedNote": "Each topic's share in {first} and in {last}.",
-    "grew": "Grew most",
-    "shrank": "Shrank most",
-    "allYears": "All years",
-    "periodFilter": "Period",
-    "coSupervised": "Co-supervised",
-    "openAccess": "Open access",
-    "sdgs": "SDGs of the works",
+    "sinceYear": "works since {year}",
+    "degrees": {
+      "master": "dissertation | dissertations",
+      "doctorate": "thesis | theses"
+    },
+    "yearText": "{year}: dissertations, {master}; theses, {doctorate}.",
+    "advisors": "supervisor | supervisors",
+    "openAccess": "open access ({n})",
+    "coSupervised": "co-supervised ({n})",
+    "featured": "What the program researches",
+    "featuredNote": "On the map, each dot is a work and each colour is an area. Names generated by AI.",
+    "areaSize": "{works} in {topics}. The largest topic is:",
+    "areaTopics": "{n} topic | {n} topics",
+    "changed": "What changed over time",
+    "changedNote": "How much of the program each topic takes up. Highlighted, the ones that gained and lost the most ground.",
+    "grew": "Rose from {first} to {last}",
+    "shrank": "Fell from {first} to {last}",
+    "sdgs": "Sustainable Development Goals",
     "sdgsNote": "Tagged by AI in {n} of the {total} works.",
+    "sdgsOf": "of the {n} goals",
     "noSdgs": "No SDG tagged yet.",
-    "yearSummary": "Year with most works: {year} ({n}).",
-    "updated": "Last updated on {date}"
+    "updated": "Last updated on {date}",
+    "allTopics": "See the {n} topics"
   },
   "topics": {
     "lead": "Themes found automatically in the texts of the works.",
@@ -495,40 +538,32 @@
     "shareLabel": "Share of {code} by period: {values}",
     "topic": "Topic",
     "ai": "AI-generated",
-    "terms": "Main terms",
-    "termsNote": "Words the model linked to the topic, in English, by weight.",
-    "evolution": "Evolution",
-    "period": "Period",
-    "worksCol": "Works",
-    "shareCol": "Share",
+    "aiName": "AI-generated name",
+    "keywords": "Keywords of the works, some translated by AI. The larger, the more works.",
+    "evolution": "How the topic evolved",
+    "about": "The works deal mainly with {nanosystem}, applied to {application}.",
+    "near": "Nearby topics",
+    "nearNote": "The ones whose works are most similar to this topic's.",
+    "evolutionNote": "The growth of the topic in the program and of its closest themes in the world and in Brazil.",
     "world": "This topic in the world",
-    "worldNote": "The most frequent OpenAlex classifications among the topic's works.",
+    "worldNote": "The OpenAlex themes found most often in the topic's works.",
     "worksOf": "Works of the topic ({n})",
-    "trend": "Trend: program, world and Brazil",
-    "trendNote": "The topic's share in the program and of its OpenAlex topics in the world and in Brazil.",
     "trendProgram": "Program",
     "trendWorld": "World",
     "trendBrazil": "Brazil",
-    "trendChange": "From {first} to {last}",
-    "grows": "▲ grows",
-    "falls": "▼ falls",
-    "stable": "■ stable",
-    "times": "×{n}",
     "coverage": "An indication, not proof: OpenAlex does not cover all literature and the data end in {year}.",
     "sdgs": "SDGs of the topic",
     "sdgsNote": "Tagged by AI in the topic's works.",
     "literature": "World articles on this theme",
-    "literatureNote": "The closest to the topic in OpenAlex. They open in a new tab.",
+    "literatureNote": "The closest to the topic in OpenAlex.",
     "noLiterature": "No OpenAlex articles linked to this topic.",
-    "sharedTerms": "Shared terms: {terms}",
     "noSdgs": "No SDG tagged in this topic's works.",
-    "footprint": "OpenAlex topics compared (those with at least 2 of the topic's works):",
     "map": "Map of the topics",
     "mapNote": "Each dot is a work. Choose a topic to open its page.",
     "mapCount": "{shown} of {total} works are in a topic."
   },
   "works": {
-    "lead": "The program's theses and dissertations, newest first.",
+    "lead": "The theses and dissertations of the program.",
     "one": "Work",
     "degree": {
       "all": "All",
@@ -536,7 +571,6 @@
       "doctorate": "Thesis"
     },
     "byYear": "Year of the defence",
-    "yearHint": "Choose a year or drag across the chart to mark a period.",
     "yearSpan": "{from} to {to}",
     "applied": "Applied filters",
     "removeFilter": "Remove the filter {name}",
@@ -549,20 +583,15 @@
     "aiTranslation": "AI translation",
     "openTede": "Open in TEDE",
     "embargoed": "PDF under embargo",
-    "author": "Author",
     "advisor": "Supervisor",
     "coAdvisor": "Co-supervisor",
     "committee": "Committee",
     "keywords": "Keywords",
     "abstract": "Abstract",
-    "more": "Read the whole abstract",
     "less": "Show less",
-    "topics": "Topics of this work",
-    "primary": "main",
-    "secondary": "secondary",
-    "openalex": "OpenAlex classification:",
+    "topics": "Topic | Topics",
     "similar": "Similar works",
-    "similarNote": "The five works of the program whose text is closest to this one.",
+    "similarNote": "The works of the program whose text is closest to this one.",
     "sdgFilter": "SDG",
     "lineFilter": "Research line",
     "yearFrom": "First year",
@@ -574,15 +603,18 @@
     "filters": "Filters",
     "filtersActive": "Filters ({n})",
     "noTopic": "No topic in this model",
-    "pdf": "PDF on TEDE",
+    "pdf": "Read the PDF",
     "noAbstract": "Abstract not available on TEDE.",
     "literature": "World articles on this work",
-    "literatureNote": "The closest to this work in OpenAlex. They open in a new tab.",
-    "noLiterature": "No OpenAlex articles linked to this work.",
+    "literatureNote": "The closest to this work in OpenAlex.",
     "showResults": "Show {n} works",
-    "defended": "Defence",
     "clearSearch": "Clear the search",
-    "clearFilters": "Clear the filters"
+    "clearFilters": "Clear the filters",
+    "titleEn": "Title in English",
+    "titleAi": "Translated by AI",
+    "about": "About the work",
+    "defendedOn": "Defended on {date}",
+    "world": "OpenAlex theme"
   },
   "areas": {
     "physical_sciences": "Physical Sciences",
@@ -596,11 +628,11 @@
   "world": {
     "lead": "Where the program's works fit in world literature, according to OpenAlex.",
     "coverage": "An indication, not proof: OpenAlex does not cover all literature and the data end in {year}.",
-    "classified": "The large area and field OpenAlex gave to {n} works. The larger the space, the more works.",
+    "classified": "The area and the field of {n} works, according to OpenAlex.",
     "byTopic": "Does what grows in the program also grow in the world?",
     "byTopicNote": "We compare each topic's share of publications in {first} and in {last}.",
     "sparse": "Works on themes with few publications in the world",
-    "sparseNote": "The work's OpenAlex topic had fewer than {threshold} articles in the world in the {window} years up to the defence. This was so for {n} of {checked} works.",
+    "sparseNote": "{n} of {checked} works dealt with themes with fewer than {threshold} articles in the world in the {window} years up to the defence.",
     "worldCount": "article in the world | articles in the world",
     "noSparse": "No work below the limit.",
     "unknown": "No data to compare",
@@ -618,6 +650,95 @@
   },
   "method": {
     "lead": "How the topics were found, where the data come from and what the limits are.",
+    "steps": {
+      "collect": {
+        "title": "Gather the works",
+        "text": "The theses and dissertations come from TEDE, UFN's repository, through the OAI-PMH protocol: title, abstract, keywords, author, supervision, committee and year. When the PDF is open, its text is read too."
+      },
+      "read": {
+        "title": "Read and summarise",
+        "text": "A language model reads the text of each work and writes a short summary, always in the same format. That way, works written in different ways can be compared."
+      },
+      "group": {
+        "title": "Bring similar ones together",
+        "text": "Works with similar summaries form a group, and each group is a topic. AI names the topic from its words and works. Some works are left without a topic."
+      },
+      "compare": {
+        "title": "Compare with the world",
+        "text": "Each work receives a classification from OpenAlex, an open catalogue of scientific literature. With it, the weight of each topic in the program is compared with the weight of the same theme in the world and in Brazil, from 2008 to 2025."
+      }
+    },
+    "quality": {
+      "title": "Are the topics any good?",
+      "note": "These measures were computed without looking at the topic names. The dissertation explains the choice of model."
+    },
+    "versionModel": "Model: {method}, {topics} topics, from {text}.",
+    "metricNames": {
+      "coverage": "Coverage",
+      "npmi": "NPMI coherence",
+      "c_v": "CV coherence",
+      "supervisor_ami_all": "Relation to supervision (AMI)"
+    },
+    "meanings": {
+      "coverage": "Works that were placed in a topic",
+      "npmi": "The words of each topic appear together in the texts",
+      "c_v": "The words of each topic appear in similar contexts",
+      "supervisor_ami_all": "The topics follow the supervisors' groups"
+    },
+    "ends": {
+      "coverage": {
+        "low": "0%, none",
+        "high": "100%, all"
+      },
+      "npmi": {
+        "low": "−1, never together",
+        "high": "1, always together"
+      },
+      "c_v": {
+        "low": "0, not coherent",
+        "high": "1, very coherent"
+      },
+      "supervisor_ami_all": {
+        "low": "0, no relation",
+        "high": "1, identical groups"
+      }
+    },
+    "methodNames": {
+      "bertopic_kmeans": "grouping the works by similarity (BERTopic with k-means)",
+      "bertopic_hdbscan": "grouping the works by density (BERTopic with HDBSCAN)",
+      "nmf": "matrix factorisation (NMF)",
+      "lda": "latent Dirichlet allocation (LDA)"
+    },
+    "texts": {
+      "profile": "an AI-written summary of the work from its text",
+      "abstract": "title, abstract and keywords"
+    },
+    "marks": {
+      "title": "What AI wrote",
+      "note": "Texts made by AI carry one of these marks.",
+      "generated": "Topic names and what each work is about (nanosystem and application). The coordination can review these texts.",
+      "translated": "English title, abstract or keywords, when the work came without them."
+    },
+    "limits": {
+      "title": "What to keep in mind",
+      "automatic": {
+        "title": "Topics are an automatic reading",
+        "text": "They help see the whole, but do not replace the judgement of people who know the field."
+      },
+      "world": {
+        "title": "The world is an indication, not proof",
+        "text": "OpenAlex covers English better and does not cover all of Brazil's output."
+      },
+      "sdgs": {
+        "title": "SDG tagging can be wrong",
+        "text": "An open OpenAlex classifier reads the English title and abstract and scores each of the 17 goals. Only goals scoring at least 0.5 are shown."
+      },
+      "repository": {
+        "title": "The numbers depend on the repository",
+        "text": "Works without a year are left out of the series, and works without text are left off the map. Everything was computed beforehand and published; nothing is queried during a visit."
+      }
+    },
+    "about": "About ASTAS",
     "name": {
       "q": "What is ASTAS?",
       "a": [
@@ -633,55 +754,6 @@
         "4, quality education: it helps newcomers and applicants understand the program's lines before choosing a theme and supervisor."
       ]
     },
-    "data": {
-      "q": "Where do the data come from?",
-      "a": [
-        "The works come from UFN's TEDE repository through the OAI-PMH protocol: title, abstract, keywords, authors, supervision, committee and year. The text of the PDFs was also read when the PDF is open.",
-        "The world classification and literature come from OpenAlex, an open catalogue of scientific literature. Nothing is queried at visit time: everything was computed beforehand and published."
-      ]
-    },
-    "topics": {
-      "q": "How were the topics found?",
-      "a": [
-        "Each work was summarised by a language model from its text, and a topic model grouped the works with similar summaries.",
-        "Each work goes into the topic it fits best; some have no topic. Topic names were written by AI from each group's words and works, so they carry the “AI-generated” mark."
-      ]
-    },
-    "metrics": {
-      "q": "How do we know the topics are good?",
-      "a": [
-        "Four measures, all computed without looking at topic names. Coverage: the share of works placed in a topic. NPMI and CV coherence: whether each topic's words tend to appear together in the texts; higher is more coherent. Relation to supervision (AMI): how much the topics follow the supervisors' groups; 0 is none and 1 is identical.",
-        "This version's values are below. The details of the model choice are in the dissertation."
-      ]
-    },
-    "labels": {
-      "q": "What do “AI translation” and “AI-generated” mean?",
-      "a": [
-        "When a work had no English title, abstract or keywords, they were translated by AI, and the “AI translation” mark shows each case.",
-        "Topic names and what each work is about (nanosystem and application) were written by AI and carry the “AI-generated” mark. The coordination can review them."
-      ]
-    },
-    "world": {
-      "q": "What is the comparison with the world?",
-      "a": [
-        "Each work received an OpenAlex classification: domain, field, subfield and topic. The trend compares each topic's share in the program with the share of the matching OpenAlex topics among all articles of the world and of Brazil, from 2008 to 2025.",
-        "It is an indication, not proof: OpenAlex covers English better and does not cover all of Brazil's output."
-      ]
-    },
-    "sdgTags": {
-      "q": "How were the works' SDGs tagged?",
-      "a": [
-        "An open OpenAlex classifier read each work's English title and abstract and scored each of the 17 goals. Only goals scoring at least 0.5 are shown.",
-        "It is automatic tagging and may be wrong; the goal's number is always written, and the colour is only an aid."
-      ]
-    },
-    "limits": {
-      "q": "What are the limits?",
-      "a": [
-        "Topics are an automatic reading: they help see the whole, but do not replace the judgement of people who know the field.",
-        "The numbers depend on what is in the repository; works without a year are left out of the series, and works without text are left off the map."
-      ]
-    },
     "privacy": {
       "q": "Does the site keep visitors' data?",
       "a": [
@@ -693,58 +765,30 @@
       "a": [
         "ASTAS was developed in a master's dissertation of the Graduate Program in Nanosciences at Universidade Franciscana, with Overclock."
       ]
-    },
-    "version": "In this version",
-    "versionModel": "Model: {method}, {topics} topics, from {text}.",
-    "metricNames": {
-      "coverage": "Coverage",
-      "npmi": "NPMI coherence",
-      "c_v": "CV coherence",
-      "supervisor_ami_all": "Relation to supervision (AMI)"
-    },
-    "methodNames": {
-      "bertopic_kmeans": "grouping the works by similarity (BERTopic with k-means)",
-      "bertopic_hdbscan": "grouping the works by density (BERTopic with HDBSCAN)",
-      "nmf": "matrix factorisation (NMF)",
-      "lda": "latent Dirichlet allocation (LDA)"
-    },
-    "scales": {
-      "coverage": "0 to 100%; higher = more works with a topic",
-      "npmi": "−1 to 1; higher = more coherent",
-      "c_v": "0 to 1; higher = more coherent",
-      "supervisor_ami_all": "0 to 1; 0 = no relation, 1 = identical"
-    },
-    "texts": {
-      "profile": "an AI-written summary of the work from its text",
-      "abstract": "title, abstract and keywords"
     }
   },
   "sdg": {
-    "tag": "SDG {id} · {name}",
-    "code": "SDG {id}",
     "code": "SDG {id}",
     "note": "Tagged automatically by AI; there may be errors.",
     "how": "How it is done",
-    "none": "No SDG tagged for this work.",
     "works": "{n} work | {n} works",
-    "heading": "Sustainable Development Goals",
-    "noteEmpty": "Tagging is automatic, by AI; there may be errors."
+    "heading": "Sustainable Development Goals"
   },
   "lines": {
     "title": "Research lines",
-    "note": "Each work's line in the CAPES catalogue of theses and dissertations.",
-    "periodFilter": "Period of the research lines",
-    "ai": "No work with a line assigned by AI. | 1 work without a line in the catalogue (from 2025 on, or not informed) was given a line by AI. | {n} works without a line in the catalogue (from 2025 on, or not informed) were given a line by AI.",
+    "note": "According to the CAPES Catalogue of Theses and Dissertations.",
+    "ai": "No work with a line assigned by AI. | 1 work without a line in the catalogue had it assigned by AI. | {n} works without a line in the catalogue had it assigned by AI.",
     "none": "No work outside the lines. | 1 work fits none of the lines, according to the AI. | {n} works fit none of the lines, according to the AI.",
-    "empty": "No work with a research line in this period.",
-    "topicNote": "The research lines of the topic's works, according to the CAPES catalogue of theses and dissertations.",
+    "topicNote": "According to the CAPES Catalogue of Theses and Dissertations.",
     "work": "Research line",
     "workNone": "Fits none of the program's lines",
-    "workSource": "CAPES catalogue"
+    "workSource": "CAPES catalogue",
+    "workAi": "Assigned by AI"
   },
   "facets": {
     "title": "What the works are about",
-    "note": "Read by AI in each work's text; there may be errors.",
+    "note": "The main nanosystem and the application of each work. Classified by AI; there may be errors.",
+    "others": "Others: {names}",
     "nanosystem": "Main nanosystem",
     "application": "Main application",
     "values": {

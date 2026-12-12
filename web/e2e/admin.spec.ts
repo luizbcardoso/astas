@@ -160,7 +160,7 @@ for (const width of [360, 1280]) {
     await expect(page.locator("main h1")).toHaveText("Coleta");
     await axe(page, "harvest");
     await page.getByRole("button", { name: "Atualizar" }).click();
-    await expect(page.getByText("Concluído")).toBeVisible();
+    await expect(page.getByText("Concluída")).toBeVisible();
 
     await page.goto("/admin/programas");
     await expect(page.locator("main h1")).toHaveText("Programas");
@@ -193,10 +193,10 @@ for (const width of [360, 1280]) {
     await expect(page.locator("main h1")).toHaveText("Textos");
     await expect(page.getByText("Uma dissertação parcial")).toBeVisible();
     await expect(page.getByText("Conclusão em branco")).toBeVisible();
-    await expect(page.getByText("Abstract: 3 trabalhos · perfil: 3 trabalhos")).toBeVisible();
+    await expect(page.getByText("Perfis convertidos")).toBeVisible();
     await axe(page, "texts");
     await page.getByRole("button", { name: "Extrair textos" }).click();
-    await expect(page.getByText("Concluído")).toBeVisible();
+    await expect(page.getByText("Concluída")).toBeVisible();
   });
 }
 
@@ -210,13 +210,13 @@ for (const width of [360, 1280]) {
 
       await page.goto("/admin/openalex");
       await expect(page.locator("main h1")).toHaveText("OpenAlex e ODS");
-      await expect(page.getByText("Tópicos 4.516")).toBeVisible();
-      await expect(page.getByText("Materials Science")).toBeVisible();
-      await expect(page.getByRole("rowheader", { name: /ODS 3 · Saúde/ })).toBeVisible();
-      await expect(page.getByText("ODS 7 · Energia")).toHaveCount(0);
+      await expect(page.getByText("4.516 tópicos")).toBeVisible();
+      await expect(page.getByText("Ciência dos Materiais")).toBeVisible();
+      await expect(page.getByRole("rowheader", { name: /ODS 3 Saúde/ })).toBeVisible();
+      await expect(page.getByRole("rowheader", { name: /ODS 7/ })).toHaveCount(0);
       await axe(page, `openalex-${theme}`);
       await page.getByRole("button", { name: "Marcar ODS" }).click();
-      await expect(page.getByText("Concluído")).toBeVisible();
+      await expect(page.getByText("Concluída")).toBeVisible();
       expect(state.jobs[7].kind).toBe("sdg");
     });
   }
@@ -228,7 +228,7 @@ test("admin OpenAlex e ODS in English", async ({ page }) => {
   await mockAdmin(page, { ...fresh(), signedIn: true, setup: false });
   await page.goto("/admin/openalex?lang=en");
   await expect(page.locator("main h1")).toHaveText("OpenAlex and SDGs");
-  await expect(page.getByRole("rowheader", { name: /SDG 3 · Health/ })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: /SDG 3 Health/ })).toBeVisible();
   await axe(page, "openalex-en");
 });
 
@@ -267,14 +267,14 @@ for (const width of [360, 1280]) {
       await mockAdmin(page, state);
       await page.goto("/admin/publicacao");
       await expect(page.locator("main h1")).toHaveText("Publicação");
-      await expect(page.getByText("No ar: v2")).toBeVisible();
+      await expect(page.getByText("Versão 2 no ar desde")).toBeVisible();
       await axe(page, `publication-${theme}`);
 
       await page.getByRole("button", { name: "Publicar", exact: true }).click();
       await expect(page.getByRole("alertdialog")).toContainText("Publicar uma nova versão de PPGNano?");
       await axe(page, `publication-dialog-${theme}`);
       await page.getByRole("alertdialog").getByRole("button", { name: "Publicar" }).click();
-      await expect(page.getByText("Concluído")).toBeVisible();
+      await expect(page.getByText("Concluída")).toBeVisible();
       expect(state.jobs[7].kind).toBe("publish");
 
       await page.getByRole("button", { name: "Congelar" }).click();
@@ -286,7 +286,7 @@ for (const width of [360, 1280]) {
       await page.getByRole("alertdialog").getByRole("button", { name: "Descongelar" }).click();
       await page.getByRole("button", { name: "Voltar para esta" }).click();
       await page.getByRole("alertdialog").getByRole("button", { name: "Voltar para esta" }).click();
-      await expect(page.getByText("No ar: v1")).toBeVisible();
+      await expect(page.getByText("Versão 1 no ar desde")).toBeVisible();
       expect(state.actions).toEqual(["freeze", "unfreeze", "rollback"]);
     });
   }
@@ -300,7 +300,7 @@ for (const width of [360, 1280]) {
     state.jobs[114] = { id: 114, kind: "literature", status: "done", progress: 1, error: null, created_at: "", started_at: "2026-12-06T07:40:00Z", finished_at: "2026-12-06T08:10:00Z", params: {}, result: {}, log: "literature.query 1\n" };
     await mockAdmin(page, state);
     await page.goto("/admin/jobs");
-    await expect(page.locator("main h1")).toHaveText("Jobs");
+    await expect(page.locator("main h1")).toHaveText("Tarefas");
     await expect(page.getByRole("rowheader", { name: "114" })).toBeVisible();
     await axe(page, "jobs");
     await page.getByRole("combobox", { name: "Estado" }).click();
@@ -309,8 +309,8 @@ for (const width of [360, 1280]) {
     await expect(page.getByRole("rowheader", { name: "113" })).toBeVisible();
     await page.getByRole("combobox", { name: "Estado" }).click();
     await page.getByRole("option", { name: "Todos os estados" }).click();
-    await page.getByRole("button", { name: "Abrir o job 114" }).click();
-    await expect(page.getByText("Registro do job")).toBeVisible();
+    await page.getByRole("button", { name: "Abrir a tarefa 114" }).click();
+    await expect(page.getByText("Registro da tarefa")).toBeVisible();
   });
 }
 
@@ -324,9 +324,32 @@ test("admin Relatórios, Publicação and Jobs in English", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Tópicos em detalhe" })).toBeVisible();  // the report keeps PT by default
   await axe(page, "reports-en");
   await page.goto("/admin/publicacao?lang=en");
-  await expect(page.getByText("Live: v2")).toBeVisible();
+  await expect(page.getByText("Version 2 live since")).toBeVisible();
   await axe(page, "publication-en");
   await page.goto("/admin/jobs?lang=en");
   await expect(page.getByRole("columnheader", { name: "Duration" })).toBeVisible();
   await axe(page, "jobs-en");
 });
+
+for (const width of [360, 1280]) {
+  test(`admin account menu at ${width}px: change language and sign out`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await prepare(page, "dark");
+    await mockAdmin(page, { ...fresh(), signedIn: true, setup: false });
+    await page.goto("/admin/programas");
+    await expect(page.locator("main h1")).toHaveText("Programas");
+    const account = page.getByRole("button", { name: "admin@example.org" });
+    const open = async () => {
+      if (!(await account.isVisible())) await page.locator("header").getByRole("button").first().click();
+      await account.click();
+    };
+    await open();
+    await settled(page);
+    await page.screenshot({ path: `test-results/screens/admin-account-${width}.png` });
+    await page.getByRole("menuitem", { name: "English" }).click();
+    await expect(page.locator("main h1")).toHaveText("Programs");
+    await open();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/admin\/entrar/);
+  });
+}

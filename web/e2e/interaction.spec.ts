@@ -195,7 +195,7 @@ for (const width of [360, 1280]) {
     await page.mouse.click(...point(2014));
     await expect(page).not.toHaveURL(/year_/);
     if (width < 1280) await page.getByRole("button", { name: "Filtros" }).click();
-    await page.getByRole("checkbox", { name: /^T01/ }).click();
+    await page.getByRole("checkbox", { name: /^Nanocápsulas para a pele/ }).click();
     await expect(page).toHaveURL(/topic=T01$/);
     await page.getByRole("checkbox", { name: /Dissertação/ }).click();
     await expect(page).toHaveURL(/topic=T01&degree=master/);

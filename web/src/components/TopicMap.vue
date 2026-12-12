@@ -3,10 +3,11 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import type { MapPoint, TopicSummary } from "@/api";
 import { AREA_ICON, AREA_VAR } from "@/areas";
 import { box, circle, contour, fill, join, meet, once, type Field } from "@/contour";
+import { gather } from "@/gather";
 import { useDashboard } from "@/composables/useDashboard";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 
-const props = defineProps<{ points: MapPoint[]; topics: TopicSummary[] }>();
+const props = defineProps<{ points: MapPoint[]; topics: TopicSummary[]; preview?: boolean }>();
 const { t, to, text } = useDashboard();
 const pointed = ref("");
 const isPhone = useMediaQuery("(max-width: 767.98px)");
@@ -15,7 +16,8 @@ const byArea = computed(() => [...new Set(props.topics.map((topic) => topic.area
 })));
 
 const root = useTemplateRef<HTMLElement>("root");
-const size = ref({ width: 0, height: 0 });
+const PREVIEW = { width: 900, height: 600 };
+const size = ref(props.preview ? PREVIEW : { width: 0, height: 0 });
 const observer = new ResizeObserver(([entry]) => { size.value = { width: Math.round(entry.contentRect.width), height: Math.round(entry.contentRect.height) }; });
 watch(root, (element) => {
   observer.disconnect();
@@ -24,6 +26,7 @@ watch(root, (element) => {
 onBeforeUnmount(() => observer.disconnect());
 
 const scale = computed(() => {
+  if (props.preview) return { grow: 1, name: [84, 44], font: 0, land: 32, dot: 4.5, apart: 14, band: 34 };
   const { width, height } = size.value;
   const { name, font, land } = width >= 1200 ? { name: [228, 108], font: 16, land: 30 }
     : width >= 900 ? { name: [194, 104], font: 14, land: 24 } : { name: [160, 124], font: 14, land: 18 };
@@ -66,8 +69,12 @@ const names = computed(() => {
     const [x, y] = [middle(points.map((point) => point.x)), middle(points.map((point) => point.y))];
     return { ...topic, color: topic.area ? AREA_VAR[topic.area] : "var(--muted-foreground)", points, from: { x, y }, x: left + x * (width - 2 * left), y: top + (1 - y) * (height - 2 * top) };
   });
-  for (let round = 0; round < 800; round++) {
-    if (round < 500) for (const name of placed) {
+  for (let round = 0; round < 1000; round++) {
+    if (round === 500) {
+      const tilt = wide / tall;
+      gather(placed.map(({ x, y }) => ({ x, y: y * tilt })), placed.map((name) => name.area)).forEach((place, index) => Object.assign(placed[index], { x: place.x, y: place.y / tilt }));
+    }
+    if (round < 700) for (const name of placed) {
       name.x += (width / 2 - name.x) * 0.012;
       name.y += (height / 2 - name.y) * 0.02;
     }
@@ -143,7 +150,16 @@ const areas = computed(() => {
 </script>
 
 <template>
-  <div v-if="!isPhone" ref="root" class="relative h-[58rem] desktop:h-[clamp(44rem,100svh-23rem,62rem)]">
+  <svg v-if="preview" aria-hidden="true" :viewBox="`0 0 ${PREVIEW.width} ${PREVIEW.height}`" class="block w-full">
+    <g :transform="`translate(${-MARGIN} ${-MARGIN})`">
+      <path v-for="area in areas" :key="area.color" :d="area.path" :fill="area.land" class="opacity-30 dark:opacity-28" />
+    </g>
+    <template v-for="name in names" :key="name.code">
+      <circle v-for="dot in name.dots" :key="dot.id" :cx="dot.x" :cy="dot.y" :r="scale.dot" :fill="name.color" />
+    </template>
+  </svg>
+
+  <div v-else-if="!isPhone" ref="root" class="relative h-[58rem] desktop:h-[clamp(44rem,100svh-23rem,62rem)]">
     <svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible">
       <g :transform="`translate(${-MARGIN} ${-MARGIN})`">
         <path v-for="area in areas" :key="area.color" :d="area.path" :fill="area.land" class="opacity-30 dark:opacity-28" />

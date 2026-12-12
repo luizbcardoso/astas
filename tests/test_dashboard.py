@@ -30,8 +30,9 @@ def client(db):
         paper(1, "Nanocápsulas na pele", 2010, abstract_pt="Hidrogel com nanocápsulas.", keywords_pt=["pele"],
               title_en="Nanocapsules on skin", provenance={"title_en": "ia"}, access_rights="open",
               source_url="https://tede.example/1"),
-        paper(2, "GRAFENO E MOLÉCULAS", 2016, "doctorate", title_display="Grafeno e moléculas"),
-        paper(3, "Grafeno funcionalizado", 2022),
+        paper(2, "GRAFENO E MOLÉCULAS", 2016, "doctorate", title_display="Grafeno e moléculas",
+              keywords_pt=["grafeno", "Sensores"]),
+        paper(3, "Grafeno funcionalizado", 2022, keywords_pt=["Grafeno", "grafeno"], keywords_en=["graphene"]),
         paper(4, "Trabalho sem ano", None),
         m.PubResearcher(snapshot_id=S, id=1, name="Autora Um"),
         m.PubResearcher(snapshot_id=S, id=2, name="Orientadora A"),
@@ -102,6 +103,7 @@ def test_overview_counts_and_shares(client):
     body = get(client, "overview")
     assert body["stats"] == {"works": 4, "master": 3, "doctorate": 1, "first_year": 2010, "last_year": 2022,
                              "advisors": 1, "without_year": 1, "co_supervised": 0, "open_access": 1, "with_sdg": 2}
+    assert client.get("/api/public/programs").json()[0]["works"] == 4
     assert body["per_year"][0] == {"year": 2010, "master": 1, "doctorate": 0}
     assert len(body["per_year"]) == 13
     assert [(g["id"], g["works"]) for g in body["sdgs"]] == [(3, 1), (7, 1)]
@@ -117,6 +119,8 @@ def test_topic_detail_and_unknown_topic(client):
     assert body["total"] == 2 and [w["id"] for w in body["items"]] == [3, 2]
     assert body["openalex"] == [{"path": ["Physical Sciences", "Materials Science", "Materials Chemistry",
                                           "Carbon Nanotubes"], "works": 2}]
+    assert body["keywords"] == {"pt": [{"word": "grafeno", "works": 2}, {"word": "Sensores", "works": 1}],
+                                "en": [{"word": "graphene", "works": 1}]}
     assert body["facets"]["nanosystem"] == [{"key": "carbon_nanotubes", "value": "carbon nanotubes", "works": 2}]
     assert body["facets"]["application"][0]["key"] == "sensors_electronics_and_energy"
     assert body["sdgs"] == [{"id": 7, "name": {"pt": "Energia Limpa", "en": "Affordable and clean energy"},
@@ -142,7 +146,8 @@ def test_work_detail_with_people_topics_and_similar(client):
     body = get(client, "works/1")
     assert body["authors"] == ["Autora Um"] and body["advisors"] == ["Orientadora A"]
     assert body["ai"] == {"title_en": True}
-    assert body["topics"] == [{"code": "T01", "label": {"pt": "Pele", "en": "Skin", "ai": True}, "primary": True}]
+    assert body["topics"] == [{"code": "T01", "label": {"pt": "Pele", "en": "Skin", "ai": True}, "area": None,
+                               "works": 2, "primary": True}]
     assert body["similar"][0]["id"] == 2 and body["similar"][0]["similarity"] == 0.71
     assert body["similar"][0]["title"] == "Grafeno e moléculas"
     assert [g["id"] for g in body["sdgs"]] == [3] and body["sdgs"][0]["score"] == 0.81

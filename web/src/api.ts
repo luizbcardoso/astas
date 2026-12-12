@@ -12,6 +12,7 @@ export interface ProgramSummary {
   is_validated: boolean;
   logo: ProgramLogo | null;
   version: number;
+  works?: number;
 }
 
 export interface Program extends ProgramSummary {
@@ -121,6 +122,11 @@ export interface Facet {
   works: number;
 }
 
+export interface Keyword {
+  word: string;
+  works: number;
+}
+
 export interface TopicTrend {
   footprint: { id: string; name: string }[];
   periods: { period: string; program: number; world: number | null; brazil: number | null }[];
@@ -128,6 +134,7 @@ export interface TopicTrend {
 }
 
 export interface TopicDetail extends TopicSummary, Page<WorkCard> {
+  keywords?: { pt: Keyword[]; en: Keyword[] };
   openalex: { path: string[]; works: number }[];
   facets: { nanosystem: Facet[]; application: Facet[] };
   lines: LineCounts;
@@ -162,7 +169,7 @@ export interface WorkDetail {
   advisors: string[];
   co_advisors: string[];
   committee: string[];
-  topics: { code: string; label: Label; primary: boolean }[];
+  topics: { code: string; label: Label; area?: Area | null; works?: number; primary: boolean }[];
   sdgs: (Sdg & { score: number })[];
   line: { id: number | null; label: Localized | null; ai: boolean } | null;
   openalex: string[];
