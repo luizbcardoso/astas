@@ -1,16 +1,45 @@
-# ASTAS
+<h1 align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/astas/astas-horizontal-solid-on-dark.svg"><img src="web/public/brand/astas/astas-horizontal-solid-on-light.svg" alt="ASTAS" width="300"></picture>
+</h1>
 
-**AI-Driven Scientific Trend Analysis System.** O ASTAS mapeia os tópicos de pesquisa das teses e dissertações de um
-programa de pós-graduação e os compara com a literatura mundial no OpenAlex. Foi construído no Programa de
-Pós-Graduação em Nanociências (PPGNano) da Universidade Franciscana (UFN), sobre os 244 trabalhos do seu repositório.
+<p align="center"><b>AI-Driven Scientific Trend Analysis System</b><br>Mapeia os tópicos de pesquisa das teses e dissertações de um programa de pós-graduação<br>e os compara com a literatura mundial no OpenAlex.</p>
 
-Read in English: [README.md](README.md).
+<p align="center"><a href="#início-rápido">Início rápido</a>&emsp;<a href="docs/method.pt-BR.md">Método</a>&emsp;<a href="#documentação">Documentação</a>&emsp;<a href="README.md">English</a></p>
 
-![Início do painel do PPGNano](docs/images/home-1280-light-pt-BR.png)
+<p align="center"><img src="docs/images/demo.gif" alt="Um passeio pelo painel: o início do programa, o mapa de tópicos, um tópico, o programa no mundo e o tema escuro" width="100%"></p>
 
-| Tópicos no mapa | Um tópico | Trabalhos, no celular | O programa no mundo |
-|---|---|---|---|
-| ![Mapa](docs/images/map-1280-dark-en.png) | ![Tópico](docs/images/topic-1280-light-pt-BR.png) | ![Trabalhos](docs/images/works-360-light-pt-BR.png) | ![Mundo](docs/images/world-1280-light-en.png) |
+O ASTAS foi construído no Programa de Pós-Graduação em Nanociências (PPGNano) da Universidade Franciscana (UFN), sobre
+os 244 trabalhos do seu repositório. As imagens estão em inglês, com os números da versão publicada em
+9 de dezembro de 2026.
+
+## O que ele responde
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/changes-dark.webp"><img src="docs/images/changes-light.webp" alt="Faixas que alargam ou estreitam com a parte de cada tópico nos trabalhos de três períodos"></picture>
+<br><b>O que o programa pesquisa mais, e menos?</b><br>A parte de cada tópico nos trabalhos, período a período.
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/evolution-dark.webp"><img src="docs/images/evolution-light.webp" alt="Linhas do crescimento de um tópico: 6,1 vezes no programa, 33% no mundo, quase igual no Brasil"></picture>
+<br><b>Um tópico acompanha o mundo?</b><br>O crescimento dele no programa, no mundo e no Brasil.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.webp"><img src="docs/images/flow-light.webp" alt="Fluxo do nanossistema principal de 32 trabalhos até a aplicação principal"></picture>
+<br><b>Do que tratam os trabalhos?</b><br>Do nanossistema principal até a aplicação.
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/world-dark.webp"><img src="docs/images/world-light.webp" alt="O horizonte da Terra com 7 tópicos que só crescem no mundo, 4 que crescem aqui e no mundo e 1 que não cresce em nenhum"></picture>
+<br><b>O que cresce aqui e lá fora?</b><br>Os tópicos no horizonte, conforme o movimento de cada um.
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/images/phones.webp" alt="Quatro telas do painel no celular, nos temas claro e escuro" width="100%"></p>
+
+<p align="center">Feito também para o celular, em português e inglês, claro e escuro.</p>
 
 ## O que faz
 
