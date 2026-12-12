@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, horizontalOverflow, prepare, settled, test } from "./fixtures";
+import { dashboardAnswer, WORKS } from "./api-fixtures";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -42,3 +43,19 @@ for (const language of ["pt-BR", "en"] as const) {
     await clean(page, `not-found-${language}`);
   });
 }
+
+test("every row of the works list shows its year, also when the row above has the same year", async ({ page }) => {
+  await prepare(page, "light");
+  await page.route("**/api/public/programs/ppgnano/works?**", (route) => {
+    const same = WORKS.slice(0, 2).map((work) => ({ ...work, year: 2019, matched: 0 }));
+    return route.fulfill({ json: { ...(dashboardAnswer("works", new URLSearchParams()) as object), total: 2, items: same } });
+  });
+  await page.goto("/dashboard/ppgnano/trabalhos");
+  const rows = page.locator("main li").filter({ has: page.locator("a.work-link") });
+  await expect(rows).toHaveCount(2);
+  for (const row of await rows.all()) {
+    const year = row.getByText("2019", { exact: true });
+    await expect(year).toBeVisible();
+    expect((await year.boundingBox())?.width ?? 0).toBeGreaterThan(16);
+  }
+});

@@ -100,7 +100,7 @@ const near = computed(() => {
       <section class="flex flex-col gap-3">
         <SectionHeader :title="t('topics.worksOf', { n: data.total })" :bordered="false" />
         <ul>
-          <WorkItem v-for="(work, index) in data.items" :key="work.id" :work="work" :same-year="index > 0 && work.year === data.items[index - 1].year" hide-topic />
+          <WorkItem v-for="work in data.items" :key="work.id" :work="work" hide-topic />
         </ul>
         <Pagination v-if="data.total > data.page_size" v-model="page" :total="data.total" :items-per-page="data.page_size" variant="spread" />
       </section>
