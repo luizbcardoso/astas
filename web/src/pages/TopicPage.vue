@@ -13,6 +13,7 @@ import TopicCard from "@/components/TopicCard.vue";
 import TopicEvolution from "@/components/TopicEvolution.vue";
 import WordCloud from "@/components/WordCloud.vue";
 import WorkItem from "@/components/WorkItem.vue";
+import { LONGEST } from "@/cloud";
 import { useDashboard } from "@/composables/useDashboard";
 import { useResource } from "@/composables/useResource";
 import { PageHeader } from "@/ui/page-header";
@@ -35,6 +36,7 @@ const facets = computed(() => (["nanosystem", "application"] as const)
   .filter((facet) => facet.items.length));
 
 const keywords = computed(() => data.value?.keywords?.[language.value === "en" ? "en" : "pt"] ?? []);
+const drawable = computed(() => keywords.value.some((item) => item.word.length <= LONGEST));
 
 const VAGUE = ["no_specific_nanosystem", "other_nanomaterial"];
 const summary = computed(() => {
@@ -80,7 +82,7 @@ const near = computed(() => {
           </template>
           <p v-if="summary" class="max-w-prose text-body-lg text-pretty" :lang="language">{{ summary }}</p>
         </PageHeader>
-        <figure v-if="keywords.length" class="flex flex-col gap-2 max-desktop:max-w-md">
+        <figure v-if="drawable" class="flex flex-col gap-2 max-desktop:max-w-md">
           <WordCloud :words="keywords" :area="data.area" />
           <figcaption class="text-center text-balance text-caption text-muted-foreground">{{ t("topics.keywords") }}</figcaption>
         </figure>

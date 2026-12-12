@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { cloud, type Stamp } from "@/cloud";
+import { describe, expect, it, test } from "vitest";
+import { cloud, frame, type Stamp } from "@/cloud";
 
 const block = (width: number, height: number, hole = 0): Stamp => ({
   width, height,
@@ -25,4 +25,9 @@ describe("cloud", () => {
   it("leaves out a word that does not fit", () => {
     expect(cloud([block(1200, 10)], 1)).toEqual([undefined]);
   });
+});
+
+test("an empty cloud has no frame instead of an infinite one", () => {
+  expect(frame([])).toBeUndefined();
+  expect(frame([{ left: 10, top: 5, width: 40, height: 20 }, { left: 0, top: 30, width: 20, height: 10 }])).toEqual({ width: 50, box: "0 5 50 35" });
 });
