@@ -36,13 +36,15 @@ test("phone targets are at least 24 x 24 px on every dashboard page (WCAG 2.5.8)
   }
 });
 
-test("the topic page on a phone shows “Este tópico no mundo” with the trend as cards", async ({ page }) => {
+test("the topic page on a phone shows how the topic evolved and “Este tópico no mundo”", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await prepare(page, "light");
   await page.goto("/dashboard/ppgnano/topicos/T01");
+  await expect(page.getByText("Os trabalhos tratam principalmente de nanoemulsões, com aplicação em pele, cosméticos e uso tópico.")).toBeVisible();
   const world = page.getByRole("heading", { name: "Este tópico no mundo" });
   await world.scrollIntoViewIfNeeded();
   await expect(world).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Como o tópico evoluiu" })).toBeVisible();
   await expect(page.getByText("Indicação, não prova", { exact: false })).toBeVisible();
   await expect(page.locator("#world ul li").first()).toBeVisible();
   await clean(page);

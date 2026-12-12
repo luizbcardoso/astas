@@ -42,6 +42,7 @@ from core.log import log_event
 
 routes = APIRouter(prefix="/api/public/programs/{slug}")
 PAGE_SIZE = 10
+KEYWORDS = 45
 LITERATURE = 5
 SHORT_STOP = {"the", "and", "for", "with", "from", "das", "dos", "que", "com", "para", "por", "uma", "nas", "nos"}
 # Three periods of the program's history, about six years each
@@ -386,6 +387,23 @@ def facet_counts(live: Live, paper_ids: list[int]) -> dict[str, list[dict[str, A
                    if value] for kind, counter in counts.items()}
 
 
+def keyword_counts(live: Live, paper_ids: list[int]) -> dict[str, list[dict[str, Any]]]:
+    rows = live.all(select(PubPaper.keywords_pt, PubPaper.keywords_en).where(
+        PubPaper.snapshot_id == live.snapshot, PubPaper.id.in_(paper_ids)).order_by(PubPaper.id))
+    result = {}
+    for language in ("pt", "en"):
+        counts: Counter = Counter()
+        spellings: dict[str, Counter] = defaultdict(Counter)
+        for row in rows:
+            words = {word.casefold(): word for word in row[f"keywords_{language}"]}
+            counts.update(words.keys())
+            for key, word in words.items():
+                spellings[key][word] += 1
+        result[language] = [{"word": spellings[key].most_common(1)[0][0], "works": n}
+                            for key, n in counts.most_common(KEYWORDS)]
+    return result
+
+
 def footprint(live: Live, paper_ids: list[int]) -> list[str]:
     """The OpenAlex topics (rank 1) of at least 2 of the works, or the most frequent one (the trends' footprint)."""
     rows = live.db.scalars(select(PubPaperOpenAlexTopic.openalex_topic_id).where(
@@ -523,6 +541,7 @@ def topic(slug: str, code: str, db: Db, request: Request, response: Response,
         return {
             **found,
             "terms": terms,
+            "keywords": keyword_counts(live, ids),
             "openalex": [{"path": path.split(" › "), "works": works} for path, works in openalex],
             "facets": facet_counts(live, ids),
             "lines": line_counts(live, ids),

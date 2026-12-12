@@ -78,6 +78,7 @@ router.afterEach(async (to, from) => {
       return;
     }
     if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.style.outline = "none";
     heading.focus();
   };
   window.setTimeout(focusHeading, 0);

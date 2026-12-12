@@ -8,6 +8,8 @@ import { AREA_ICON, AREA_VAR } from "@/areas";
 import AppFooter from "@/components/AppFooter.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
 import LanguageSelect from "@/components/LanguageSelect.vue";
+import PageState from "@/components/PageState.vue";
+import ProgramSwitch from "@/components/ProgramSwitch.vue";
 import ShellLink from "@/components/ShellLink.vue";
 import ThemeSwitch from "@/components/ThemeSwitch.vue";
 import { useDashboard } from "@/composables/useDashboard";
@@ -18,14 +20,12 @@ import NotFoundPage from "@/pages/NotFoundPage.vue";
 import { PROGRAM } from "@/program";
 import { SOFT_DARK } from "@/notice";
 import { Alert } from "@/ui/alert";
-import { Button } from "@/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/ui/collapsible";
 import { Container } from "@/ui/container";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
   SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarSeparator, SidebarTrigger,
 } from "@/ui/sidebar";
-import { Skeleton } from "@/ui/skeleton";
 
 const { t } = useI18n();
 const { text } = useDashboard();
@@ -50,7 +50,8 @@ watch(() => route.params.slug, load, { immediate: true });
 
 usePageTitle(computed(() => program.value?.acronym));
 
-const { data: overview } = useResource(() => route.params.slug, () => api.overview(String(route.params.slug)));
+const { data: overview, reload: reloadOverview } = useResource(() => route.params.slug, () => api.overview(String(route.params.slug)));
+const { data: programs } = useResource(ref(), api.programs);
 
 const to = (name: string, params = {}) => ({ name, params: { slug: route.params.slug, ...params }, query: route.query.lang ? { lang: route.query.lang } : {} });
 const SECTIONS = [
@@ -77,11 +78,12 @@ const opened = ref<Record<string, boolean>>({});
 watch(() => topics.value.find((topic) => topic.active), (topic) => {
   if (topic) opened.value[topic.area ?? "none"] = true;
 }, { immediate: true });
+const current = computed(() => SECTIONS.find((section) => section.name === route.name || section.also.includes(String(route.name))));
 const navigation = computed(() => SECTIONS.map((section) => ({
   label: t(section.label),
   href: router.resolve(to(section.name)).href,
   icon: section.icon,
-  active: route.name === section.name || section.also.includes(String(route.name)),
+  active: section === current.value,
 })));
 const HOVER = "hover:bg-obsidian-200/80 dark:hover:bg-secondary/60";
 const ACTIVE = "data-[active=true]:bg-blue-spark-200 data-[active=true]:font-semibold data-[active=true]:text-primary-text data-[active=true]:shadow-none dark:data-[active=true]:bg-primary-soft data-[active=true]:[&_svg]:text-primary-text";
@@ -101,6 +103,7 @@ const TOPIC = "h-auto items-start gap-2 px-2 py-1.5 text-body-sm leading-snug da
           <ThemeSwitch v-if="isDesktop" />
           <SidebarTrigger v-else :label="t('a11y.closeMenu')" class="inline-flex! size-9"><X /></SidebarTrigger>
         </SidebarHeader>
+        <ProgramSwitch v-if="programs && programs.length > 1" :programs="programs" :section="current?.name ?? 'home'" />
         <nav :aria-label="t('a11y.sections')" class="contents">
           <SidebarGroup>
             <SidebarMenu>
@@ -163,15 +166,8 @@ const TOPIC = "h-auto items-start gap-2 px-2 py-1.5 text-body-sm leading-snug da
       </header>
 
       <main id="conteudo" tabindex="-1" class="flex-1 outline-none">
-        <Container class="flex min-h-svh flex-col gap-8 py-8 desktop:py-12">
-          <div v-if="state === 'loading'" class="flex flex-col gap-4" aria-busy="true">
-            <Skeleton class="h-9 w-2/3" />
-            <Skeleton class="h-24 w-full" />
-          </div>
-          <Alert v-else-if="state === 'error'" variant="soft" intent="danger" :class="SOFT_DARK.danger" role="alert">
-            {{ t("errors.load") }}
-            <Button variant="link" size="sm" @click="load">{{ t("errors.retry") }}</Button>
-          </Alert>
+        <Container class="flex flex-col gap-8 py-8 desktop:py-12">
+          <PageState v-if="state !== 'ready'" :state="state" @retry="load(), reloadOverview()" />
           <template v-else>
             <Alert v-if="program && !program.is_validated" variant="soft" intent="info" :class="SOFT_DARK.info">{{ t("programs.notValidated") }}</Alert>
             <RouterView />

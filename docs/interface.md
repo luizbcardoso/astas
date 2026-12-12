@@ -8,7 +8,8 @@ The web app is Vue 3 with [FUSE UI](https://fuseui.overclk.tech/) components, ch
 - **FUSE components as the library ships them.** FUSE's CLI copies a component into `web/src/ui` (and charts
   into `web/src/charts`, their locales into `web/src/lib`); that code is not edited. Look is adjusted through tokens
   (`web/src/assets/css/theme.css`) and props. What FUSE lacks is composed from its components or taken from an
-  established library. The map of topics is an SVG of its own (`web/src/components/TopicMap.vue`).
+  established library. The map of topics is an SVG of its own (`web/src/components/TopicMap.vue`): topics are placed by
+  the similarity of their works, then swap places where that joins an area into one region (`web/src/gather.ts`).
 - **Every text in the translation files.** `web/src/locales/pt-BR.json` and `en.json`, the same keys in both (a unit
   test checks it). Portuguese is the default; the language is chosen in the sidebar and kept in the browser.
 - **Three widths, two themes, two languages.** Every screen is checked at 360, 768 and 1280 px, light and dark,
@@ -28,10 +29,17 @@ The web app is Vue 3 with [FUSE UI](https://fuseui.overclk.tech/) components, ch
 
 ## Pages
 
+`/` and `/dashboard` open the published program straight away while there is only one. From the second on, `/dashboard`
+lists them as cards and the sidebar gains a selector under the logo that keeps the reader in the same section; nothing has to be changed in the code. A program with no
+picture and no entry in `BANNER_COLOR` gets the ASTAS blue and molecule.
+
+When data fails to load, or an address does not exist, the page shows the ASTAS molecule with a broken or missing
+piece (`PageState.vue`, `BrokenMolecule.vue`), one sentence and one button.
+
 | Dashboard (`/dashboard/<slug>`) | Admin (`/admin`) |
 |---|---|
-| Início: works, research lines, works per year, topics with the most works, what changed, SDGs | Programas: process and publish switches, questionnaire link, OAI-PMH test |
-| Tópicos and each topic: map, works, facets, lines, world series, related literature | Coleta and Limpeza: harvest, check, cleaning and the review queue |
+| Início: banner with the search (its picture is `public/brand/programs/<slug>-banner.webp` and its colour `BANNER_COLOR` in `program.ts`, both optional; the ppgnano photo is by Ecliptic Graphic on Unsplash, original in `src/assets/images/ppgnano-banner-original.jpg`), the areas with their largest topic beside a small version of the map of topics, each topic's share per period with the ones that changed the most named beside their lines, works per year, research lines, SDGs | Programas: process and publish switches, questionnaire link, OAI-PMH test |
+| Tópicos (the map) and each topic: a summary in one sentence, a cloud of the keywords its authors gave (the more works, the larger), its share per period in the program, the world and Brazil, as lines from one starting point with the change in words, the works flowing to their main nanosystem and application, works, research lines, SDGs, OpenAlex themes, related literature, the nearest topics on the map | Coleta and Limpeza: harvest, check, cleaning and the review queue |
 | Trabalhos and each work: search in Portuguese and English, filters (years on a chart; topic, degree, line and SDG with several values and their counts), similar works | Textos: versions, sections, tokens, embeddings |
 | Mundo: the topics grouped by whether they grow here and in the world, summed up on the Earth's horizon and each change written in words, and the works by large area and OpenAlex field, each as large as its share | OpenAlex e ODS: taxonomy, classification, series, SDGs |
 | Como foi feito: the four steps as an illustrated path, the published model's measures in plain words, the AI marks and the limits | Relatórios (prints to PDF), Publicação, Tarefas |

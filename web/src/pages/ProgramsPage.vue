@@ -1,87 +1,62 @@
 <script setup lang="ts">
-import { ChevronRight } from "@lucide/vue";
-import { onMounted, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
-import { api, type ProgramSummary } from "@/api";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { api } from "@/api";
 import AppFooter from "@/components/AppFooter.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
+import BrokenMolecule from "@/components/BrokenMolecule.vue";
 import LanguageSelect from "@/components/LanguageSelect.vue";
+import PageState from "@/components/PageState.vue";
+import ProgramCard from "@/components/ProgramCard.vue";
 import ThemeSwitch from "@/components/ThemeSwitch.vue";
+import { useDashboard } from "@/composables/useDashboard";
 import { usePageTitle } from "@/composables/usePageTitle";
-import { localized, type Language } from "@/i18n";
-import { SOFT_DARK } from "@/notice";
-import { Alert } from "@/ui/alert";
-import { Button } from "@/ui/button";
-import { Card, CardContent } from "@/ui/card";
+import { useResource } from "@/composables/useResource";
 import { Container } from "@/ui/container";
-import { Skeleton } from "@/ui/skeleton";
 
-const { t, locale } = useI18n();
-const route = useRoute();
-const programs = ref<ProgramSummary[]>();
-const failed = ref(false);
+const { t, to } = useDashboard();
+const router = useRouter();
 usePageTitle();
 
-async function load() {
-  failed.value = false;
-  try {
-    programs.value = await api.programs();
-  } catch {
-    failed.value = true;
-  }
-}
-onMounted(load);
+const { data: programs, state, reload } = useResource(ref(), async () => {
+  const found = await api.programs();
+  if (found.length === 1) await router.replace(to("home", { slug: found[0].slug }));
+  return found;
+});
 </script>
 
 <template>
   <div class="flex min-h-svh flex-col bg-background text-foreground">
-    <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2 md:px-8">
-      <BrandLogo
-        light="/brand/astas/astas-horizontal-solid-on-light.svg"
-        dark="/brand/astas/astas-horizontal-solid-on-dark.svg"
-        :alt="t('app.name')"
-        :height="28"
-      />
-      <div class="flex items-center gap-2">
+    <Container as="header" class="flex flex-wrap items-center justify-between gap-1 py-4">
+      <BrandLogo light="/brand/astas/astas-horizontal-solid-on-light.svg" dark="/brand/astas/astas-horizontal-solid-on-dark.svg" :alt="t('app.name')" :height="28" />
+      <div class="flex items-center gap-1 tablet:gap-2">
         <LanguageSelect class="w-36" />
         <ThemeSwitch />
       </div>
-    </header>
-    <main id="conteudo" tabindex="-1" class="mx-auto flex w-full max-w-3xl flex-1 animate-fade flex-col gap-6 px-4 py-8">
-      <h1 tabindex="-1" class="text-heading-3 font-semibold tablet:text-heading-2">{{ t("programs.title") }}</h1>
-      <p class="text-body-md text-muted-foreground tablet:text-body-lg">{{ t("programs.lead") }}</p>
-      <Skeleton v-if="!programs && !failed" class="h-24 w-full" />
-      <Alert v-else-if="failed" variant="soft" intent="danger" :class="SOFT_DARK.danger" role="alert">
-        {{ t("errors.load") }}
-        <Button variant="link" size="sm" @click="load">{{ t("errors.retry") }}</Button>
-      </Alert>
-      <p v-else-if="!programs?.length" class="text-body-md text-muted-foreground">{{ t("programs.empty") }}</p>
-      <ul v-else class="flex flex-col gap-3">
-        <li v-for="program in programs" :key="program.slug">
-          <Card class="relative transition-colors focus-within:ring-2 focus-within:ring-ring">
-            <CardContent class="flex items-center gap-4 p-4">
-              <div class="min-w-0 flex-1">
-                <RouterLink
-                  :to="{ path: `/dashboard/${program.slug}`, query: route.query.lang ? { lang: route.query.lang } : {} }"
-                  class="text-action-lg font-semibold text-primary-text after:absolute after:inset-0 focus-visible:outline-none"
-                >
-                  {{ program.acronym }}
-                </RouterLink>
-                <p class="text-body-md text-muted-foreground" :lang="localized(program.name, locale as Language).lang">
-                  {{ localized(program.name, locale as Language).text }}
-                </p>
-              </div>
-              <ChevronRight class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </CardContent>
-          </Card>
-        </li>
-      </ul>
-    </main>
-    <footer class="border-t border-border text-body-sm text-muted-foreground">
-      <Container class="flex flex-col gap-3 py-5 tablet:flex-row tablet:items-center tablet:justify-between">
-        <AppFooter />
+    </Container>
+    <main id="conteudo" tabindex="-1" class="flex flex-1 flex-col outline-none">
+      <Container class="flex flex-1 flex-col gap-10 py-8 tablet:py-14">
+        <PageState v-if="state !== 'ready'" :state="state" @retry="reload" />
+        <div v-else-if="!programs?.length" class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+          <BrokenMolecule missing class="size-44 tablet:size-56" />
+          <div class="flex max-w-md flex-col gap-2">
+            <h1 class="text-heading-5 font-semibold text-balance tablet:text-heading-4">{{ t("programs.empty") }}</h1>
+            <p class="text-body-md text-pretty text-muted-foreground">{{ t("programs.emptyText") }}</p>
+          </div>
+        </div>
+        <template v-else-if="programs.length > 1">
+          <div class="flex max-w-2xl flex-col gap-4">
+            <h1 class="text-heading-2 font-bold tracking-tight text-balance tablet:text-display-sm">{{ t("programs.heading") }}</h1>
+            <p class="text-body-lg text-pretty text-muted-foreground">{{ t("programs.lead") }}</p>
+          </div>
+          <ul class="grid gap-4 tablet:grid-cols-2">
+            <li v-for="program in programs" :key="program.slug" class="flex tablet:last:odd:col-span-2"><ProgramCard :program="program" /></li>
+          </ul>
+        </template>
       </Container>
-    </footer>
+    </main>
+    <Container as="footer">
+      <div class="border-t border-border py-6 text-body-sm text-muted-foreground"><AppFooter /></div>
+    </Container>
   </div>
 </template>

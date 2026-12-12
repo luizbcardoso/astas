@@ -33,7 +33,7 @@ for (const language of ["pt-BR", "en"] as const) {
 
     await page.route("**/api/public/programs/ppgnano/overview", (route) => route.fulfill({ status: 500, json: {} }));
     await page.goto(`/dashboard/ppgnano?${q}`);
-    await expect(page.getByText(pt ? "Não foi possível carregar." : /Could not load/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: pt ? "Não foi possível carregar os dados" : "Could not load the data" })).toBeVisible();
     await expect(page.getByRole("button", { name: pt ? "Tentar de novo" : "Try again" })).toBeVisible();
     await clean(page, `error-load-${language}`);
 

@@ -94,7 +94,8 @@ export function dashboardAnswer(path: string, query: URLSearchParams): unknown {
     const items = WORKS.filter((work) => work.topic.code === topic[1]);
     const empty = topic[1] === "T03";
     return found && {
-      ...found, openalex: [{ path: WORK.openalex, works: items.length }], total: items.length, page: 1, page_size: 10, items,
+      ...found, keywords: empty ? { pt: [], en: [] } : { pt: [{ word: "pele", works: 2 }, { word: "nanocápsulas", works: 1 }], en: [{ word: "skin", works: 2 }, { word: "nanocapsules", works: 1 }] },
+      openalex: [{ path: WORK.openalex, works: items.length }], total: items.length, page: 1, page_size: 10, items,
       facets: { nanosystem: empty ? [] : [{ key: "nanoemulsions", value: "nanoemulsions", works: 2 }], application: empty ? [] : [{ key: "skin_cosmetics_and_topical_use", value: "skin, cosmetics and topical use", works: 2 }] },
       sdgs: empty ? [] : [{ ...SDGS[0], works: 2 }],
       lines: empty ? { ...LINES, lines: [] } : { ...LINES, lines: [LINES.lines[0]] },
