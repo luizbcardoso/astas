@@ -646,6 +646,7 @@
     "grew": "cresceu {n}",
     "fell": "caiu {n}",
     "same": "quase igual",
+    "appeared": "surgiu (não havia no 1º período)",
     "noData": "sem dados"
   },
   "method": {

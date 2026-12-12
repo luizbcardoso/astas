@@ -5,6 +5,7 @@ import OriginBadge from "@/components/OriginBadge.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 import { TREND_COLUMNS, useTrend } from "@/composables/useTrend";
+import { relative } from "@/trend";
 
 const props = defineProps<{ topic: TopicDetail }>();
 const { t, number, percent } = useDashboard();
@@ -21,7 +22,7 @@ const series = computed(() => {
   return TREND_COLUMNS.map((key) => ({
     key, change: ratio(periods, key),
     values: periods.map((period) => (period[key] === null ? "—" : key === "program" ? percent(period[key]) : share(period[key]))).join(" → "),
-    growth: periods.map((period) => (periods[0][key] && period[key] !== null ? period[key] / periods[0][key] : null)),
+    growth: relative(periods.map((period) => period[key])),
   })).sort((a, b) => (b.change ?? -1) - (a.change ?? -1));
 });
 const most = computed(() => HEADROOM * Math.max(1, ...series.value.flatMap((line) => line.growth.map((value) => value ?? 0))));
