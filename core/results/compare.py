@@ -474,7 +474,7 @@ class Comparison:
             if len(tops) > 1:
                 shared = sorted(set.intersection(*(set(t) for t in tops)))
                 same = np.mean([len({t[h][0] for t in tops}) == 1 for h in shared]) if shared else float("nan")
-                repeat.append(["r1–r3", source, "entre as execuções da GPU", len(tops), len(shared),
+                repeat.append([", ".join(e.name for e in self.gpus), source, "entre as execuções da GPU", len(tops), len(shared),
                                round(float(same), 4)])
         self.add(Table("T-P3-04", "Repetição do tópico principal do classificador local do OpenAlex",
                        ["execução", "entrada", "comparação", "execuções ou repetições", "trabalhos",
@@ -751,7 +751,7 @@ class Comparison:
                 good_lines.setdefault(r[2], []).append(r[3])
         for line, values in sorted(good_lines.items()):
             if values and min(values) >= CRITERIA["qualitative"]["line_precision"]:
-                rows.append(["linha", line, "", "", f"precisão mínima r1–r3 {min(values):.3f}", "", ""])
+                rows.append(["linha", line, "", "", f"precisão mínima nas execuções da GPU {min(values):.3f}", "", ""])
         f1: dict[int, list[tuple[int, float]]] = defaultdict(list)
         for r in self.tables_by_id("T-P3-08"):
             if r[1] == "abstract" and r[2] == 0.5:
@@ -804,7 +804,7 @@ def markdown(table: Table) -> str:
              "|" + "---|" * len(table.columns)]
     lines += ["| " + " | ".join(cell(v) for v in row) + " |" for row in table.rows]
     files = sorted({f for s in table.sources for f in s.get("files", [])})
-    lines += ["", f"Fonte: {', '.join(files)}." + (f" {table.note}" if table.note else "")]
+    lines += ["", f"Fonte: {', '.join(files)}." + (f" {readable(table.note)}" if table.note else "")]
     return "\n".join(lines) + "\n"
 
 
