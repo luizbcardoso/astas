@@ -632,7 +632,7 @@
     "coverage": "An indication, not proof: OpenAlex does not cover all literature and the data end in {year}.",
     "classified": "The area and the field of {n} works, according to OpenAlex.",
     "byTopic": "Does what grows in the program also grow in the world?",
-    "byTopicNote": "We compare each topic's share of publications in {first} and in {last}.",
+    "byTopicNote": "We compare each topic's share of publications in {first} and in {last}. “Appeared”: no works in the first period.",
     "sparse": "Works on themes with few publications in the world",
     "sparseNote": "{n} of {checked} works dealt with themes with fewer than {threshold} articles in the world in the {window} years up to the defence.",
     "worldCount": "article in the world | articles in the world",
@@ -648,7 +648,7 @@
     "grew": "grew {n}",
     "fell": "fell {n}",
     "same": "almost the same",
-    "appeared": "appeared (none in the 1st period)",
+    "appeared": "appeared",
     "noData": "no data"
   },
   "method": {

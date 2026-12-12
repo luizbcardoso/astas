@@ -632,7 +632,7 @@
     "coverage": "Indicação, não prova: o OpenAlex não cobre toda a literatura e os dados vão até {year}.",
     "classified": "A área e o campo de {n} trabalhos, segundo o OpenAlex.",
     "byTopic": "O que cresce no programa também cresce no mundo?",
-    "byTopicNote": "Comparamos o espaço de cada tópico entre as publicações em {first} e em {last}.",
+    "byTopicNote": "Comparamos o espaço de cada tópico entre as publicações em {first} e em {last}. “Surgiu”: sem trabalhos no primeiro período.",
     "sparse": "Trabalhos em temas pouco publicados no mundo",
     "sparseNote": "{n} de {checked} trabalhos trataram de temas com menos de {threshold} artigos no mundo nos {window} anos até a defesa.",
     "worldCount": "artigo no mundo | artigos no mundo",
@@ -648,7 +648,7 @@
     "grew": "cresceu {n}",
     "fell": "caiu {n}",
     "same": "quase igual",
-    "appeared": "surgiu (não havia no 1º período)",
+    "appeared": "surgiu",
     "noData": "sem dados"
   },
   "method": {
