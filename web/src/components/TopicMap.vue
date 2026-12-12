@@ -4,6 +4,7 @@ import type { MapPoint, TopicSummary } from "@/api";
 import { AREA_ICON, AREA_VAR } from "@/areas";
 import { box, circle, contour, fill, join, meet, once, type Field } from "@/contour";
 import { gather } from "@/gather";
+import { separate, startOf } from "@/mapLayout";
 import { useDashboard } from "@/composables/useDashboard";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 
@@ -34,7 +35,16 @@ const scale = computed(() => {
   return { grow, name: name.map((side) => side * grow), font: font * grow, land: land * grow, dot: 3 * grow, apart: 10 * grow, band: 28 * grow ** 2 };
 });
 const GAP = 8;
-const middle = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0.5;
+/** The height the names need: rows of names (as many per row as the width holds) at the unscaled size, so that a
+ * program with many topics gets a taller map instead of names on top of each other. */
+const needed = computed(() => {
+  const { width } = size.value;
+  if (!width || props.preview) return 0;
+  const { name: [wide, tall], land, band } = scale.value;
+  const perRow = Math.max(Math.floor((width - 2 * (land + 10)) / (wide + land + GAP)), 1);
+  const rows = Math.ceil(props.topics.length / perRow);
+  return Math.ceil((rows * (tall + 2 * band + 10 + GAP) + 2 * land) / scale.value.grow);
+});
 const clamp = (value: number, limit: number) => Math.min(Math.max(value, -limit), limit);
 
 function spread(dots: { id: number; x: number; y: number }[], wide: number, tall: number) {
@@ -64,9 +74,9 @@ const names = computed(() => {
   if (!width) return [];
   const { name: [wide, tall], land, band } = scale.value;
   const [left, top] = [wide / 2 + land + 10, tall / 2 + band + land];
-  const placed = props.topics.map((topic) => {
+  const placed = props.topics.map((topic, index) => {
     const points = props.points.filter((point) => point.code === topic.code);
-    const [x, y] = [middle(points.map((point) => point.x)), middle(points.map((point) => point.y))];
+    const { x, y } = startOf(points.map((point) => point.x), points.map((point) => point.y), index, props.topics.length);
     return { ...topic, color: topic.area ? AREA_VAR[topic.area] : "var(--muted-foreground)", points, from: { x, y }, x: left + x * (width - 2 * left), y: top + (1 - y) * (height - 2 * top) };
   });
   for (let round = 0; round < 1000; round++) {
@@ -81,7 +91,7 @@ const names = computed(() => {
     placed.forEach((a, i) => placed.slice(i + 1).forEach((b) => {
       const apart = a.area === b.area ? 0 : GAP + 10;
       const [needX, needY] = [wide + land + apart, tall + 2 * band + 10 + apart];
-      const [x, y] = [(b.x - a.x) / needX || 0.01, (b.y - a.y) / needY];
+      const [x, y] = [(b.x - a.x) / needX || 0.01, (b.y - a.y) / needY || 0.01];
       const distance = (x ** 4 + y ** 4) ** 0.25;
       if (distance >= 1) return;
       const push = (1 - distance) / distance / 5;
@@ -95,6 +105,7 @@ const names = computed(() => {
       name.y = Math.min(Math.max(name.y, top), height - top);
     }
   }
+  separate(placed, wide + GAP, tall + GAP, { left, right: width - left, top, bottom: height - top });
   return placed.map((name) => ({
     ...name,
     dots: spread(name.points.map((point) => {
@@ -159,7 +170,7 @@ const areas = computed(() => {
     </template>
   </svg>
 
-  <div v-else-if="!isPhone" ref="root" class="relative h-[58rem] desktop:h-[clamp(44rem,100svh-23rem,62rem)]">
+  <div v-else-if="!isPhone" ref="root" class="relative h-[58rem] desktop:h-[clamp(44rem,100svh-23rem,62rem)]" :style="{ minHeight: `${needed}px` }">
     <svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible">
       <g :transform="`translate(${-MARGIN} ${-MARGIN})`">
         <path v-for="area in areas" :key="area.color" :d="area.path" :fill="area.land" class="opacity-30 dark:opacity-28" />
