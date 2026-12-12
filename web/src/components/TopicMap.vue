@@ -26,25 +26,29 @@ watch(root, (element) => {
 });
 onBeforeUnmount(() => observer.disconnect());
 
+const MOST_GROW = 1.25;
+const sizes = (width: number, grow: number) => {
+  const { name, font, land } = width >= 1200 ? { name: [228, 108], font: 16, land: 30 }
+    : width >= 900 ? { name: [194, 104], font: 14, land: 24 } : { name: [160, 124], font: 14, land: 18 };
+  return { grow, name: name.map((side) => side * grow), font: font * grow, land: land * grow, dot: 3 * grow, apart: 10 * grow, band: 28 * grow ** 2 };
+};
 const scale = computed(() => {
   if (props.preview) return { grow: 1, name: [84, 44], font: 0, land: 32, dot: 4.5, apart: 14, band: 34 };
   const { width, height } = size.value;
-  const { name, font, land } = width >= 1200 ? { name: [228, 108], font: 16, land: 30 }
-    : width >= 900 ? { name: [194, 104], font: 14, land: 24 } : { name: [160, 124], font: 14, land: 18 };
-  const grow = width >= 900 ? Math.min(Math.max(Math.sqrt(height / 704), 1), 1.25) : 1;
-  return { grow, name: name.map((side) => side * grow), font: font * grow, land: land * grow, dot: 3 * grow, apart: 10 * grow, band: 28 * grow ** 2 };
+  return sizes(width, width >= 900 ? Math.min(Math.max(Math.sqrt(height / 704), 1), MOST_GROW) : 1);
 });
 const GAP = 8;
-/** The height the names need: rows of names (as many per row as the width holds) at the unscaled size, so that a
- * program with many topics gets a taller map instead of names on top of each other. */
+/** The height the names need: rows of names (as many per row as the width holds), each at the largest size the map
+ * can grow to, so a program with many topics gets a taller map instead of names on top of each other. It depends on
+ * the width only: sizing it by the current scale would feed back into the height that sets the scale. */
 const needed = computed(() => {
   const { width } = size.value;
   if (!width || props.preview) return 0;
-  const { name: [wide, tall], land, band } = scale.value;
+  const { name: [wide, tall], land, band } = sizes(width, width >= 900 ? MOST_GROW : 1);
   const [left, top] = [wide / 2 + land + 10, tall / 2 + band + land];
   const perRow = Math.max(Math.floor((width - 2 * left) / (wide + GAP)) + 1, 1);
   const rows = Math.ceil(props.topics.length / perRow);
-  return Math.ceil((rows - 1) * (tall + 2 * band + 10) * 1.25 + 2 * top);
+  return Math.ceil((rows - 1) * (tall + 2 * band + 10) + 2 * top);
 });
 const clamp = (value: number, limit: number) => Math.min(Math.max(value, -limit), limit);
 

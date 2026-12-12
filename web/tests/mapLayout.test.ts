@@ -51,3 +51,10 @@ test("the grid fallback parts every name and keeps them inside the map", () => {
     expect(y).toBeLessThanOrEqual(1100);
   }
 });
+
+test("the grid fallback never packs cells closer than a box, even when the bounds are too short", () => {
+  const names = Array.from({ length: 40 }, (_, index) => ({ x: 450, y: 300 + index }));
+  const bounds = { left: 0, right: 900, top: 0, bottom: 424 };
+  snap(names, 122, 122, bounds);
+  expect(overlapping(names, 122, 122)).toBe(false);
+});

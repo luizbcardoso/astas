@@ -54,13 +54,15 @@ export function overlapping(names: { x: number; y: number }[], wide: number, tal
 
 /** The fallback when pushing could not part every name: a grid of `wide` × `tall` cells inside the bounds, with room
  * for every name, and each name moved to the nearest free cell (the closest pairs first), so the map keeps its rough
- * layout and no name can cover another. */
+ * layout and no name can cover another. If the bounds are too short, the last rows go below them. The cells ignore the
+ * areas: a name may land among another area's names (only when pushing failed; the map height is sized to avoid it). */
 export function snap<T extends { x: number; y: number }>(names: T[], wide: number, tall: number,
   bounds: { left: number; right: number; top: number; bottom: number }): T[] {
   const columns = Math.max(Math.floor((bounds.right - bounds.left) / wide) + 1, 1);
   const rows = Math.max(Math.floor((bounds.bottom - bounds.top) / tall) + 1, Math.ceil(names.length / columns));
   const step = (from: number, to: number, count: number) => (count > 1 ? (to - from) / (count - 1) : 0);
-  const [dx, dy] = [step(bounds.left, bounds.right, columns), step(bounds.top, bounds.bottom, rows)];
+  // Cells never closer than a box: when the bounds are too short for every row, the last rows go below them
+  const [dx, dy] = [step(bounds.left, bounds.right, columns), Math.max(step(bounds.top, bounds.bottom, rows), tall)];
   const cells = Array.from({ length: columns * rows }, (_, index) => ({
     x: columns > 1 ? bounds.left + (index % columns) * dx : (bounds.left + bounds.right) / 2,
     y: rows > 1 ? bounds.top + Math.floor(index / columns) * dy : (bounds.top + bounds.bottom) / 2,
