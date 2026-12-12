@@ -515,12 +515,11 @@
     "openAccess": "em acesso aberto ({n})",
     "coSupervised": "com coorientação ({n})",
     "featured": "O que o programa pesquisa",
-    "featuredNote": "No mapa, cada ponto é um trabalho e cada cor é uma área. Nomes gerados por IA.",
-    "areaSize": "{works} em {topics}. O maior tópico é:",
-    "areaEmpty": "{works}. Nenhum tópico nesta área.",
+    "featuredNote": "No mapa, cada círculo é um tópico. Nomes gerados por IA.",
+    "areaSize": "{works} em {topics}: | {works} em {topics}. O maior tópico é:",
     "areaTopics": "{n} tópico | {n} tópicos",
     "changed": "O que mudou com o tempo",
-    "changedNote": "Quanto do programa cada tópico ocupa. Em destaque, os que mais ganharam e os que mais perderam espaço.",
+    "changedNote": "Os tópicos que mais ganharam e os que mais perderam espaço, em porcentagem dos trabalhos de cada período.",
     "grew": "Subiu de {first} para {last}",
     "shrank": "Caiu de {first} para {last}",
     "sdgs": "Objetivos de Desenvolvimento Sustentável (ODS)",
@@ -540,7 +539,6 @@
     "topic": "Tópico",
     "ai": "gerado por IA",
     "aiName": "Nome gerado por IA",
-    "keywords": "Palavras-chave dos trabalhos. Quanto maior, mais trabalhos.",
     "keywordsAi": "{n} trabalho com palavras-chave traduzidas por IA | {n} trabalhos com palavras-chave traduzidas por IA",
     "evolution": "Como o tópico evoluiu",
     "about": "Os trabalhos tratam principalmente de {nanosystem}, com aplicação em {application}.",
@@ -561,7 +559,7 @@
     "noLiterature": "Sem artigos do OpenAlex ligados a este tópico.",
     "noSdgs": "Nenhum ODS marcado nos trabalhos deste tópico.",
     "map": "Mapa dos tópicos",
-    "mapNote": "Cada ponto é um trabalho. Escolha um tópico para abrir sua página.",
+    "mapNote": "Cada círculo é um tópico, maior quando tem mais trabalhos.",
     "mapCount": "{shown} de {total} trabalhos estão em algum tópico."
   },
   "works": {
@@ -774,7 +772,6 @@
   "sdg": {
     "code": "ODS {id}",
     "note": "Marcados automaticamente por IA; pode haver erros.",
-    "how": "Como é feito",
     "works": "{n} trabalho | {n} trabalhos",
     "heading": "Objetivos de Desenvolvimento Sustentável (ODS)"
   },

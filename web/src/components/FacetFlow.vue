@@ -41,7 +41,7 @@ const rows = computed(() => Math.max(...sides.value.map((side) => side.flows.len
     <div v-for="(side, index) in sides" :key="side.kind" class="flex min-w-0 flex-col gap-4" :class="index === 0 ? 'text-right' : 'items-end *:text-left'">
       <h3 class="flex items-end text-body-md font-semibold h-13 w-1/2 px-4 desktop:h-auto desktop:w-52" :class="index === 0 ? 'justify-end pl-0' : 'pr-0'">{{ t(`facets.${side.kind}`) }}</h3>
       <div class="flex h-[calc(var(--rows)*6.5rem)] w-full" :class="index === 0 && 'flex-row-reverse'">
-        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="h-full w-auto min-w-0 flex-1 overflow-visible [&_*]:[vector-effect:non-scaling-stroke]" :class="index === 0 && '-scale-x-100'">
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="h-full w-auto min-w-0 flex-1 overflow-visible **:[vector-effect:non-scaling-stroke]" :class="index === 0 && '-scale-x-100'">
           <path v-for="flow in side.flows" :key="flow.name" :d="flow.path" stroke-width="2" class="fill-[color-mix(in_oklab,var(--primary)_34%,var(--background))] stroke-background" />
           <path v-for="flow in side.flows" :key="flow.name" :d="flow.cap" stroke-width="6" stroke-linecap="round" class="stroke-primary" />
           <path :d="`M0,${(100 - whole) / 2} v${whole}`" stroke-width="10" stroke-linecap="round" class="stroke-primary" />

@@ -77,3 +77,29 @@ test("the world page groups the topics by whether they grow here and in the worl
   await both.getByRole("link", { name: "Nanocápsulas para a pele" }).click();
   await expect(page).toHaveURL(/topicos\/T01$/);
 });
+
+test("the map of many topics keeps every circle apart and every name inside its circle", async ({ page }) => {
+  await prepare(page, "light");
+  const topic = (i: number) => ({ code: `T${i}`, label: { pt: `Nanomateriais para a liberação de fármacos e o tratamento de feridas, parte ${i}`, en: `Topic ${i}` }, terms: [], works: 3 + 2 * i, doctorate: 0, area: ["life_sciences", "physical_sciences", "health_sciences"][i % 3], periods: [] });
+  await page.route("**/api/public/programs/ppgnano/map", (route) => route.fulfill({ json: { works: 600, points: [] } }));
+  await page.route("**/api/public/programs/ppgnano/topics", (route) => route.fulfill({ json: { periods: [], topics: Array.from({ length: 22 }, (_, i) => topic(i + 1)) } }));
+  for (const width of [768, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/dashboard/ppgnano/topicos");
+    const cells = page.getByRole("region", { name: "Mapa dos tópicos" }).getByRole("link");
+    await expect(cells).toHaveCount(22);
+    await clean(page);
+    const circles = await cells.evaluateAll((all) => all.map((cell) => {
+      const { x, y, width: size } = cell.getBoundingClientRect();
+      const [cx, cy] = [x + size / 2, y + size / 2];
+      const words = document.createRange();
+      words.selectNodeContents(cell);
+      const far = [...words.getClientRects()].filter((line) => line.width < size).flatMap((line) => [line.left, line.right].flatMap((a) => [line.top + 3, line.bottom - 3].map((b) => Math.hypot(a - cx, b - cy))));
+      return { cx, cy, radius: size / 2, text: Math.max(...far) };
+    }));
+    for (const [i, a] of circles.entries()) {
+      expect(a.text).toBeLessThanOrEqual(a.radius);
+      for (const b of circles.slice(i + 1)) expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(a.radius + b.radius);
+    }
+  }
+});

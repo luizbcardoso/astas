@@ -6,6 +6,7 @@
 @import "./motion.css";
 
 @theme {
+  --breakpoint-sm: 640px;
   --breakpoint-tablet: 834px;
   --breakpoint-desktop: 1280px;
 }

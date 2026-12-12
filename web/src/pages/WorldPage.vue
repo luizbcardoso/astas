@@ -26,7 +26,7 @@ const trends = computed(() => !!data.value && data.value.sparse.last_year !== nu
   <article class="flex flex-col gap-16">
     <PageHeader :title="t('pages.world')" :description="t('world.lead')" :bordered="false">
       <template v-if="data" #meta>
-        <p>{{ trends ? t("world.coverage", { year: data.sparse.last_year }) : t("world.noTrends") }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
+        <p>{{ trends ? t("world.coverage", { year: data.sparse.last_year }) : t("world.noTrends") }}</p>
       </template>
     </PageHeader>
 

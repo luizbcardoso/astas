@@ -1,78 +1,54 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Overview } from "@/api";
+import { AREA_VAR, landOf } from "@/areas";
 import { useDashboard } from "@/composables/useDashboard";
-import { useMediaQuery } from "@/composables/useMediaQuery";
 
 const props = defineProps<{ overview: Overview }>();
 const { t, to, text, percent } = useDashboard();
-const isPhone = useMediaQuery("(max-width: 639.98px)");
 
-const LAST_POINT = 78;
-const most = computed(() => Math.max(...props.overview.topics.flatMap((topic) => topic.periods.map((period) => period.share)), 0.01) * 1.05);
-const height = (share: number) => 100 - (100 * share) / most.value;
-const left = (index: number) => (LAST_POINT * index) / Math.max(props.overview.periods.length - 1, 1);
-const lines = computed(() => props.overview.topics.map((topic) => ({
-  code: topic.code,
-  points: topic.periods.map((period, index) => `${left(index)},${height(period.share)}`).join(" "),
-})));
-const changes = computed(() => {
-  const { grew, shrank } = props.overview;
-  const topics = [...grew.map((topic) => ({ ...topic, grew: true })), ...shrank.map((topic) => ({ ...topic, grew: false }))].sort((a, b) => b.last - a.last);
-  return topics.map((topic, index) => {
-    const [from, until] = [height(topic.last), (100 * (index + 0.5)) / topics.length];
-    return {
-      ...topic,
-      points: lines.value.find((line) => line.code === topic.code)?.points,
-      leader: `M${LAST_POINT},${from} C${LAST_POINT + 12},${from} ${LAST_POINT + 8},${until} 100,${until}`,
-    };
+const THICKEST = 88;
+const THINNEST = 3;
+const COLUMNS = "grid grid-cols-[3rem_minmax(0,1fr)_4rem] items-center gap-x-3 sm:grid-cols-[minmax(0,17rem)_3rem_minmax(0,1fr)_4.5rem] sm:gap-x-4";
+
+const topics = computed(() => {
+  const { grew, shrank, topics: all } = props.overview;
+  const changes = [...grew.map((topic) => ({ ...topic, grew: true })), ...shrank.map((topic) => ({ ...topic, grew: false }))]
+    .map((topic) => ({ ...topic, shares: all.find(({ code }) => code === topic.code)?.periods.map(({ share }) => share) ?? [topic.first, topic.last] }));
+  const most = Math.max(...changes.flatMap(({ shares }) => shares), 0.01);
+  return changes.map((topic) => {
+    const halves = topic.shares.map((share) => Math.max((THICKEST * share) / most, THINNEST) / 2);
+    const height = 2 * Math.max(...halves);
+    return { ...topic, height, path: `${bank(halves, height / 2, -1)}L${bank(halves, height / 2, 1).slice(1)}Z`, color: `color-mix(in srgb, ${topic.area ? landOf(AREA_VAR[topic.area]) : "var(--muted-foreground)"} 62.5%, var(--background))` };
   });
 });
-const others = computed(() => lines.value.filter((line) => !changes.value.some((topic) => topic.code === line.code)));
+
+function bank(halves: number[], middle: number, side: 1 | -1) {
+  const points = halves.map((half, index) => ({ x: (100 * index) / Math.max(halves.length - 1, 1), y: middle + side * half }));
+  if (side > 0) points.reverse();
+  return points.map(({ x, y }, index) => {
+    if (!index) return `M${x},${y}`;
+    const bend = (points[index - 1].x + x) / 2;
+    return `C${bend},${points[index - 1].y} ${bend},${y} ${x},${y}`;
+  }).join("");
+}
 </script>
 
 <template>
-  <ul v-if="isPhone" class="flex flex-col">
-    <li v-for="topic in changes" :key="topic.code" class="border-b border-border last:border-b-0">
-      <RouterLink :to="to('topic', { code: topic.code })" class="flex flex-wrap items-start gap-x-5 gap-y-1 rounded-sm py-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span class="basis-full text-body-md font-semibold tabular-nums" :class="topic.grew && 'text-primary-text'">{{ t(topic.grew ? "home.grew" : "home.shrank", { first: percent(topic.first), last: percent(topic.last) }) }}</span>
-        <span class="min-w-36 flex-1 text-body-sm text-pretty" :lang="text(topic.label).lang">{{ text(topic.label).text }}</span>
-        <span aria-hidden="true" class="flex w-36 flex-col gap-1.5">
-          <svg :viewBox="`0 0 ${LAST_POINT} 100`" preserveAspectRatio="none" class="h-20 w-full overflow-visible border-b border-foreground/60 [&_*]:[vector-effect:non-scaling-stroke]" fill="none" stroke-linejoin="round" stroke-linecap="round">
-            <polyline v-for="line in lines" :key="line.code" :points="line.points" class="stroke-foreground/15" stroke-width="1" />
-            <polyline :points="topic.points" :class="topic.grew ? 'stroke-primary' : 'stroke-foreground'" stroke-width="3" />
-          </svg>
-          <span class="flex justify-between text-[0.6875rem] leading-4 text-muted-foreground tabular-nums"><span>{{ overview.periods[0] }}</span><span>{{ overview.periods[overview.periods.length - 1] }}</span></span>
-        </span>
-      </RouterLink>
-    </li>
-  </ul>
-  <div v-else class="grid grid-cols-[minmax(0,1fr)_18rem] gap-x-3">
-    <div class="relative min-h-80 border-b border-foreground/60">
-      <span v-for="(period, index) in overview.periods" :key="period" aria-hidden="true" class="absolute inset-y-0 w-px bg-border" :style="{ left: `${left(index)}%` }" />
-      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible [&_*]:[vector-effect:non-scaling-stroke]" fill="none" stroke-linejoin="round" stroke-linecap="round">
-        <polyline v-for="line in others" :key="line.code" :points="line.points" class="stroke-foreground/20" stroke-width="1.5" />
-        <g v-for="topic in changes" :key="topic.code" :class="topic.grew ? 'stroke-primary' : 'stroke-foreground'">
-          <path :d="topic.leader" stroke-width="1" opacity="0.5" />
-          <polyline :points="topic.points" :stroke-width="topic.grew ? 3 : 2" />
-        </g>
-      </svg>
-    </div>
-    <ul class="grid auto-rows-fr">
-      <li v-for="topic in changes" :key="topic.code" class="flex items-center">
-        <RouterLink :to="to('topic', { code: topic.code })" class="group flex flex-1 flex-col gap-0.5 rounded-sm py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span class="text-body-md font-semibold tabular-nums" :class="topic.grew && 'text-primary-text'">{{ t(topic.grew ? "home.grew" : "home.shrank", { first: percent(topic.first), last: percent(topic.last) }) }}</span>
-          <span class="text-body-sm text-pretty transition-colors group-hover:text-primary-text" :lang="text(topic.label).lang">{{ text(topic.label).text }}</span>
+  <div class="flex flex-col gap-3">
+    <ul class="flex flex-col gap-3">
+      <li v-for="topic in topics" :key="topic.code">
+        <RouterLink :to="to('topic', { code: topic.code })" class="group gap-y-2 rounded-lg py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring" :class="COLUMNS">
+          <span class="text-body-sm font-medium text-pretty transition-colors group-hover:text-primary-text max-sm:col-span-3" :lang="text(topic.label).lang">{{ text(topic.label).text }}</span>
+          <span class="sr-only">{{ t(topic.grew ? "home.grew" : "home.shrank", { first: percent(topic.first), last: percent(topic.last) }) }}</span>
+          <span aria-hidden="true" class="text-right text-body-sm text-muted-foreground tabular-nums">{{ percent(topic.first) }}</span>
+          <svg aria-hidden="true" :viewBox="`0 0 100 ${topic.height}`" preserveAspectRatio="none" class="w-full" :style="{ height: `${topic.height}px` }"><path :d="topic.path" :fill="topic.color" /></svg>
+          <span aria-hidden="true" class="text-body-lg font-semibold tabular-nums">{{ percent(topic.last) }}</span>
         </RouterLink>
       </li>
     </ul>
-    <ol class="relative mt-2 h-5 text-body-sm text-muted-foreground tabular-nums">
-      <li
-        v-for="(period, index) in overview.periods" :key="period" class="absolute"
-        :class="index > 0 && '-translate-x-1/2'" :style="{ left: `${left(index)}%` }"
-      >
-        {{ period }}
-      </li>
-    </ol>
+    <div :class="COLUMNS">
+      <ol class="col-start-2 flex justify-between text-[0.6875rem] text-muted-foreground tabular-nums sm:col-start-3 sm:text-body-sm"><li v-for="period in overview.periods" :key="period">{{ period }}</li></ol>
+    </div>
   </div>
 </template>
