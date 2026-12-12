@@ -618,6 +618,95 @@
   },
   "method": {
     "lead": "How the topics were found, where the data come from and what the limits are.",
+    "steps": {
+      "collect": {
+        "title": "Gather the works",
+        "text": "The theses and dissertations come from TEDE, UFN's repository, through the OAI-PMH protocol: title, abstract, keywords, author, supervision, committee and year. When the PDF is open, its text is read too."
+      },
+      "read": {
+        "title": "Read and summarise",
+        "text": "A language model reads the text of each work and writes a short summary, always in the same format. That way, works written in different ways can be compared."
+      },
+      "group": {
+        "title": "Bring similar ones together",
+        "text": "Works with similar summaries form a group, and each group is a topic. AI names the topic from its words and works. Some works are left without a topic."
+      },
+      "compare": {
+        "title": "Compare with the world",
+        "text": "Each work receives a classification from OpenAlex, an open catalogue of scientific literature. With it, the weight of each topic in the program is compared with the weight of the same theme in the world and in Brazil, from 2008 to 2025."
+      }
+    },
+    "quality": {
+      "title": "Are the topics any good?",
+      "note": "These measures were computed without looking at the topic names. The dissertation explains the choice of model."
+    },
+    "versionModel": "Model: {method}, {topics} topics, from {text}.",
+    "metricNames": {
+      "coverage": "Coverage",
+      "npmi": "NPMI coherence",
+      "c_v": "CV coherence",
+      "supervisor_ami_all": "Relation to supervision (AMI)"
+    },
+    "meanings": {
+      "coverage": "Works that were placed in a topic",
+      "npmi": "The words of each topic appear together in the texts",
+      "c_v": "The words of each topic appear in similar contexts",
+      "supervisor_ami_all": "The topics follow the supervisors' groups"
+    },
+    "ends": {
+      "coverage": {
+        "low": "0%, none",
+        "high": "100%, all"
+      },
+      "npmi": {
+        "low": "−1, never together",
+        "high": "1, always together"
+      },
+      "c_v": {
+        "low": "0, not coherent",
+        "high": "1, very coherent"
+      },
+      "supervisor_ami_all": {
+        "low": "0, no relation",
+        "high": "1, identical groups"
+      }
+    },
+    "methodNames": {
+      "bertopic_kmeans": "grouping the works by similarity (BERTopic with k-means)",
+      "bertopic_hdbscan": "grouping the works by density (BERTopic with HDBSCAN)",
+      "nmf": "matrix factorisation (NMF)",
+      "lda": "latent Dirichlet allocation (LDA)"
+    },
+    "texts": {
+      "profile": "an AI-written summary of the work from its text",
+      "abstract": "title, abstract and keywords"
+    },
+    "marks": {
+      "title": "What AI wrote",
+      "note": "Texts made by AI carry one of these marks.",
+      "generated": "Topic names and what each work is about (nanosystem and application). The coordination can review these texts.",
+      "translated": "English title, abstract or keywords, when the work came without them."
+    },
+    "limits": {
+      "title": "What to keep in mind",
+      "automatic": {
+        "title": "Topics are an automatic reading",
+        "text": "They help see the whole, but do not replace the judgement of people who know the field."
+      },
+      "world": {
+        "title": "The world is an indication, not proof",
+        "text": "OpenAlex covers English better and does not cover all of Brazil's output."
+      },
+      "sdgs": {
+        "title": "SDG tagging can be wrong",
+        "text": "An open OpenAlex classifier reads the English title and abstract and scores each of the 17 goals. Only goals scoring at least 0.5 are shown."
+      },
+      "repository": {
+        "title": "The numbers depend on the repository",
+        "text": "Works without a year are left out of the series, and works without text are left off the map. Everything was computed beforehand and published; nothing is queried during a visit."
+      }
+    },
+    "about": "About ASTAS",
     "name": {
       "q": "What is ASTAS?",
       "a": [
@@ -633,55 +722,6 @@
         "4, quality education: it helps newcomers and applicants understand the program's lines before choosing a theme and supervisor."
       ]
     },
-    "data": {
-      "q": "Where do the data come from?",
-      "a": [
-        "The works come from UFN's TEDE repository through the OAI-PMH protocol: title, abstract, keywords, authors, supervision, committee and year. The text of the PDFs was also read when the PDF is open.",
-        "The world classification and literature come from OpenAlex, an open catalogue of scientific literature. Nothing is queried at visit time: everything was computed beforehand and published."
-      ]
-    },
-    "topics": {
-      "q": "How were the topics found?",
-      "a": [
-        "Each work was summarised by a language model from its text, and a topic model grouped the works with similar summaries.",
-        "Each work goes into the topic it fits best; some have no topic. Topic names were written by AI from each group's words and works, so they carry the “AI-generated” mark."
-      ]
-    },
-    "metrics": {
-      "q": "How do we know the topics are good?",
-      "a": [
-        "Four measures, all computed without looking at topic names. Coverage: the share of works placed in a topic. NPMI and CV coherence: whether each topic's words tend to appear together in the texts; higher is more coherent. Relation to supervision (AMI): how much the topics follow the supervisors' groups; 0 is none and 1 is identical.",
-        "This version's values are below. The details of the model choice are in the dissertation."
-      ]
-    },
-    "labels": {
-      "q": "What do “AI translation” and “AI-generated” mean?",
-      "a": [
-        "When a work had no English title, abstract or keywords, they were translated by AI, and the “AI translation” mark shows each case.",
-        "Topic names and what each work is about (nanosystem and application) were written by AI and carry the “AI-generated” mark. The coordination can review them."
-      ]
-    },
-    "world": {
-      "q": "What is the comparison with the world?",
-      "a": [
-        "Each work received an OpenAlex classification: domain, field, subfield and topic. The trend compares each topic's share in the program with the share of the matching OpenAlex topics among all articles of the world and of Brazil, from 2008 to 2025.",
-        "It is an indication, not proof: OpenAlex covers English better and does not cover all of Brazil's output."
-      ]
-    },
-    "sdgTags": {
-      "q": "How were the works' SDGs tagged?",
-      "a": [
-        "An open OpenAlex classifier read each work's English title and abstract and scored each of the 17 goals. Only goals scoring at least 0.5 are shown.",
-        "It is automatic tagging and may be wrong; the goal's number is always written, and the colour is only an aid."
-      ]
-    },
-    "limits": {
-      "q": "What are the limits?",
-      "a": [
-        "Topics are an automatic reading: they help see the whole, but do not replace the judgement of people who know the field.",
-        "The numbers depend on what is in the repository; works without a year are left out of the series, and works without text are left off the map."
-      ]
-    },
     "privacy": {
       "q": "Does the site keep visitors' data?",
       "a": [
@@ -693,35 +733,10 @@
       "a": [
         "ASTAS was developed in a master's dissertation of the Graduate Program in Nanosciences at Universidade Franciscana, with Overclock."
       ]
-    },
-    "version": "In this version",
-    "versionModel": "Model: {method}, {topics} topics, from {text}.",
-    "metricNames": {
-      "coverage": "Coverage",
-      "npmi": "NPMI coherence",
-      "c_v": "CV coherence",
-      "supervisor_ami_all": "Relation to supervision (AMI)"
-    },
-    "methodNames": {
-      "bertopic_kmeans": "grouping the works by similarity (BERTopic with k-means)",
-      "bertopic_hdbscan": "grouping the works by density (BERTopic with HDBSCAN)",
-      "nmf": "matrix factorisation (NMF)",
-      "lda": "latent Dirichlet allocation (LDA)"
-    },
-    "scales": {
-      "coverage": "0 to 100%; higher = more works with a topic",
-      "npmi": "−1 to 1; higher = more coherent",
-      "c_v": "0 to 1; higher = more coherent",
-      "supervisor_ami_all": "0 to 1; 0 = no relation, 1 = identical"
-    },
-    "texts": {
-      "profile": "an AI-written summary of the work from its text",
-      "abstract": "title, abstract and keywords"
     }
   },
   "sdg": {
     "tag": "SDG {id} · {name}",
-    "code": "SDG {id}",
     "code": "SDG {id}",
     "note": "Tagged automatically by AI; there may be errors.",
     "how": "How it is done",

@@ -618,6 +618,95 @@
   },
   "method": {
     "lead": "Como os tópicos foram encontrados, de onde vêm os dados e quais são os limites.",
+    "steps": {
+      "collect": {
+        "title": "Reunir os trabalhos",
+        "text": "As teses e dissertações vêm do TEDE, o repositório da UFN, pelo protocolo OAI-PMH: título, resumo, palavras-chave, autoria, orientação, banca e ano. Quando o PDF é aberto, o texto dele também é lido."
+      },
+      "read": {
+        "title": "Ler e resumir",
+        "text": "Um modelo de linguagem lê o texto de cada trabalho e escreve um resumo curto, sempre no mesmo formato. Assim, trabalhos escritos de jeitos diferentes podem ser comparados."
+      },
+      "group": {
+        "title": "Juntar os parecidos",
+        "text": "Trabalhos com resumos parecidos formam um grupo, e cada grupo é um tópico. A IA dá o nome ao tópico a partir das palavras e dos trabalhos dele. Alguns trabalhos ficam sem tópico."
+      },
+      "compare": {
+        "title": "Comparar com o mundo",
+        "text": "Cada trabalho recebe uma classificação do OpenAlex, um catálogo aberto da literatura científica. Com ela, o peso de cada tópico no programa é comparado com o peso do mesmo tema no mundo e no Brasil, de 2008 a 2025."
+      }
+    },
+    "quality": {
+      "title": "Os tópicos são bons?",
+      "note": "Estas medidas foram calculadas sem ver os nomes dos tópicos. A dissertação explica a escolha do modelo."
+    },
+    "versionModel": "Modelo: {method}, {topics} tópicos, a partir de {text}.",
+    "metricNames": {
+      "coverage": "Cobertura",
+      "npmi": "Coerência NPMI",
+      "c_v": "Coerência CV",
+      "supervisor_ami_all": "Relação com a orientação (AMI)"
+    },
+    "meanings": {
+      "coverage": "Trabalhos que ficaram em algum tópico",
+      "npmi": "As palavras de cada tópico aparecem juntas nos textos",
+      "c_v": "As palavras de cada tópico aparecem em contextos parecidos",
+      "supervisor_ami_all": "Os tópicos acompanham os grupos de orientadores"
+    },
+    "ends": {
+      "coverage": {
+        "low": "0%, nenhum",
+        "high": "100%, todos"
+      },
+      "npmi": {
+        "low": "−1, nunca juntas",
+        "high": "1, sempre juntas"
+      },
+      "c_v": {
+        "low": "0, nada coerente",
+        "high": "1, muito coerente"
+      },
+      "supervisor_ami_all": {
+        "low": "0, nenhuma relação",
+        "high": "1, grupos iguais"
+      }
+    },
+    "methodNames": {
+      "bertopic_kmeans": "agrupamento dos trabalhos por semelhança (BERTopic com k-means)",
+      "bertopic_hdbscan": "agrupamento dos trabalhos por densidade (BERTopic com HDBSCAN)",
+      "nmf": "fatoração de matrizes (NMF)",
+      "lda": "alocação latente de Dirichlet (LDA)"
+    },
+    "texts": {
+      "profile": "um resumo do trabalho escrito por IA a partir do seu texto",
+      "abstract": "título, resumo e palavras-chave"
+    },
+    "marks": {
+      "title": "O que a IA escreveu",
+      "note": "Os textos feitos por IA levam uma destas marcas.",
+      "generated": "Os nomes dos tópicos e o que trata cada trabalho (nanossistema e aplicação). A coordenação pode revisar esses textos.",
+      "translated": "Título, resumo ou palavras-chave em inglês, quando o trabalho só tinha esses textos em português."
+    },
+    "limits": {
+      "title": "O que levar em conta",
+      "automatic": {
+        "title": "Os tópicos são uma leitura automática",
+        "text": "Eles ajudam a ver o conjunto, mas não substituem a avaliação de quem conhece a área."
+      },
+      "world": {
+        "title": "O mundo é uma indicação, não uma prova",
+        "text": "O OpenAlex cobre melhor o que está em inglês e não cobre toda a produção do Brasil."
+      },
+      "sdgs": {
+        "title": "A marcação dos ODS pode errar",
+        "text": "Um classificador aberto do OpenAlex lê o título e o resumo em inglês e dá uma nota a cada um dos 17 objetivos. Só aparecem os que têm nota de pelo menos 0,5."
+      },
+      "repository": {
+        "title": "Os números dependem do repositório",
+        "text": "Trabalhos sem ano ficam fora das séries, e trabalhos sem texto ficam fora do mapa. Tudo foi calculado antes e publicado; nada é consultado na hora da visita."
+      }
+    },
+    "about": "Sobre o ASTAS",
     "name": {
       "q": "O que é o ASTAS?",
       "a": [
@@ -633,55 +722,6 @@
         "4, educação de qualidade: ajuda ingressantes e candidatos a entender as linhas do programa antes de escolher tema e orientação."
       ]
     },
-    "data": {
-      "q": "De onde vêm os dados?",
-      "a": [
-        "Os trabalhos vêm do repositório TEDE da UFN, pelo protocolo OAI-PMH: título, resumo, palavras-chave, autoria, orientação, banca e ano. O texto dos PDFs também foi lido, quando o PDF é aberto.",
-        "A classificação e a literatura mundial vêm do OpenAlex, um catálogo aberto da literatura científica. Nada é consultado na hora da visita: tudo foi calculado antes e publicado."
-      ]
-    },
-    "topics": {
-      "q": "Como os tópicos foram encontrados?",
-      "a": [
-        "Cada trabalho foi resumido por um modelo de linguagem a partir do seu texto, e um modelo de tópicos agrupou os trabalhos com resumos parecidos.",
-        "Cada trabalho entra no tópico que mais combina com ele; alguns ficam sem tópico. Os nomes dos tópicos foram escritos por IA a partir das palavras e dos trabalhos de cada grupo, e por isso levam a marca “gerado por IA”."
-      ]
-    },
-    "metrics": {
-      "q": "Como saber se os tópicos são bons?",
-      "a": [
-        "Quatro medidas, todas calculadas sem ver os nomes dos tópicos. Cobertura: a parte dos trabalhos que ficou em algum tópico. Coerência NPMI e CV: se as palavras de cada tópico costumam aparecer juntas nos textos; quanto maior, mais coerente. Relação com a orientação (AMI): quanto os tópicos acompanham os grupos de orientadores; 0 é nenhuma relação e 1 é igual.",
-        "Os valores desta versão estão abaixo. Os detalhes da escolha do modelo estão na dissertação."
-      ]
-    },
-    "labels": {
-      "q": "O que quer dizer “tradução por IA” e “gerado por IA”?",
-      "a": [
-        "Quando o trabalho não tinha título, resumo ou palavras-chave em inglês, eles foram traduzidos por IA, e a marca “tradução por IA” mostra cada caso.",
-        "Os nomes dos tópicos e o que trata cada trabalho (nanossistema e aplicação) foram escritos por IA, com a marca “gerado por IA”. Podem ser revistos pela coordenação."
-      ]
-    },
-    "world": {
-      "q": "O que é a comparação com o mundo?",
-      "a": [
-        "Cada trabalho recebeu uma classificação do OpenAlex: grande área, campo, subcampo e tópico. A tendência compara a participação de cada tópico no programa com a participação dos tópicos OpenAlex correspondentes em todos os artigos do mundo e do Brasil, de 2008 a 2025.",
-        "É uma indicação, não prova: o OpenAlex cobre melhor o que está em inglês e não cobre toda a produção do Brasil."
-      ]
-    },
-    "sdgTags": {
-      "q": "Como os ODS dos trabalhos foram marcados?",
-      "a": [
-        "Um classificador aberto do OpenAlex leu o título e o resumo em inglês de cada trabalho e deu uma nota a cada um dos 17 objetivos. Só aparecem os objetivos com nota de pelo menos 0,5.",
-        "É uma marcação automática e pode errar; o número do objetivo sempre aparece escrito, e a cor é só um apoio."
-      ]
-    },
-    "limits": {
-      "q": "Quais são os limites?",
-      "a": [
-        "Os tópicos são uma leitura automática: ajudam a ver o conjunto, mas não substituem a avaliação de quem conhece a área.",
-        "Os números dependem do que está no repositório; trabalhos sem ano ficam fora das séries, e trabalhos sem texto ficam fora do mapa."
-      ]
-    },
     "privacy": {
       "q": "O site guarda dados de quem visita?",
       "a": [
@@ -693,35 +733,10 @@
       "a": [
         "O ASTAS foi desenvolvido numa dissertação de mestrado do Programa de Pós-Graduação em Nanociências da Universidade Franciscana, com a Overclock."
       ]
-    },
-    "version": "Nesta versão",
-    "versionModel": "Modelo: {method}, {topics} tópicos, a partir de {text}.",
-    "metricNames": {
-      "coverage": "Cobertura",
-      "npmi": "Coerência NPMI",
-      "c_v": "Coerência CV",
-      "supervisor_ami_all": "Relação com a orientação (AMI)"
-    },
-    "methodNames": {
-      "bertopic_kmeans": "agrupamento dos trabalhos por semelhança (BERTopic com k-means)",
-      "bertopic_hdbscan": "agrupamento dos trabalhos por densidade (BERTopic com HDBSCAN)",
-      "nmf": "fatoração de matrizes (NMF)",
-      "lda": "alocação latente de Dirichlet (LDA)"
-    },
-    "scales": {
-      "coverage": "de 0 a 100%; maior = mais trabalhos com tópico",
-      "npmi": "de −1 a 1; maior = mais coerente",
-      "c_v": "de 0 a 1; maior = mais coerente",
-      "supervisor_ami_all": "de 0 a 1; 0 = sem relação, 1 = igual"
-    },
-    "texts": {
-      "profile": "um resumo do trabalho escrito por IA a partir do seu texto",
-      "abstract": "título, resumo e palavras-chave"
     }
   },
   "sdg": {
     "tag": "ODS {id} · {name}",
-    "code": "ODS {id}",
     "code": "ODS {id}",
     "note": "Marcados automaticamente por IA; pode haver erros.",
     "how": "Como é feito",

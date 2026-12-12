@@ -34,7 +34,7 @@ The web app is Vue 3 with [FUSE UI](https://fuseui.overclk.tech/) components, ch
 | Tópicos and each topic: map, works, facets, lines, world series, related literature | Coleta and Limpeza: harvest, check, cleaning and the review queue |
 | Trabalhos and each work: search in Portuguese and English, filters (years on a chart; topic, degree, line and SDG with several values and their counts), similar works | Textos: versions, sections, tokens, embeddings |
 | Mundo: the topics grouped by whether they grow here and in the world, summed up on the Earth's horizon and each change written in words, and the works by large area and OpenAlex field, each as large as its share | OpenAlex e ODS: taxonomy, classification, series, SDGs |
-| Como foi feito: the method in plain language and the published model's measures | Relatórios (prints to PDF), Publicação, Tarefas |
+| Como foi feito: the four steps as an illustrated path, the published model's measures in plain words, the AI marks and the limits | Relatórios (prints to PDF), Publicação, Tarefas |
 
 The dashboard shows no questionnaire invitation; the link set in Programas is only stored.
 
