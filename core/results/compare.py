@@ -474,7 +474,8 @@ class Comparison:
             if len(tops) > 1:
                 shared = sorted(set.intersection(*(set(t) for t in tops)))
                 same = np.mean([len({t[h][0] for t in tops}) == 1 for h in shared]) if shared else float("nan")
-                repeat.append([", ".join(e.name for e in self.gpus), source, "entre as execuções da GPU", len(tops), len(shared),
+                compared = ", ".join(e.name for e in self.gpus)
+                repeat.append([compared, source, "entre as execuções da GPU", len(tops), len(shared),
                                round(float(same), 4)])
         self.add(Table("T-P3-04", "Repetição do tópico principal do classificador local do OpenAlex",
                        ["execução", "entrada", "comparação", "execuções ou repetições", "trabalhos",
