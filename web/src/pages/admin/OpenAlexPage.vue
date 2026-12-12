@@ -11,7 +11,6 @@ import { EmptyState } from "@/ui/empty-state";
 import { StatCard, StatGroup } from "@/ui/stat-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/ui/table";
 
-/** OpenAlex taxonomy, classification, series and SDGs, each started as a job. */
 const { t, n, locale } = useI18n();
 const status = ref<OpenAlexStatus>();
 const watching = ref<number>();
@@ -99,7 +98,6 @@ const percent = (value: number) => n(value, { style: "percent", maximumFractionD
               <TableRow v-for="goal in sdgs" :key="goal.id">
                 <TableHead scope="row" class="font-normal">
                   <span class="inline-flex items-center gap-2">
-                    <span class="size-2.5 shrink-0 rounded-full" :style="{ backgroundColor: goal.color }" aria-hidden="true" />
                     {{ t("admin.openalex.tag", { id: goal.id, name: goal.short[language] }) }}
                     <span class="sr-only">({{ goal.name[language] }})</span>
                   </span>

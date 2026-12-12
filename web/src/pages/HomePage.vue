@@ -3,19 +3,19 @@ import { TrendingDown, TrendingUp } from "@lucide/vue";
 import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api";
-import AreaLegend from "@/components/AreaLegend.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
 import LinesCard from "@/components/LinesCard.vue";
 import PageState from "@/components/PageState.vue";
 import SdgBars from "@/components/SdgBars.vue";
 import SearchForm from "@/components/SearchForm.vue";
-import TopicCard from "@/components/TopicCard.vue";
 import TopicTag from "@/components/TopicTag.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 import { useResource } from "@/composables/useResource";
 import { BarChart } from "@/charts/bar-chart";
+import { BarList } from "@/charts/bar-list";
 import { DonutChart } from "@/charts/donut-chart";
+import { chartColor } from "@/charts/chart";
 import { PROGRAM, programArea } from "@/program";
 import { Button } from "@/ui/button";
 import { Card } from "@/ui/card";
@@ -26,14 +26,13 @@ import { Col, Grid } from "@/ui/grid";
 import { Select } from "@/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
 
-const { t, slug, to, text, number, percent } = useDashboard();
+const { t, slug, to, text, number, percent, span } = useDashboard();
 const { d } = useI18n();
 const program = inject(PROGRAM);
 const logo = computed(() => program?.value?.logo);
 const { data, state, reload } = useResource(slug, () => api.overview(slug.value));
 const isPhone = useMediaQuery("(max-width: 767.98px)");
 
-/** The program's area as the title ("Nanociências"); the lead names the program in full, with its acronym and year. */
 const title = computed(() => {
   const name = text(program?.value?.name);
   return { ...name, text: programArea(name.text) };
@@ -57,7 +56,6 @@ const series = computed(() => {
   return degree.value === "all" ? all : all.filter((item) => item.key === degree.value);
 });
 
-/** On phones the chart opens on the latest period, so the bars stay wide enough to read. */
 const period = ref("all");
 watch([() => data.value, isPhone], () => {
   if (data.value && isPhone.value && period.value === "all") period.value = data.value.periods[data.value.periods.length - 1];
@@ -77,7 +75,6 @@ const degrees = computed(() => [
   { name: t("works.degree.master"), works: data.value?.stats.master ?? 0 },
   { name: t("works.degree.doctorate"), works: data.value?.stats.doctorate ?? 0 },
 ]);
-/** One value written under the chart: the busiest year of the shown period; the totals are in the card beside it. */
 const yearSummary = computed(() => {
   const rows = perYear.value;
   if (!rows.length) return "";
@@ -86,6 +83,7 @@ const yearSummary = computed(() => {
   const peak = rows.reduce((best, row) => (total(row) > total(best) ? row : best), rows[0]);
   return t("home.yearSummary", { year: peak.year, n: number(total(peak)) });
 });
+const featured = computed(() => (data.value?.topics ?? []).slice(0, 5).map(({ code, label, area, works }) => ({ code, label, area, works })));
 const facts = computed(() => {
   const stats = data.value?.stats;
   if (!stats) return [];
@@ -97,7 +95,6 @@ const facts = computed(() => {
     { label: t("home.openAccess"), value: share(stats.open_access) },
   ];
 });
-const featured = computed(() => data.value?.topics.slice(0, 4) ?? []);
 </script>
 
 <template>
@@ -125,8 +122,8 @@ const featured = computed(() => data.value?.topics.slice(0, 4) ?? []);
           <div class="flex flex-wrap items-center gap-x-5 gap-y-4">
             <DonutChart :data="degrees" category="name" value="works" :height="96" :arc-width="11" :legend="false" :value-format="number" class="w-24 shrink-0" />
             <dl class="grid min-w-36 flex-1 grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-body-sm">
-              <template v-for="item in degrees" :key="item.name">
-                <dt class="text-muted-foreground">{{ item.name }}</dt>
+              <template v-for="(item, index) in degrees" :key="item.name">
+                <dt class="flex items-center gap-2 text-muted-foreground"><span aria-hidden="true" class="h-1 w-3.5 rounded-sm" :style="{ backgroundColor: chartColor(index) }" />{{ item.name }}</dt>
                 <dd class="text-right font-medium tabular-nums">{{ number(item.works) }}</dd>
               </template>
             </dl>
@@ -158,23 +155,22 @@ const featured = computed(() => data.value?.topics.slice(0, 4) ?? []);
       </section>
 
       <section class="flex flex-col gap-4">
-        <SectionHeader :title="t('home.featured')" :description="t('home.featuredNote', { first: data.periods[0], last: data.periods[data.periods.length - 1] })" :bordered="false">
+        <SectionHeader :title="t('home.featured')" :description="t('topics.listNote')" :bordered="false">
           <template #actions>
             <Button as-child variant="link" class="px-0">
               <RouterLink :to="to('topics')">{{ t("home.allTopics", { n: data.topics.length }) }}</RouterLink>
             </Button>
           </template>
-          <AreaLegend :areas="featured.map((topic) => topic.area)" />
         </SectionHeader>
-        <ul class="grid grid-cols-1 gap-4 tablet:grid-cols-2">
-          <li v-for="topic in featured" :key="topic.code">
-            <TopicCard :topic="topic" />
-          </li>
-        </ul>
+        <BarList :items="featured.map((topic) => ({ name: topic.code, value: topic.works }))" :value-format="number">
+          <template #name="{ item }">
+            <TopicTag v-bind="featured.find((topic) => topic.code === item.name)!" class="whitespace-normal" />
+          </template>
+        </BarList>
       </section>
 
       <section class="flex flex-col gap-4">
-        <SectionHeader :title="t('home.changed')" :description="t('home.changedNote', { first: data.periods[0], last: data.periods[data.periods.length - 1] })" :bordered="false" />
+        <SectionHeader :title="t('home.changed')" :description="t('home.changedNote', span(data.periods))" :bordered="false" />
         <div class="grid grid-cols-1 gap-4 tablet:grid-cols-2">
           <Card v-for="group in (['grew', 'shrank'] as const)" :key="group" class="flex flex-col p-5">
             <h3 class="flex items-center gap-2 text-body-md font-semibold">
@@ -183,8 +179,8 @@ const featured = computed(() => data.value?.topics.slice(0, 4) ?? []);
             </h3>
             <ul class="mt-2 flex flex-col">
               <li v-for="topic in data[group]" :key="topic.code" class="grid grid-cols-1 gap-1 border-b border-border py-2 last:border-b-0 tablet:grid-cols-[1fr_auto] tablet:items-center tablet:gap-4">
-                <TopicTag :code="topic.code" :label="topic.label" :area="topic.area" underline />
-                <p class="pl-[1.125rem] text-body-sm whitespace-nowrap tabular-nums tablet:pl-0 tablet:text-right">
+                <TopicTag :code="topic.code" :label="topic.label" :area="topic.area" />
+                <p class="pl-6 text-body-sm whitespace-nowrap tabular-nums tablet:pl-0 tablet:text-right">
                   <span class="text-muted-foreground">{{ percent(topic.first) }} →</span> <span class="font-semibold">{{ percent(topic.last) }}</span>
                 </p>
               </li>

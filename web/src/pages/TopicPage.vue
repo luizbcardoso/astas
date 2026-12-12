@@ -3,32 +3,28 @@ import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { api } from "@/api";
 import ArticleList from "@/components/ArticleList.vue";
-import InviteLink from "@/components/InviteLink.vue";
 import OpenAlexPath from "@/components/OpenAlexPath.vue";
 import SdgBars from "@/components/SdgBars.vue";
+import PageCrumbs from "@/components/PageCrumbs.vue";
 import PageState from "@/components/PageState.vue";
 import WorkItem from "@/components/WorkItem.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 import { TREND_COLUMNS, useTrend, type TrendColumn } from "@/composables/useTrend";
 import { useResource } from "@/composables/useResource";
-import { inject } from "vue";
-import { PROGRAM } from "@/program";
-import { AREA_VAR } from "@/areas";
+import { AREA_ICON, AREA_VAR } from "@/areas";
 import { BarList } from "@/charts/bar-list";
 import { SOFT_DARK } from "@/notice";
 import { Alert } from "@/ui/alert";
 import { Badge } from "@/ui/badge";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/ui/breadcrumb";
 import { Card } from "@/ui/card";
 import { PageHeader } from "@/ui/page-header";
 import { Pagination } from "@/ui/pagination";
 import { SectionHeader } from "@/ui/section-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/ui/table";
 
-const { t, slug, to, text, number, percent, language } = useDashboard();
+const { t, slug, to, text, number, percent, language, span } = useDashboard();
 const route = useRoute();
-const program = inject(PROGRAM);
 const code = computed(() => String(route.params.code).toUpperCase());
 const page = ref(1);
 watch(code, () => (page.value = 1));
@@ -46,22 +42,15 @@ const isPhone = useMediaQuery("(max-width: 767.98px)");
 
 <template>
   <article class="flex flex-col gap-10">
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink as-child><RouterLink :to="to('topics')" class="inline-flex items-center">{{ t("pages.topics") }}</RouterLink></BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem><BreadcrumbPage>{{ code }}</BreadcrumbPage></BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+    <PageCrumbs v-if="state !== 'ready'" parent="topics" :current="code" />
 
     <PageState :state="state" @retry="reload" />
     <template v-if="state === 'ready' && data">
-      <PageHeader :title="label.text" :lang="label.lang" :bordered="false" class="max-w-3xl">
+      <PageHeader :title="label.text" :lang="label.lang" class="[&_h1]:max-w-3xl">
+        <template #breadcrumb><PageCrumbs parent="topics" :current="code" :lang="language" /></template>
         <template #avatar>
           <p class="flex items-center gap-2 text-heading-4 font-semibold tabular-nums tablet:text-heading-3" :lang="language">
-            <span v-if="data.area" aria-hidden="true" class="size-3 rounded-full" :style="{ backgroundColor: AREA_VAR[data.area] }" />{{ data.code }}
+            <component :is="AREA_ICON[data.area]" v-if="data.area" aria-hidden="true" class="size-6" :style="{ color: AREA_VAR[data.area] }" />{{ data.code }}
           </p>
         </template>
         <template #meta>
@@ -155,7 +144,7 @@ const isPhone = useMediaQuery("(max-width: 767.98px)");
           </li>
           <li>
             <Card class="flex flex-col gap-2 p-4">
-              <p class="text-body-sm font-medium">{{ t("topics.trendChange", { first: data.trend.periods[0]?.period, last: data.trend.periods[data.trend.periods.length - 1]?.period }) }}</p>
+              <p class="text-body-sm font-medium">{{ t("topics.trendChange", span(data.trend.periods.map((row) => row.period))) }}</p>
               <dl class="grid grid-cols-1 gap-1 text-body-sm">
                 <div v-for="key in columns" :key="key" class="flex justify-between gap-2">
                   <dt class="text-muted-foreground">{{ columnName(key) }}</dt>
@@ -179,7 +168,7 @@ const isPhone = useMediaQuery("(max-width: 767.98px)");
                 <TableCell v-for="key in columns" :key="key" class="text-right tabular-nums">{{ key === "program" ? percent(row.program) : share(row[key]) }}</TableCell>
               </TableRow>
               <TableRow>
-                <TableHead scope="row" class="font-medium">{{ t("topics.trendChange", { first: data.trend.periods[0]?.period, last: data.trend.periods[data.trend.periods.length - 1]?.period }) }}</TableHead>
+                <TableHead scope="row" class="font-medium">{{ t("topics.trendChange", span(data.trend.periods.map((row) => row.period))) }}</TableHead>
                 <TableCell v-for="key in columns" :key="key" class="text-right font-medium whitespace-nowrap">{{ change(key) }}</TableCell>
               </TableRow>
             </TableBody>
@@ -190,7 +179,7 @@ const isPhone = useMediaQuery("(max-width: 767.98px)");
         </p>
         <Alert variant="soft" intent="info" :class="[SOFT_DARK.info, 'max-w-prose']">
           {{ t("topics.coverage", { year: data.trend.last_year ?? "—" }) }}
-          <RouterLink :to="to('method')" class="underline underline-offset-4">{{ t("sdg.how") }}</RouterLink>
+          <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink>
         </Alert>
       </section>
 
@@ -207,11 +196,6 @@ const isPhone = useMediaQuery("(max-width: 767.98px)");
         <ArticleList v-if="data.literature.length" :items="data.literature" />
         <p v-else class="text-body-sm text-muted-foreground">{{ t("topics.noLiterature") }}</p>
       </section>
-
-      <Card v-if="program?.survey_url" class="flex flex-col items-start gap-3 p-5">
-        <p class="max-w-prose text-body-md">{{ t("topics.invite", { code: data.code }) }}</p>
-        <InviteLink :href="program.survey_url" />
-      </Card>
     </template>
   </article>
 </template>

@@ -192,6 +192,22 @@ def test_search_e10_04_accents_english_stop_words_names_and_sdg(client):
     assert ids("sdg=7") == [2] and ids("sdg=3&q=grafeno") == []
 
 
+def test_works_filters_take_several_values_and_count_the_rest(client):
+    body = get(client, "works?topic=T01&topic=t02&year_from=2010&year_to=2016")
+    assert [w["id"] for w in body["items"]] == [2, 1]
+    everything = get(client, "works")["facets"]
+    assert everything == {"topic": {"T01": 2, "T02": 2}, "degree": {"master": 3, "doctorate": 1},
+                          "sdg": {"3": 1, "7": 1}, "line": {"21": 1, "22": 2},
+                          "year": {"2010": 1, "2016": 1, "2022": 1}}
+    facets = get(client, "works?topic=T02&degree=doctorate")["facets"]
+    assert facets["topic"] == {"T02": 1} and facets["degree"] == {"master": 1, "doctorate": 1}
+    assert facets["year"] == {"2016": 1} and facets["sdg"] == {"7": 1}
+    assert get(client, "works?q=grafeno")["facets"]["topic"] == {"T02": 2}
+    assert get(client, "works?year_from=2022")["facets"]["year"] == everything["year"]
+    assert get(client, "works?sdg=3&sdg=7&line=22")["total"] == 1
+    assert client.get("/api/public/programs/ppgnano/works?sdg=18").status_code == 422
+
+
 def test_method_gives_the_model_and_the_explained_metrics(client):
     assert get(client, "method") == {"model": {"text": "profile", "method": "bertopic", "clustering": "kmeans",
                                                "embedding": "e5-instruct", "topics": 2, "seed": 0},

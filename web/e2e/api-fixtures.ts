@@ -1,4 +1,3 @@
-/** Hand-written dashboard answers for the e2e tests: three topics and three works, not real data. */
 const label = (pt: string, en: string) => ({ pt, en });
 const periods = (a: number, b: number, c: number) => [
   { period: "2008–2014", works: a, share: a / 10 },
@@ -76,7 +75,8 @@ export const MAP = {
   ],
 };
 
-/** Answers `/api/public/programs/ppgnano/<path>` like the API does, or `undefined` for a 404. */
+const tally = (values: (string | number)[]) => values.reduce<Record<string, number>>((counts, value) => ({ ...counts, [value]: (counts[value] ?? 0) + 1 }), {});
+
 export function dashboardAnswer(path: string, query: URLSearchParams): unknown {
   if (path === "overview") return OVERVIEW;
   if (path === "topics") return { periods: OVERVIEW.periods, topics: TOPICS };
@@ -85,8 +85,8 @@ export function dashboardAnswer(path: string, query: URLSearchParams): unknown {
   if (path === "method") return { model: { text: "abstract", method: "nmf", clustering: null, embedding: null, topics: 3, seed: 0 }, metrics: { coverage: 0.95, npmi: 0.12 } };
   if (path === "works") {
     const term = (query.get("q") ?? "").toLowerCase();
-    const items = WORKS.filter((work) => (!term || work.title.toLowerCase().includes(term)) && (!query.get("topic") || work.topic.code === query.get("topic")));
-    return { total: items.length, page: 1, page_size: 10, items: items.map((item) => ({ ...item, matched: term ? 1 : 0 })), terms: term ? [term] : [], all_terms: items.length, topics: term ? [{ code: items[0]?.topic.code ?? "T01", label: TOPICS[0].label, works: items.length }].filter(() => items.length) : [] };
+    const items = WORKS.filter((work) => (!term || work.title.toLowerCase().includes(term)) && (!query.has("topic") || query.getAll("topic").includes(work.topic.code)));
+    return { total: items.length, page: 1, page_size: 10, items: items.map((item) => ({ ...item, matched: term ? 1 : 0 })), terms: term ? [term] : [], all_terms: items.length, facets: { topic: tally(items.map((item) => item.topic.code)), degree: tally(items.map((item) => item.degree)), sdg: {}, line: {}, year: tally(items.map((item) => item.year)) }, topics: term ? [{ code: items[0]?.topic.code ?? "T01", label: TOPICS[0].label, works: items.length }].filter(() => items.length) : [] };
   }
   const topic = path.match(/^topics\/(T\d+)$/);
   if (topic) {

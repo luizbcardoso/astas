@@ -7,8 +7,6 @@ import { DonutChart } from "@/charts/donut-chart";
 import { ChartCard } from "@/ui/chart-card";
 import { Select } from "@/ui/select";
 
-/** The program's works per research line (the CAPES line, or the LLM's where the catalogue has none), in all
- * years or one period; the donut follows the degree card beside it, and each line opens the works list filtered. */
 const props = defineProps<{ lines: LineCounts; periods: string[] }>();
 const { t, to, text, number } = useDashboard();
 
@@ -26,8 +24,6 @@ const none = computed(() => at(props.lines.none.works, props.lines.none.periods)
 </script>
 
 <template>
-  <!-- Relative + overflow-x-clip: the donut's screen-reader table (FUSE ChartDataTable, sr-only) is as wide as the long
-       line names and would widen the page; the card contains it, and the tooltip stays inside the card -->
   <ChartCard :title="t('lines.title')" :description="t('lines.note')" :heading-level="2" class="relative overflow-x-clip">
     <template #actions>
       <Select id="periodo-linhas" v-model="period" :options="periodOptions" :aria-label="t('lines.periodFilter')" class="w-40" />
@@ -40,8 +36,8 @@ const none = computed(() => at(props.lines.none.works, props.lines.none.periods)
       />
       <ul class="flex min-w-48 flex-1 flex-col gap-2 text-body-sm">
         <li v-for="(item, index) in items" :key="item.id" class="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-2">
-          <span aria-hidden="true" class="size-2.5 rounded-full" :style="{ backgroundColor: chartColor(index) }" />
-          <RouterLink :to="to('works', {}, { line: item.id })" :lang="item.name.lang" class="text-foreground underline underline-offset-4">{{ item.name.text }}</RouterLink>
+          <span aria-hidden="true" class="h-1 w-3.5 self-center rounded-sm" :style="{ backgroundColor: chartColor(index) }" />
+          <RouterLink :to="to('works', {}, { line: item.id })" :lang="item.name.lang" class="text-foreground transition-colors duration-75 hover:text-primary-text">{{ item.name.text }}</RouterLink>
           <span class="text-right font-medium tabular-nums">{{ number(item.works) }}</span>
         </li>
       </ul>

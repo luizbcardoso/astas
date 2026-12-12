@@ -12,6 +12,7 @@ from collections import Counter, OrderedDict, defaultdict
 from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
+from pydantic import Field
 from sqlalchemy import Select, and_, case, func, literal, or_, select, text
 
 from api.deps import Db
@@ -539,12 +540,15 @@ def topic(slug: str, code: str, db: Db, request: Request, response: Response,
 
 @routes.get("/works", response_model=None)
 def works(slug: str, db: Db, request: Request, response: Response,
-          q: Annotated[str, Query(max_length=100)] = "", topic: str = "", degree: str = "",
-          sdg: Annotated[int | None, Query(ge=1, le=17)] = None, line: int | None = None,
+          topic: Annotated[list[str], Query(max_length=50, default_factory=list)],
+          degree: Annotated[list[str], Query(max_length=2, default_factory=list)],
+          sdg: Annotated[list[Annotated[int, Field(ge=1, le=17)]], Query(max_length=17, default_factory=list)],
+          line: Annotated[list[int], Query(max_length=50, default_factory=list)],
+          q: Annotated[str, Query(max_length=100)] = "",
           year_from: int | None = None, year_to: int | None = None,
           page: Annotated[int, Query(ge=1)] = 1) -> Any:
-    """Works with any of the search words (partial matches), those with more words first; SDG filter;
-    research line filter."""
+    """Works with any of the search words (partial matches), those with more words first. A filter takes several
+    values, any of which will do. `facets` counts the works of each value under the search and the other filters."""
     live = Live(db, slug)
 
     def build() -> dict[str, Any]:
@@ -555,21 +559,29 @@ def works(slug: str, db: Db, request: Request, response: Response,
         query = card_query(live).add_columns(hits.label("hits"), *(flag.label(f"t{i}") for i, flag in enumerate(flags)))
         if matches:
             query = query.where(or_(*matches))
-        if topic:
-            query = query.where(PubTopic.code == topic.upper())
-        if degree in ("master", "doctorate"):
-            query = query.where(PubPaper.degree == degree)
-        if sdg is not None:
-            query = query.where(PubPaper.id.in_(select(PubPaperSdg.paper_id).where(
-                PubPaperSdg.snapshot_id == live.snapshot, PubPaperSdg.sdg_id == sdg, PubPaperSdg.score >= SDG_MIN)))
-        if line is not None:
-            query = query.where(PubPaper.id.in_(select(PubPaperLine.paper_id).where(
-                PubPaperLine.snapshot_id == live.snapshot, PubPaperLine.line_id == line)))
-        if year_from is not None:
-            query = query.where(PubPaper.year >= year_from)
-        if year_to is not None:
-            query = query.where(PubPaper.year <= year_to)
-        rows = live.all(query.order_by(hits.desc(), PubPaper.year.desc().nulls_last(), PubPaper.title))
+        found = live.all(query.order_by(hits.desc(), PubPaper.year.desc().nulls_last(), PubPaper.title))
+        sdgs, lines = defaultdict(set), {}
+        for paper, goal in db.execute(select(PubPaperSdg.paper_id, PubPaperSdg.sdg_id).where(
+                PubPaperSdg.snapshot_id == live.snapshot, PubPaperSdg.score >= SDG_MIN)):
+            sdgs[paper].add(goal)
+        for paper, paper_line in db.execute(select(PubPaperLine.paper_id, PubPaperLine.line_id).where(
+                PubPaperLine.snapshot_id == live.snapshot)):
+            lines[paper] = paper_line
+        values: dict[str, Any] = {
+            "topic": lambda row: {row["topic_code"]}, "degree": lambda row: {row["degree"]},
+            "sdg": lambda row: sdgs[row["id"]], "line": lambda row: {lines.get(row["id"])},
+            "year": lambda row: {row["year"]}}
+        chosen = {"topic": {code.upper() for code in topic if code}, "degree": {d for d in degree if d},
+                  "sdg": set(sdg), "line": set(line)}
+
+        def passes(row: dict[str, Any], skip: str = "") -> bool:
+            in_years = row["year"] is not None and (year_from or 0) <= row["year"] <= (year_to or 9999)
+            return (skip == "year" or (year_from is None and year_to is None) or in_years) and all(
+                key == skip or not wanted or wanted & values[key](row) for key, wanted in chosen.items())
+
+        facets = {key: Counter(value for row in found if passes(row, key) for value in of(row) if value is not None)
+                  for key, of in values.items()}
+        rows = [row for row in found if passes(row)]
         complete = len(terms)
         in_topics: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])
         for row in rows:
@@ -582,6 +594,7 @@ def works(slug: str, db: Db, request: Request, response: Response,
             "total": len(rows), "page": page, "page_size": PAGE_SIZE,
             "terms": [token for token, _ in terms],
             "all_terms": sum(row["hits"] == complete for row in rows) if terms else len(rows),
+            "facets": facets,
             "items": [{**card, "matched": row["hits"],
                        "missing": [token for i, (token, _) in enumerate(terms) if not row[f"t{i}"]]}
                       for card, row in zip(cards(live, shown), shown, strict=True)],

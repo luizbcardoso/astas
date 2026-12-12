@@ -6,6 +6,7 @@ import { useRoute } from "vue-router";
 import { api } from "@/api";
 import ArticleList from "@/components/ArticleList.vue";
 import OpenAlexPath from "@/components/OpenAlexPath.vue";
+import PageCrumbs from "@/components/PageCrumbs.vue";
 import PageState from "@/components/PageState.vue";
 import SdgTag from "@/components/SdgTag.vue";
 import TopicTag from "@/components/TopicTag.vue";
@@ -13,7 +14,6 @@ import WorkItem from "@/components/WorkItem.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useResource } from "@/composables/useResource";
 import { Badge } from "@/ui/badge";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/ui/breadcrumb";
 import { Button } from "@/ui/button";
 import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "@/ui/description-list";
 import { PageHeader } from "@/ui/page-header";
@@ -37,25 +37,19 @@ const keywords = computed(() => (english.value && data.value?.keywords_en.length
 
 <template>
   <article class="flex flex-col gap-8">
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink as-child><RouterLink :to="to('works')" class="inline-flex items-center">{{ t("pages.works") }}</RouterLink></BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem class="min-w-0"><BreadcrumbPage class="block max-w-[32ch] truncate" :lang="data ? 'pt-BR' : undefined">{{ data?.title ?? t("works.one") }}</BreadcrumbPage></BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+    <PageCrumbs v-if="state !== 'ready'" parent="works" :current="t('works.one')" />
 
     <PageState :state="state" @retry="reload" />
     <template v-if="state === 'ready' && data">
-      <PageHeader :title="data.title" lang="pt-BR" :bordered="false" class="max-w-4xl">
-        <template #breadcrumb>
-          <p class="text-body-sm font-medium text-muted-foreground" :lang="language">{{ degree(data.degree) }}<template v-if="data.year"> · {{ data.year }}</template></p>
-        </template>
-        <template v-if="data.title_en" #meta>
-          <span class="text-body-md" lang="en">{{ data.title_en }}</span>
-          <Badge v-if="data.ai.title_en" variant="soft" intent="neutral" :lang="language">{{ t("works.aiTranslation") }}</Badge>
+      <PageHeader :title="data.title" lang="pt-BR" class="[&_h1]:max-w-4xl">
+        <template #breadcrumb><PageCrumbs parent="works" :current="data.title" lang="pt-BR" /></template>
+        <template #meta>
+          <span v-if="data.title_en" class="flex max-w-4xl basis-full flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="text-body-md" lang="en">{{ data.title_en }}</span>
+            <Badge v-if="data.ai.title_en" variant="soft" intent="neutral" :lang="language">{{ t("works.aiTranslation") }}</Badge>
+          </span>
+          <span :lang="language">{{ degree(data.degree) }}</span>
+          <span v-if="data.year" class="tabular-nums">{{ data.year }}</span>
         </template>
       </PageHeader>
 
@@ -67,7 +61,7 @@ const keywords = computed(() => (english.value && data.value?.keywords_en.length
         <p v-else class="text-body-sm text-muted-foreground">{{ t("sdg.none") }}</p>
         <p class="text-caption text-muted-foreground">
           {{ data.sdgs.length ? t("sdg.note") : t("sdg.noteEmpty") }}
-          <RouterLink :to="to('method')" class="underline underline-offset-4">{{ t("sdg.how") }} →</RouterLink>
+          <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }} →</RouterLink>
         </p>
       </section>
 
@@ -101,7 +95,7 @@ const keywords = computed(() => (english.value && data.value?.keywords_en.length
         <DescriptionItem v-if="data.line">
           <DescriptionTerm>{{ t("lines.work") }}</DescriptionTerm>
           <DescriptionDetails class="flex flex-wrap items-center gap-x-2 gap-y-1 text-foreground">
-            <RouterLink v-if="data.line.id !== null && data.line.label" :to="to('works', {}, { line: data.line.id })" :lang="text(data.line.label).lang" class="underline underline-offset-4">{{ text(data.line.label).text }}</RouterLink>
+            <RouterLink v-if="data.line.id !== null && data.line.label" :to="to('works', {}, { line: data.line.id })" :lang="text(data.line.label).lang" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ text(data.line.label).text }}</RouterLink>
             <span v-else>{{ t("lines.workNone") }}</span>
             <Badge v-if="data.line.ai" variant="soft" intent="neutral">{{ t("topics.ai") }}</Badge>
             <span v-else class="text-body-sm text-muted-foreground">{{ t("lines.workSource") }}</span>
@@ -139,7 +133,7 @@ const keywords = computed(() => (english.value && data.value?.keywords_en.length
         <SectionHeader :title="t('works.topics')" :bordered="false" />
         <ul class="flex flex-col gap-2">
           <li v-for="topic in data.topics" :key="topic.code" class="flex flex-wrap items-baseline gap-2">
-            <TopicTag :code="topic.code" :label="topic.label" underline />
+            <TopicTag :code="topic.code" :label="topic.label" />
             <Badge variant="soft" :intent="topic.primary ? 'primary' : 'neutral'">{{ topic.primary ? t("works.primary") : t("works.secondary") }}</Badge>
           </li>
         </ul>

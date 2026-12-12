@@ -3,7 +3,6 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { localized, type Language } from "@/i18n";
 
-/** What every dashboard page needs: the slug, links that keep `?lang`, localized text and number formats. */
 export function useDashboard() {
   const { t, locale } = useI18n();
   const route = useRoute();
@@ -21,5 +20,9 @@ export function useDashboard() {
     (value * 100).toLocaleString(language.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
   const degree = (value: string) => t(`works.degree.${value}`);
 
-  return { t, slug, language, to, text, number, percent, degree };
+  const span = (periods: string[]) => {
+    const [first, last] = [periods[0], periods[periods.length - 1]].map((period) => period?.replace("–", "\u2060–\u2060") ?? "—");
+    return { first, last };
+  };
+  return { span, t, slug, language, to, text, number, percent, degree };
 }
