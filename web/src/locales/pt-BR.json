@@ -349,7 +349,7 @@
         "openalex_taxonomy": "Baixa a lista de áreas e tópicos do OpenAlex.",
         "openalex_classify": "Coloca cada trabalho em uma área e um tópico do OpenAlex.",
         "openalex_trends": "Conta as publicações por ano no mundo e no Brasil.",
-        "sdg": "Marca os Objetivos de Desenvolvimento Sustentável de cada trabalho, com IA.",
+        "sdg": "Marca os Objetivos de Desenvolvimento Sustentável (ODS) de cada trabalho, com IA.",
         "literature": "Escolhe artigos relacionados a cada tópico e trabalho."
       },
       "now": "Situação atual",
@@ -522,7 +522,7 @@
     "changedNote": "Quanto do programa cada tópico ocupa. Em destaque, os que mais ganharam e os que mais perderam espaço.",
     "grew": "Subiu de {first} para {last}",
     "shrank": "Caiu de {first} para {last}",
-    "sdgs": "Objetivos de Desenvolvimento Sustentável",
+    "sdgs": "Objetivos de Desenvolvimento Sustentável (ODS)",
     "sdgsNote": "Marcados por IA em {n} dos {total} trabalhos.",
     "sdgsOf": "dos {n} objetivos",
     "noSdgs": "Nenhum ODS marcado ainda.",
@@ -774,7 +774,7 @@
     "note": "Marcados automaticamente por IA; pode haver erros.",
     "how": "Como é feito",
     "works": "{n} trabalho | {n} trabalhos",
-    "heading": "Objetivos de Desenvolvimento Sustentável"
+    "heading": "Objetivos de Desenvolvimento Sustentável (ODS)"
   },
   "lines": {
     "title": "Linhas de pesquisa",

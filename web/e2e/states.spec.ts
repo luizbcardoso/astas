@@ -21,7 +21,7 @@ for (const language of ["pt-BR", "en"] as const) {
 
     await page.goto(`/dashboard/ppgnano/trabalhos/2?${q}`);
     await expect(page.getByText(pt ? "Resumo não disponível no TEDE." : "Abstract not available on TEDE.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: pt ? "Objetivos de Desenvolvimento Sustentável" : "Sustainable Development Goals" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: pt ? "Objetivos de Desenvolvimento Sustentável (ODS)" : "Sustainable Development Goals (SDGs)" })).toHaveCount(0);
     await clean(page, `empty-work-${language}`);
 
     await page.goto(`/dashboard/ppgnano/topicos/T03?${q}`);
@@ -100,4 +100,10 @@ test("“O que o programa pesquisa” shows the areas and the map as cards, two 
   expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThan(2);
   expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 2);
   await page.screenshot({ path: "test-results/screens/home-featured-1280.png", fullPage: true });
+});
+
+test("the SDG heading of a work names the acronym (ODS)", async ({ page }) => {
+  await prepare(page, "light");
+  await page.goto("/dashboard/ppgnano/trabalhos/1");
+  await expect(page.getByRole("heading", { name: "Objetivos de Desenvolvimento Sustentável (ODS)" })).toBeVisible();
 });

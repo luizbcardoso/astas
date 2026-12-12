@@ -349,7 +349,7 @@
         "openalex_taxonomy": "Downloads OpenAlex's list of fields and topics.",
         "openalex_classify": "Places each work in an OpenAlex field and topic.",
         "openalex_trends": "Counts the publications per year in the world and in Brazil.",
-        "sdg": "Tags each work's Sustainable Development Goals, with AI.",
+        "sdg": "Tags each work's Sustainable Development Goals (SDGs), with AI.",
         "literature": "Chooses articles related to each topic and work."
       },
       "now": "Current state",
@@ -522,7 +522,7 @@
     "changedNote": "How much of the program each topic takes up. Highlighted, the ones that gained and lost the most ground.",
     "grew": "Rose from {first} to {last}",
     "shrank": "Fell from {first} to {last}",
-    "sdgs": "Sustainable Development Goals",
+    "sdgs": "Sustainable Development Goals (SDGs)",
     "sdgsNote": "Tagged by AI in {n} of the {total} works.",
     "sdgsOf": "of the {n} goals",
     "noSdgs": "No SDG tagged yet.",
@@ -774,7 +774,7 @@
     "note": "Tagged automatically by AI; there may be errors.",
     "how": "How it is done",
     "works": "{n} work | {n} works",
-    "heading": "Sustainable Development Goals"
+    "heading": "Sustainable Development Goals (SDGs)"
   },
   "lines": {
     "title": "Research lines",
