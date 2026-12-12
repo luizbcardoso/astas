@@ -4,7 +4,7 @@ import type { MapPoint, TopicSummary } from "@/api";
 import { AREA_ICON, AREA_VAR } from "@/areas";
 import { box, circle, contour, fill, join, meet, once, type Field } from "@/contour";
 import { gather } from "@/gather";
-import { separate, startOf } from "@/mapLayout";
+import { overlapping, separate, snap, startOf } from "@/mapLayout";
 import { useDashboard } from "@/composables/useDashboard";
 import { useMediaQuery } from "@/composables/useMediaQuery";
 
@@ -41,9 +41,10 @@ const needed = computed(() => {
   const { width } = size.value;
   if (!width || props.preview) return 0;
   const { name: [wide, tall], land, band } = scale.value;
-  const perRow = Math.max(Math.floor((width - 2 * (land + 10)) / (wide + land + GAP)), 1);
+  const [left, top] = [wide / 2 + land + 10, tall / 2 + band + land];
+  const perRow = Math.max(Math.floor((width - 2 * left) / (wide + GAP)) + 1, 1);
   const rows = Math.ceil(props.topics.length / perRow);
-  return Math.ceil((rows * (tall + 2 * band + 10 + GAP) + 2 * land) / scale.value.grow);
+  return Math.ceil((rows - 1) * (tall + 2 * band + 10) * 1.25 + 2 * top);
 });
 const clamp = (value: number, limit: number) => Math.min(Math.max(value, -limit), limit);
 
@@ -105,7 +106,9 @@ const names = computed(() => {
       name.y = Math.min(Math.max(name.y, top), height - top);
     }
   }
-  separate(placed, wide + GAP, tall + GAP, { left, right: width - left, top, bottom: height - top });
+  const [boxWide, boxTall, bounds] = [wide + GAP, tall + 2 * band + 10, { left, right: width - left, top, bottom: height - top }];
+  separate(placed, boxWide, boxTall, bounds);
+  if (overlapping(placed, boxWide, boxTall)) snap(placed, boxWide, boxTall, bounds);
   return placed.map((name) => ({
     ...name,
     dots: spread(name.points.map((point) => {

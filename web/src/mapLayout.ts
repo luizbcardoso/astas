@@ -17,7 +17,7 @@ function middle(values: number[]): number {
  * overlap, along the axis where they overlap least, and keeps them inside [left, right] × [top, bottom]. The forces
  * before it place the names near their works; this pass only guarantees that no name covers another. */
 export function separate<T extends { x: number; y: number }>(names: T[], wide: number, tall: number,
-  bounds: { left: number; right: number; top: number; bottom: number }, rounds = 300): T[] {
+  bounds: { left: number; right: number; top: number; bottom: number }, rounds = 1000): T[] {
   for (let round = 0; round < rounds; round++) {
     let moved = false;
     names.forEach((a, i) => names.slice(i + 1).forEach((b) => {
@@ -46,3 +46,33 @@ export function separate<T extends { x: number; y: number }>(names: T[], wide: n
 }
 
 const inside = (value: number, low: number, high: number) => value >= low && value <= high;
+
+/** Whether two of the names' boxes still overlap. */
+export function overlapping(names: { x: number; y: number }[], wide: number, tall: number): boolean {
+  return names.some((a, i) => names.slice(i + 1).some((b) => Math.abs(a.x - b.x) < wide - 0.5 && Math.abs(a.y - b.y) < tall - 0.5));
+}
+
+/** The fallback when pushing could not part every name: a grid of `wide` × `tall` cells inside the bounds, with room
+ * for every name, and each name moved to the nearest free cell (the closest pairs first), so the map keeps its rough
+ * layout and no name can cover another. */
+export function snap<T extends { x: number; y: number }>(names: T[], wide: number, tall: number,
+  bounds: { left: number; right: number; top: number; bottom: number }): T[] {
+  const columns = Math.max(Math.floor((bounds.right - bounds.left) / wide) + 1, 1);
+  const rows = Math.max(Math.floor((bounds.bottom - bounds.top) / tall) + 1, Math.ceil(names.length / columns));
+  const step = (from: number, to: number, count: number) => (count > 1 ? (to - from) / (count - 1) : 0);
+  const [dx, dy] = [step(bounds.left, bounds.right, columns), step(bounds.top, bounds.bottom, rows)];
+  const cells = Array.from({ length: columns * rows }, (_, index) => ({
+    x: columns > 1 ? bounds.left + (index % columns) * dx : (bounds.left + bounds.right) / 2,
+    y: rows > 1 ? bounds.top + Math.floor(index / columns) * dy : (bounds.top + bounds.bottom) / 2,
+  }));
+  const pairs = names.flatMap((name, n) => cells.map((cell, c) => ({ n, c, distance: Math.hypot(name.x - cell.x, name.y - cell.y) })))
+    .sort((a, b) => a.distance - b.distance);
+  const [taken, placed] = [new Set<number>(), new Set<number>()];
+  for (const { n, c } of pairs) {
+    if (placed.has(n) || taken.has(c)) continue;
+    Object.assign(names[n], cells[c]);
+    placed.add(n);
+    taken.add(c);
+  }
+  return names;
+}
