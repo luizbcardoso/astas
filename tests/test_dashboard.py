@@ -146,7 +146,8 @@ def test_work_detail_with_people_topics_and_similar(client):
     body = get(client, "works/1")
     assert body["authors"] == ["Autora Um"] and body["advisors"] == ["Orientadora A"]
     assert body["ai"] == {"title_en": True}
-    assert body["topics"] == [{"code": "T01", "label": {"pt": "Pele", "en": "Skin", "ai": True}, "primary": True}]
+    assert body["topics"] == [{"code": "T01", "label": {"pt": "Pele", "en": "Skin", "ai": True}, "area": None,
+                               "works": 2, "primary": True}]
     assert body["similar"][0]["id"] == 2 and body["similar"][0]["similarity"] == 0.71
     assert body["similar"][0]["title"] == "Grafeno e moléculas"
     assert [g["id"] for g in body["sdgs"]] == [3] and body["sdgs"][0]["score"] == 0.81

@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ArrowUpRight } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { api } from "@/api";
-import { AREA_ICON, AREA_VAR } from "@/areas";
 import AreaSeal from "@/components/AreaSeal.vue";
 import ArticleList from "@/components/ArticleList.vue";
 import FacetFlow from "@/components/FacetFlow.vue";
@@ -11,12 +9,12 @@ import OpenAlexPath from "@/components/OpenAlexPath.vue";
 import PageCrumbs from "@/components/PageCrumbs.vue";
 import PageState from "@/components/PageState.vue";
 import SdgList from "@/components/SdgList.vue";
+import TopicCard from "@/components/TopicCard.vue";
 import TopicEvolution from "@/components/TopicEvolution.vue";
 import WordCloud from "@/components/WordCloud.vue";
 import WorkItem from "@/components/WorkItem.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useResource } from "@/composables/useResource";
-import { Button } from "@/ui/button";
 import { PageHeader } from "@/ui/page-header";
 import { Pagination } from "@/ui/pagination";
 import { SectionHeader } from "@/ui/section-header";
@@ -124,9 +122,10 @@ const near = computed(() => {
           </div>
         </section>
         <section class="flex flex-col items-start gap-6">
-          <SectionHeader :title="t('topics.sdgs')" :description="data.sdgs.length ? t('topics.sdgsNote') : t('topics.noSdgs')" :bordered="false" />
+          <SectionHeader :title="t('topics.sdgs')" :bordered="false" class="gap-1">
+            <p class="text-body-sm text-muted-foreground">{{ data.sdgs.length ? t("topics.sdgsNote") : t("topics.noSdgs") }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
+          </SectionHeader>
           <SdgList v-if="data.sdgs.length" :sdgs="data.sdgs" :topic="data.code" class="-mx-3 -mt-2" />
-          <Button as-child variant="outline"><RouterLink :to="to('method')">{{ t("sdg.how") }}<ArrowUpRight aria-hidden="true" /></RouterLink></Button>
         </section>
       </div>
 
@@ -146,13 +145,7 @@ const near = computed(() => {
       <section v-if="near.length" class="flex flex-col gap-4 border-t border-border pt-10">
         <SectionHeader :title="t('topics.near')" :description="t('topics.nearNote')" :bordered="false" />
         <ul class="grid gap-4 tablet:grid-cols-3">
-          <li v-for="topic in near" :key="topic.code" class="flex" :style="{ '--tone': topic.area ? AREA_VAR[topic.area] : 'var(--muted-foreground)' }">
-            <RouterLink :to="to('topic', { code: topic.code })" class="relative isolate flex flex-1 tablet:min-h-36 flex-col justify-between gap-4 overflow-hidden rounded-xl bg-[color-mix(in_oklab,var(--tone)_24%,var(--background))] p-5 pr-24 outline-none transition-colors duration-75 hover:bg-[color-mix(in_oklab,var(--tone)_32%,var(--background))] focus-visible:ring-2 focus-visible:ring-ring">
-              <component :is="AREA_ICON[topic.area]" v-if="topic.area" aria-hidden="true" class="absolute -right-6 -bottom-6 -z-10 size-32 text-(--tone) opacity-35" />
-              <span class="text-body-md font-medium text-pretty" :lang="text(topic.label).lang">{{ text(topic.label).text }}</span>
-              <span class="text-body-sm tabular-nums">{{ t("topics.size", topic.works) }}</span>
-            </RouterLink>
-          </li>
+          <li v-for="topic in near" :key="topic.code" class="flex tablet:min-h-36"><TopicCard :topic="topic" /></li>
         </ul>
       </section>
     </template>

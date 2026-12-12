@@ -553,20 +553,15 @@
     "aiTranslation": "tradução por IA",
     "openTede": "Abrir no TEDE",
     "embargoed": "PDF sob embargo",
-    "author": "Autoria",
     "advisor": "Orientação",
     "coAdvisor": "Coorientação",
     "committee": "Banca",
     "keywords": "Palavras-chave",
     "abstract": "Resumo",
-    "more": "Ler o resumo inteiro",
     "less": "Mostrar menos",
-    "topics": "Tópicos deste trabalho",
-    "primary": "principal",
-    "secondary": "secundário",
-    "openalex": "Classificação OpenAlex:",
+    "topics": "Tópico | Tópicos",
     "similar": "Trabalhos parecidos",
-    "similarNote": "Os cinco trabalhos do programa com o texto mais parecido com este.",
+    "similarNote": "Os trabalhos do programa com o texto mais parecido com este.",
     "sdgFilter": "ODS",
     "lineFilter": "Linha de pesquisa",
     "yearFrom": "Ano inicial",
@@ -578,15 +573,18 @@
     "filters": "Filtros",
     "filtersActive": "Filtros ({n})",
     "noTopic": "Sem tópico neste modelo",
-    "pdf": "PDF no TEDE",
+    "pdf": "Ler o PDF",
     "noAbstract": "Resumo não disponível no TEDE.",
     "literature": "Artigos do mundo sobre este trabalho",
     "literatureNote": "Os mais próximos deste trabalho no OpenAlex. Abrem em nova aba.",
-    "noLiterature": "Sem artigos do OpenAlex ligados a este trabalho.",
     "showResults": "Ver {n} trabalhos",
-    "defended": "Defesa",
     "clearSearch": "Limpar a busca",
-    "clearFilters": "Limpar os filtros"
+    "clearFilters": "Limpar os filtros",
+    "titleEn": "Título em inglês",
+    "titleAi": "Traduzido por IA",
+    "about": "Sobre o trabalho",
+    "defendedOn": "Defesa em {date}",
+    "world": "Tema no OpenAlex"
   },
   "areas": {
     "physical_sciences": "Ciências Físicas",
@@ -740,14 +738,11 @@
     }
   },
   "sdg": {
-    "tag": "ODS {id} · {name}",
     "code": "ODS {id}",
     "note": "Marcados automaticamente por IA; pode haver erros.",
     "how": "Como é feito",
-    "none": "Nenhum ODS marcado para este trabalho.",
     "works": "{n} trabalho | {n} trabalhos",
-    "heading": "Objetivos de Desenvolvimento Sustentável",
-    "noteEmpty": "A marcação é automática, por IA; pode haver erros."
+    "heading": "Objetivos de Desenvolvimento Sustentável"
   },
   "lines": {
     "title": "Linhas de pesquisa",
@@ -757,11 +752,12 @@
     "topicNote": "Linhas dos trabalhos do tópico, segundo o Catálogo de Teses e Dissertações da CAPES.",
     "work": "Linha de pesquisa",
     "workNone": "Não se encaixa em nenhuma das linhas do programa",
-    "workSource": "Catálogo da CAPES"
+    "workSource": "Catálogo da CAPES",
+    "workAi": "Atribuída por IA"
   },
   "facets": {
     "title": "Do que tratam os trabalhos",
-    "note": "De um lado, o nanossistema principal de cada trabalho. Do outro, a aplicação. Classificação feita por IA, pode ter erros.",
+    "note": "O nanossistema principal e a aplicação de cada trabalho. Classificação feita por IA, pode ter erros.",
     "others": "Outros: {names}",
     "nanosystem": "Nanossistema principal",
     "application": "Aplicação principal",

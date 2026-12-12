@@ -169,7 +169,7 @@ export interface WorkDetail {
   advisors: string[];
   co_advisors: string[];
   committee: string[];
-  topics: { code: string; label: Label; primary: boolean }[];
+  topics: { code: string; label: Label; area?: Area | null; works?: number; primary: boolean }[];
   sdgs: (Sdg & { score: number })[];
   line: { id: number | null; label: Localized | null; ai: boolean } | null;
   openalex: string[];

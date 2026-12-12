@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowUpRight } from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api";
@@ -13,7 +12,6 @@ import WorksByYear from "@/components/WorksByYear.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useResource } from "@/composables/useResource";
 import { BANNER_COLOR, PROGRAM, programArea } from "@/program";
-import { Button } from "@/ui/button";
 import { SectionHeader } from "@/ui/section-header";
 
 const { t, slug, to, text, number } = useDashboard();
@@ -63,7 +61,9 @@ const facts = computed(() => {
     <PageState :state="state" @retry="reload" />
     <template v-if="state === 'ready' && data">
       <section v-if="data.topics.length" class="flex flex-col gap-6">
-        <SectionHeader :title="t('home.featured')" :description="t('home.featuredNote')" :bordered="false" />
+        <SectionHeader :title="t('home.featured')" :bordered="false" class="gap-1">
+          <p class="text-body-sm text-muted-foreground">{{ t("home.featuredNote") }} <RouterLink :to="to('topics')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("home.allTopics", { n: data.topics.length }) }}</RouterLink></p>
+        </SectionHeader>
         <TopicsByArea :topics="data.topics" :points="map?.points" />
       </section>
 
@@ -88,9 +88,10 @@ const facts = computed(() => {
           <ResearchLines :lines="data.lines" />
         </section>
         <section class="flex flex-col items-start gap-6">
-          <SectionHeader :title="t('home.sdgs')" :description="data.sdgs.length ? t('home.sdgsNote', { n: number(data.stats.with_sdg), total: number(data.stats.works) }) : t('home.noSdgs')" :bordered="false" />
+          <SectionHeader :title="t('home.sdgs')" :bordered="false" class="gap-1">
+            <p class="text-body-sm text-muted-foreground">{{ data.sdgs.length ? t("home.sdgsNote", { n: number(data.stats.with_sdg), total: number(data.stats.works) }) : t("home.noSdgs") }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
+          </SectionHeader>
           <SdgWheel v-if="data.sdgs.length" :sdgs="data.sdgs" class="w-full desktop:min-h-76" />
-          <Button as-child variant="outline"><RouterLink :to="to('method')">{{ t("sdg.how") }}<ArrowUpRight aria-hidden="true" /></RouterLink></Button>
         </section>
       </div>
 

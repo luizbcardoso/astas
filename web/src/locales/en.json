@@ -553,20 +553,15 @@
     "aiTranslation": "AI translation",
     "openTede": "Open in TEDE",
     "embargoed": "PDF under embargo",
-    "author": "Author",
     "advisor": "Supervisor",
     "coAdvisor": "Co-supervisor",
     "committee": "Committee",
     "keywords": "Keywords",
     "abstract": "Abstract",
-    "more": "Read the whole abstract",
     "less": "Show less",
-    "topics": "Topics of this work",
-    "primary": "main",
-    "secondary": "secondary",
-    "openalex": "OpenAlex classification:",
+    "topics": "Topic | Topics",
     "similar": "Similar works",
-    "similarNote": "The five works of the program whose text is closest to this one.",
+    "similarNote": "The works of the program whose text is closest to this one.",
     "sdgFilter": "SDG",
     "lineFilter": "Research line",
     "yearFrom": "First year",
@@ -578,15 +573,18 @@
     "filters": "Filters",
     "filtersActive": "Filters ({n})",
     "noTopic": "No topic in this model",
-    "pdf": "PDF on TEDE",
+    "pdf": "Read the PDF",
     "noAbstract": "Abstract not available on TEDE.",
     "literature": "World articles on this work",
     "literatureNote": "The closest to this work in OpenAlex. They open in a new tab.",
-    "noLiterature": "No OpenAlex articles linked to this work.",
     "showResults": "Show {n} works",
-    "defended": "Defence",
     "clearSearch": "Clear the search",
-    "clearFilters": "Clear the filters"
+    "clearFilters": "Clear the filters",
+    "titleEn": "Title in English",
+    "titleAi": "Translated by AI",
+    "about": "About the work",
+    "defendedOn": "Defended on {date}",
+    "world": "OpenAlex theme"
   },
   "areas": {
     "physical_sciences": "Physical Sciences",
@@ -740,14 +738,11 @@
     }
   },
   "sdg": {
-    "tag": "SDG {id} · {name}",
     "code": "SDG {id}",
     "note": "Tagged automatically by AI; there may be errors.",
     "how": "How it is done",
-    "none": "No SDG tagged for this work.",
     "works": "{n} work | {n} works",
-    "heading": "Sustainable Development Goals",
-    "noteEmpty": "Tagging is automatic, by AI; there may be errors."
+    "heading": "Sustainable Development Goals"
   },
   "lines": {
     "title": "Research lines",
@@ -757,11 +752,12 @@
     "topicNote": "The research lines of the topic's works, according to the CAPES catalogue of theses and dissertations.",
     "work": "Research line",
     "workNone": "Fits none of the program's lines",
-    "workSource": "CAPES catalogue"
+    "workSource": "CAPES catalogue",
+    "workAi": "Assigned by AI"
   },
   "facets": {
     "title": "What the works are about",
-    "note": "On one side, the main nanosystem of each work. On the other, its application. Classified by AI; there may be errors.",
+    "note": "The main nanosystem and the application of each work. Classified by AI; there may be errors.",
     "others": "Others: {names}",
     "nanosystem": "Main nanosystem",
     "application": "Main application",

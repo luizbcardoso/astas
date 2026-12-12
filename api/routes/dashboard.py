@@ -649,6 +649,7 @@ def work(slug: str, number: int, db: Db, request: Request, response: Response) -
             card_query(live).where(PubPaper.id.in_([row["related_paper_id"] for row in related])))}
         similar = [(rows[row["related_paper_id"]], row["similarity"]) for row in related
                    if row["related_paper_id"] in rows]
+        sizes = {topic["code"]: topic for topic in topics_with_counts(live)}
         return {
             "id": number, "title": paper.title_display or paper.title, "title_en": paper.title_en,
             "degree": paper.degree,
@@ -659,8 +660,8 @@ def work(slug: str, number: int, db: Db, request: Request, response: Response) -
                    if key in ("title_en", "abstract_en", "keywords_en")},
             "authors": names["author"], "advisors": names["advisor"], "co_advisors": names["co_advisor"],
             "committee": paper.committee,
-            "topics": [{"code": t["code"], "label": public_label(t["label"]), "primary": t["is_primary"]}
-                       for t in topics],
+            "topics": [{"code": t["code"], "label": public_label(t["label"]), "area": sizes[t["code"]]["area"],
+                        "works": sizes[t["code"]]["works"], "primary": t["is_primary"]} for t in topics],
             "sdgs": sdgs_of(live, paper_id),
             "line": line_of(live, paper_id),
             "openalex": openalex_paths(live, [paper_id]).get(paper_id, []),

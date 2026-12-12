@@ -2,9 +2,11 @@
 import { computed } from "vue";
 import type { Overview } from "@/api";
 import { useDashboard } from "@/composables/useDashboard";
+import { useMediaQuery } from "@/composables/useMediaQuery";
 
 const props = defineProps<{ overview: Overview }>();
 const { t, to, text, percent } = useDashboard();
+const isPhone = useMediaQuery("(max-width: 639.98px)");
 
 const LAST_POINT = 78;
 const most = computed(() => Math.max(...props.overview.topics.flatMap((topic) => topic.periods.map((period) => period.share)), 0.01) * 1.05);
@@ -30,7 +32,22 @@ const others = computed(() => lines.value.filter((line) => !changes.value.some((
 </script>
 
 <template>
-  <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 tablet:grid-cols-[minmax(0,1fr)_18rem]">
+  <ul v-if="isPhone" class="flex flex-col">
+    <li v-for="topic in changes" :key="topic.code" class="border-b border-border last:border-b-0">
+      <RouterLink :to="to('topic', { code: topic.code })" class="flex flex-wrap items-start gap-x-5 gap-y-1 rounded-sm py-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span class="basis-full text-body-md font-semibold tabular-nums" :class="topic.grew && 'text-primary-text'">{{ t(topic.grew ? "home.grew" : "home.shrank", { first: percent(topic.first), last: percent(topic.last) }) }}</span>
+        <span class="min-w-36 flex-1 text-body-sm text-pretty" :lang="text(topic.label).lang">{{ text(topic.label).text }}</span>
+        <span aria-hidden="true" class="flex w-36 flex-col gap-1.5">
+          <svg :viewBox="`0 0 ${LAST_POINT} 100`" preserveAspectRatio="none" class="h-20 w-full overflow-visible border-b border-foreground/60 [&_*]:[vector-effect:non-scaling-stroke]" fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <polyline v-for="line in lines" :key="line.code" :points="line.points" class="stroke-foreground/15" stroke-width="1" />
+            <polyline :points="topic.points" :class="topic.grew ? 'stroke-primary' : 'stroke-foreground'" stroke-width="3" />
+          </svg>
+          <span class="flex justify-between text-[0.6875rem] leading-4 text-muted-foreground tabular-nums"><span>{{ overview.periods[0] }}</span><span>{{ overview.periods[overview.periods.length - 1] }}</span></span>
+        </span>
+      </RouterLink>
+    </li>
+  </ul>
+  <div v-else class="grid grid-cols-[minmax(0,1fr)_18rem] gap-x-3">
     <div class="relative min-h-80 border-b border-foreground/60">
       <span v-for="(period, index) in overview.periods" :key="period" aria-hidden="true" class="absolute inset-y-0 w-px bg-border" :style="{ left: `${left(index)}%` }" />
       <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible [&_*]:[vector-effect:non-scaling-stroke]" fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -44,15 +61,15 @@ const others = computed(() => lines.value.filter((line) => !changes.value.some((
     <ul class="grid auto-rows-fr">
       <li v-for="topic in changes" :key="topic.code" class="flex items-center">
         <RouterLink :to="to('topic', { code: topic.code })" class="group flex flex-1 flex-col gap-0.5 rounded-sm py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span class="text-body-sm font-semibold tabular-nums tablet:text-body-md" :class="topic.grew && 'text-primary-text'">{{ t(topic.grew ? "home.grew" : "home.shrank", { first: percent(topic.first), last: percent(topic.last) }) }}</span>
+          <span class="text-body-md font-semibold tabular-nums" :class="topic.grew && 'text-primary-text'">{{ t(topic.grew ? "home.grew" : "home.shrank", { first: percent(topic.first), last: percent(topic.last) }) }}</span>
           <span class="text-body-sm text-pretty transition-colors group-hover:text-primary-text" :lang="text(topic.label).lang">{{ text(topic.label).text }}</span>
         </RouterLink>
       </li>
     </ul>
-    <ol class="relative mt-2 h-10 text-caption text-muted-foreground tabular-nums tablet:h-5 tablet:text-body-sm">
+    <ol class="relative mt-2 h-5 text-body-sm text-muted-foreground tabular-nums">
       <li
-        v-for="(period, index) in overview.periods" :key="period" class="absolute max-tablet:w-9"
-        :class="[index === 0 ? '' : '-translate-x-1/2', index > 0 && index < overview.periods.length - 1 && 'max-tablet:sr-only']" :style="{ left: `${left(index)}%` }"
+        v-for="(period, index) in overview.periods" :key="period" class="absolute"
+        :class="index > 0 && '-translate-x-1/2'" :style="{ left: `${left(index)}%` }"
       >
         {{ period }}
       </li>

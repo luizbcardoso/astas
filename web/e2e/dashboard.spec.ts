@@ -51,6 +51,21 @@ test("the topic page on a phone shows how the topic evolved and “Este tópico 
   await page.screenshot({ path: "test-results/screens/topic-world-360-light-pt-BR.png", fullPage: true });
 });
 
+test("the work page shows the abstract first and leads to the topic, the advisor's works and a keyword's works", async ({ page }) => {
+  await prepare(page, "light");
+  await page.goto("/dashboard/ppgnano/trabalhos/1");
+  await expect(page.getByText("Resumo escrito à mão para o teste.")).toBeVisible();
+  await clean(page);
+  await page.getByRole("link", { name: "hidrogel", exact: true }).click();
+  await expect(page).toHaveURL(/trabalhos\?q=hidrogel$/);
+  await page.goBack();
+  await page.getByRole("link", { name: "Orientadora A" }).click();
+  await expect(page).toHaveURL(/trabalhos\?q=Orientadora(\+|%20)A$/);
+  await page.goBack();
+  await page.locator("section").filter({ has: page.getByRole("heading", { name: "Tópico", exact: true }) }).getByRole("link", { name: /^Nanocápsulas para a pele/ }).click();
+  await expect(page).toHaveURL(/topicos\/T01$/);
+});
+
 test("the world page groups the topics by whether they grow here and in the world, and writes every change", async ({ page }) => {
   await prepare(page, "light");
   await page.goto("/dashboard/ppgnano/mundo");
