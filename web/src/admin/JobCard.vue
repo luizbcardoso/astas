@@ -2,15 +2,16 @@
 import { onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { admin, type Job } from "@/admin/api";
+import { useTime } from "@/admin/useTime";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Card } from "@/ui/card";
 import { Progress } from "@/ui/progress";
 
-/** A job's progress, time and log, refreshed every 2 s while it runs; it can be cancelled. */
 const props = defineProps<{ jobId: number }>();
 const emit = defineEmits<{ finished: [job: Job] }>();
 const { t } = useI18n();
+const { lasted } = useTime();
 const job = ref<Job>();
 let timer: number | undefined;
 let loop = 0;
@@ -33,15 +34,13 @@ onBeforeUnmount(() => {
 });
 
 const INTENT = { queued: "neutral", running: "blue", done: "success", failed: "danger", cancelled: "warning" } as const;
-const seconds = (job: Job) =>
-  job.started_at ? Math.round(((job.finished_at ? Date.parse(job.finished_at) : Date.now()) - Date.parse(job.started_at)) / 1000) : 0;
 </script>
 
 <template>
   <Card v-if="job" class="flex flex-col gap-3 p-5" :aria-busy="job.status === 'running'">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="flex items-center gap-2 text-body-md font-semibold">
-        {{ t(`admin.jobs.kind.${job.kind}`) }} <span class="text-muted-foreground">#{{ job.id }}</span>
+        {{ t(`admin.jobs.kind.${job.kind}`) }} <span class="font-normal text-muted-foreground tabular-nums">{{ job.id }}</span>
         <Badge variant="soft" :intent="INTENT[job.status]" size="sm">{{ t(`admin.jobs.status.${job.status}`) }}</Badge>
       </p>
       <Button v-if="['queued', 'running'].includes(job.status)" variant="outline" size="sm" @click="admin.cancelJob(job.id).then(restart)">
@@ -49,7 +48,7 @@ const seconds = (job: Job) =>
       </Button>
     </div>
     <Progress :model-value="Math.round(job.progress * 100)" :aria-label="t('admin.jobs.progress')" />
-    <p class="text-body-sm tabular-nums text-muted-foreground">{{ Math.round(job.progress * 100) }}% · {{ t("admin.jobs.seconds", { n: seconds(job) }) }}</p>
+    <p class="text-body-sm tabular-nums text-muted-foreground">{{ t("admin.jobs.sofar", { percent: Math.round(job.progress * 100), time: lasted(job.started_at, job.finished_at) }) }}</p>
     <p v-if="job.error" class="text-body-sm text-danger" role="alert">{{ job.error }}</p>
     <details v-if="job.log">
       <summary class="cursor-pointer text-body-sm">{{ t("admin.jobs.log") }}</summary>

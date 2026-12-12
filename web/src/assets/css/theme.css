@@ -69,11 +69,12 @@
 }
 
 @media print {
-  .admin-shell [data-collapsed],
-  .admin-shell header:has([data-sidebar-trigger]) {
+  .site-shell [data-collapsed],
+  .site-shell header:has([data-sidebar-trigger]),
+  .site-shell footer {
     display: none !important;
   }
-  .admin-shell main > * {
+  .site-shell main > * {
     max-width: none;
     padding: 0;
   }

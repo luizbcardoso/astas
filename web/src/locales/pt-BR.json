@@ -80,7 +80,7 @@
       "openalex": "OpenAlex e ODS",
       "reports": "Relatórios",
       "publication": "Publicação",
-      "jobs": "Jobs"
+      "jobs": "Tarefas"
     },
     "login": {
       "title": "Entrar na administração",
@@ -105,23 +105,22 @@
       "password_too_short": "A senha precisa de pelo menos 12 caracteres.",
       "invalid_email": "E-mail inválido.",
       "origin_not_allowed": "Endereço não autorizado. Confira PUBLIC_ORIGIN no .env.",
-      "job_already_queued": "Esse job já está na fila ou rodando.",
-      "job_not_active": "O job já terminou.",
+      "job_already_queued": "Essa tarefa já está na fila ou rodando.",
+      "job_not_active": "A tarefa já terminou.",
       "invalid_input": "Valor inválido. Use um link que comece com https://.",
       "not_authenticated": "Sessão expirada. Entre de novo.",
       "snapshot_frozen": "A versão no ar está congelada. Descongele antes de mudar.",
       "publish_disabled": "A publicação deste programa está desligada em Programas.",
-      "run_not_found": "Run não encontrada para este programa.",
+      "run_not_found": "Modelo não encontrado para este programa.",
       "not_published": "Nada publicado para este programa.",
       "snapshot_not_found": "Versão não encontrada.",
-      "labels_frozen": "Os rótulos desta run estão congelados.",
+      "labels_frozen": "Os rótulos deste modelo estão congelados.",
       "program_not_found": "Nenhum programa marcado para processar."
     },
     "jobs": {
       "cancel": "Cancelar",
       "progress": "Progresso",
-      "log": "Registro do job",
-      "seconds": "{n} s",
+      "log": "Registro da tarefa",
       "kind": {
         "harvest": "Coleta",
         "web_check": "Conferência com o site",
@@ -147,36 +146,33 @@
       "status": {
         "queued": "Na fila",
         "running": "Rodando",
-        "done": "Concluído",
+        "done": "Concluída",
         "failed": "Falhou",
-        "cancelled": "Cancelado"
-      }
+        "cancelled": "Cancelada"
+      },
+      "sofar": "{percent}% em {time}"
     },
     "programs": {
-      "lead": "Os 5 programas da UFN no TEDE. Escolha quais processar (baixar PDFs e modelar) e publicar, e o link do questionário de cada um.",
-      "oai": "Conexão com o TEDE (OAI-PMH)",
+      "lead": "Escolha quais programas processar e publicar.",
       "test": "Testar conexão",
       "oaiOk": "Conectado: {name} ({url}).",
       "oaiFailed": "Sem resposta de {url} ({error}).",
-      "collection": "coleção {c}",
-      "counts": "{papers} trabalhos · {pdfs} PDFs baixados",
+      "collection": "Coleção {c}",
       "process": "Processar",
       "publish": "Publicar",
       "survey": "Link do questionário",
-      "surveyHint": "Fica só no banco; não aparece no painel."
+      "surveyHint": "Só a administração vê. Não aparece no painel.",
+      "pdfs": "{n} PDF baixado | {n} PDFs baixados",
+      "processNote": "Baixa os PDFs e inclui os trabalhos nas análises.",
+      "publishNote": "Permite colocar o programa no painel público."
     },
     "harvest": {
-      "lead": "Traz os registros do TEDE pelo OAI-PMH. “Atualizar” busca só o que mudou desde a última coleta.",
+      "lead": "Traz os registros dos trabalhos guardados no TEDE, o repositório da UFN.",
       "update": "Atualizar",
       "full": "Coletar tudo de novo",
       "check": "Conferir com o site do TEDE",
       "last": "Última coleta",
       "never": "Nenhuma coleta ainda.",
-      "mode": {
-        "full": "Completa",
-        "incremental": "Incremental",
-        "undefined": "—"
-      },
       "new": "Novos",
       "changed": "Alterados",
       "unchanged": "Iguais",
@@ -185,11 +181,17 @@
       "collections": "Por coleção",
       "collection": "Coleção",
       "web": "Site do TEDE",
-      "oaiOnly": "só no OAI-PMH: {items}",
-      "total": "{n} registros ativos, {deleted} apagados."
+      "oaiOnly": "Só aqui: {items}",
+      "total": "{n} registros ativos, {deleted} apagados.",
+      "steps": {
+        "update": "Busca só o que mudou desde a última coleta.",
+        "full": "Busca de novo todos os registros, do começo.",
+        "check": "Compara o que temos com o que o site do TEDE mostra."
+      },
+      "here": "Aqui"
     },
     "cleaning": {
-      "lead": "Refaz a limpeza a partir dos registros coletados: nomes, resumos, datas, pessoas, duplicatas e ano pela capa. No fim sincroniza os PDFs dos programas marcados para processar.",
+      "lead": "Corrige os registros coletados e separa o que precisa de uma decisão sua.",
       "rerun": "Limpar de novo",
       "last": "Última limpeza",
       "records": "Registros",
@@ -198,7 +200,8 @@
       "unique": "Trabalhos",
       "harvested": "Coletados",
       "pairs": "Duplicatas",
-      "files": "PDFs dos programas ativos: {files} arquivos, {onDisk} no disco, {embargoed} sob embargo."
+      "files": "PDFs dos programas ativos: {files} arquivos, {onDisk} no disco, {embargoed} sob embargo.",
+      "step": "Corrige nomes, datas e resumos, junta duplicatas e atualiza os PDFs dos programas ativos."
     },
     "review": {
       "title": "Fila de revisão",
@@ -208,7 +211,7 @@
         "resolved": "Resolvidos",
         "dismissed": "Descartados"
       },
-      "kinds": "Tipos",
+      "kinds": "Tipo",
       "all": "Todos",
       "empty": "Nada nesta lista.",
       "note": "Nota",
@@ -221,7 +224,7 @@
         "duplicate_same_pdf_unrelated_titles": "Mesmo PDF, títulos diferentes",
         "duplicate_date_conflict": "Título igual, datas diferentes",
         "merge_conflict": "Conflito na fusão",
-        "program_mismatch": "Programa × coleção",
+        "program_mismatch": "Programa diferente da coleção",
         "no_year": "Sem ano",
         "version_review": "Versão do PDF",
         "section_missing": "Seção não achada",
@@ -238,21 +241,23 @@
         "version_review": "Outro PDF não parcial tem 15% mais texto que o escolhido ({reason}).",
         "section_missing": "{section} não foi achada na versão completa.",
         "section_out_of_range": "{section} tem {chars} caracteres (p. {first}–{last}), fora da faixa esperada."
-      }
+      },
+      "open": "Nada espera por você. | {n} item espera por você. | {n} itens esperam por você.",
+      "noted": "Nota: {note}"
     },
     "texts": {
-      "lead": "Escolhe a versão final de cada PDF, corta resumo, abstract, introdução e conclusão, conta os tokens do contexto do LLM e gera os embeddings. Só para os programas marcados para processar.",
+      "lead": "Tira de cada PDF as partes que o modelo de IA lê.",
       "extract": "Extrair textos",
       "tokens": "Contar tokens",
       "embed": "Gerar embeddings",
       "sections": "Seções",
-      "works": "{n} trabalhos",
+      "works": "Trabalhos",
       "section": "Seção",
       "status": {
-        "full": "versão completa",
-        "partial_only": "só parcial",
-        "none": "sem PDF legível",
-        "unknown": "não extraído"
+        "full": "Versão completa",
+        "partial_only": "Só parcial",
+        "none": "Sem PDF legível",
+        "unknown": "Não extraído"
       },
       "state": {
         "found": "Achada",
@@ -266,19 +271,20 @@
         "introduction": "Introdução",
         "conclusion": "Conclusão"
       },
-      "context": "Contexto do LLM (tokens)",
+      "context": "Tamanho dos textos",
       "noTokens": "Tokens ainda não contados.",
       "median": "Mediana",
       "p95": "Percentil 95",
       "max": "Máximo",
-      "abstractEn": "Abstract em inglês",
       "source": {
-        "metadata": "metadados",
-        "pdf": "PDF",
-        "none": "sem abstract"
+        "metadata": "Resumo em inglês do TEDE",
+        "pdf": "Resumo em inglês do PDF",
+        "none": "Sem resumo em inglês"
       },
-      "embeddings": "Embeddings (BGE-M3)",
-      "embedded": "Abstract: {abstract} trabalhos · perfil: {profile} trabalhos",
+      "embedded": {
+        "abstract": "Resumos convertidos",
+        "profile": "Perfis convertidos"
+      },
       "attention": "Trabalhos para olhar",
       "none": "Nenhum trabalho com problema.",
       "issue": {
@@ -293,10 +299,21 @@
         "conclusion_omitted": "Conclusão em branco",
         "conclusion_out_of_range": "Conclusão fora da faixa"
       },
-      "fit": "Contexto do perfil: {over} trabalhos passam de {budget} tokens de texto e {overWindow} passam da janela de 16K."
+      "fit": "Trabalhos com mais de {budget} tokens: {over}. Trabalhos que não cabem no modelo de IA: {overWindow}.",
+      "steps": {
+        "extract": "Escolhe a versão final de cada PDF e separa resumo, abstract, introdução e conclusão.",
+        "tokens": "Confere se o texto de cada trabalho cabe no modelo de IA.",
+        "embed": "Transforma os textos em números, para comparar os trabalhos entre si."
+      },
+      "attentionNote": "A extração achou algo fora do esperado nestes trabalhos.",
+      "sectionsNote": "Quantos trabalhos têm cada parte do texto.",
+      "where": "{section}: páginas {first} a {last}, {chars} caracteres",
+      "contextNote": "Em tokens, os pedaços de palavra que o modelo de IA conta.",
+      "prepared": "Prontos para a análise",
+      "preparedNote": "De onde veio o resumo em inglês e quantos textos já viraram números."
     },
     "openalex": {
-      "lead": "Coloca os trabalhos na taxonomia do OpenAlex (domínio, campo, subcampo e tópico), busca as séries anuais do mundo e do Brasil, marca os ODS e escolhe artigos relacionados a cada tópico e trabalho. O classificador roda na GPU; a API do OpenAlex é a reserva.",
+      "lead": "Liga os trabalhos ao OpenAlex, um catálogo mundial de pesquisa, e aos ODS da ONU.",
       "start": {
         "openalex_taxonomy": "Carregar taxonomia",
         "openalex_classify": "Classificar trabalhos",
@@ -304,52 +321,52 @@
         "sdg": "Marcar ODS",
         "literature": "Buscar literatura"
       },
-      "works": "Trabalhos",
-      "classified": "Classificados",
-      "series": "Séries",
-      "withSdg": "Com ODS (≥ 0,5)",
+      "classified": "Classificados, de {total}",
+      "series": "Séries anuais",
+      "withSdg": "Com ODS",
       "literature": "Artigos relacionados",
-      "taxonomy": "Taxonomia e classificação",
+      "taxonomy": "O catálogo tem {levels}. Classificação feita {route}.",
       "level": {
-        "domain": "Domínios",
-        "field": "Campos",
-        "subfield": "Subcampos",
-        "topic": "Tópicos"
+        "domain": "{n} domínios",
+        "field": "{n} campos",
+        "subfield": "{n} subcampos",
+        "topic": "{n} tópicos"
       },
-      "route": "Rota: {route}",
       "routes": {
-        "gpu": "GPU local",
-        "api": "API do OpenAlex"
+        "gpu": "na GPU local",
+        "api": "pela API do OpenAlex"
       },
-      "source": {
-        "local": "local",
-        "api": "API"
-      },
-      "fields": "Campos do tópico principal",
+      "fields": "Áreas dos trabalhos",
       "noClassification": "Nenhum trabalho classificado ainda.",
       "sdgs": "ODS do programa",
-      "consistency": "Três rodadas: mesmo conjunto em {same} dos trabalhos; maior diferença de escore {gap}.",
+      "consistency": "Em três rodadas, {same} dos trabalhos receberam os mesmos ODS. A maior diferença de confiança foi {gap}.",
       "noSdgs": "Nenhum ODS marcado ainda.",
       "goal": "Objetivo",
-      "atAnalysis": "≥ 0,4",
-      "atDashboard": "≥ 0,5",
-      "tag": "ODS {id} · {name}",
-      "cuts": "As análises usam 0,4, o corte do OpenAlex; o painel mostra só 0,5 ou mais. Marcados automaticamente por IA; pode haver erros."
+      "atAnalysis": "Nas análises",
+      "atDashboard": "No painel",
+      "cuts": "Marcados por IA, pode haver erros. As análises contam a partir de 0,4 de confiança e o painel, a partir de 0,5.",
+      "steps": {
+        "openalex_taxonomy": "Baixa a lista de áreas e tópicos do OpenAlex.",
+        "openalex_classify": "Coloca cada trabalho em uma área e um tópico do OpenAlex.",
+        "openalex_trends": "Conta as publicações por ano no mundo e no Brasil.",
+        "sdg": "Marca os Objetivos de Desenvolvimento Sustentável de cada trabalho, com IA.",
+        "literature": "Escolhe artigos relacionados a cada tópico e trabalho."
+      },
+      "now": "Situação atual",
+      "fieldsNote": "Número de trabalhos pelo tópico principal de cada um."
     },
     "reports": {
-      "lead": "Relatório do programa e de uma run: trabalhos, modelo, tópicos com termos, OpenAlex, ODS e literatura. Escolha o idioma, exporte as tabelas em CSV e imprima ou salve em PDF pelo navegador.",
-      "chooseRun": "Run",
+      "lead": "Monte o relatório de um modelo para imprimir, salvar em PDF ou baixar em CSV.",
+      "chooseRun": "Modelo",
       "language": "Idioma do relatório",
       "print": "Imprimir ou salvar PDF",
       "csv": "Baixar CSV",
-      "run": "Run {id}",
-      "live": "no ar",
-      "empty": "Nenhuma run com rótulos ainda. Gere os rótulos em Rótulos e facetas.",
+      "run": "Modelo {id}",
+      "empty": "Nenhum modelo com rótulos ainda.",
       "kicker": "Relatório ASTAS",
       "title": "{program} ({acronym})",
-      "subtitle": "Run {run} · gerado em {date}",
-      "snapshot": "versão publicada v{version} (run {run})",
-      "notPublished": "nenhuma versão publicada",
+      "snapshot": "Versão {version} no ar, do modelo {run}",
+      "notPublished": "Nenhuma versão publicada",
       "program": "Programa",
       "works": "Trabalhos",
       "masters": "Dissertações",
@@ -361,7 +378,7 @@
       "period": "Período",
       "noYear": "Sem ano",
       "model": "Modelo",
-      "modelLine": "Método {method}, texto {text}, {k} tópicos, semente {seed}.",
+      "modelLine": "Feito por {method}. Lê {text}. São {k} tópicos, com semente {seed}.",
       "metric": {
         "n_topics": "Tópicos",
         "effective_topics": "Tópicos efetivos",
@@ -393,13 +410,14 @@
       "sdgTitle": "ODS do programa",
       "goal": "Objetivo",
       "noSdgs": "Nenhum ODS marcado.",
-      "notes": "ODS com escore ≥ {cut} (classificador openalex-sdgs). Campo e tópico OpenAlex pelo classificador de tópicos v2, local ou pela API. Três períodos de cerca de seis anos."
+      "notes": "ODS marcados por IA, com confiança a partir de {cut}. Campo e tópico do OpenAlex dados pelo classificador de tópicos v2. Cada período tem cerca de seis anos.",
+      "made": "Gerado em {date}"
     },
     "publication": {
-      "lead": "O painel mostra só a versão publicada. Publicar copia uma run para uma nova versão; voltar reativa uma versão anterior; congelar trava a versão no ar e os rótulos durante a coleta.",
+      "lead": "Escolha qual versão de cada programa aparece no painel público.",
       "empty": "Nenhum programa marcado para processar ou publicar.",
-      "liveVersion": "No ar: v{version}",
-      "offline": "Fora do ar",
+      "liveVersion": "Versão {version} no ar desde {date}.",
+      "offline": "Fora do ar.",
       "frozen": "Congelada",
       "freeze": "Congelar",
       "unfreeze": "Descongelar",
@@ -407,13 +425,13 @@
       "publish": "Publicar",
       "rollback": "Voltar para esta",
       "disabled": "A publicação está desligada para este programa. Ligue em Programas.",
-      "frozenNote": "Versão congelada: não pode ser despublicada nem substituída, e os rótulos da run estão travados.",
-      "run": "Run a publicar",
-      "noRuns": "Nenhuma run com rótulos para publicar.",
+      "frozenNote": "Esta versão está congelada. Para trocar ou tirar do ar, descongele antes. Os rótulos também estão travados.",
+      "run": "Modelo a publicar",
+      "noRuns": "Nenhum modelo com rótulos para publicar.",
       "history": "Versões",
       "noSnapshots": "Nenhuma versão publicada ainda.",
       "version": "Versão",
-      "runColumn": "Run",
+      "runColumn": "Modelo",
       "status": "Estado",
       "publishedAt": "Publicada em",
       "works": "Trabalhos",
@@ -428,19 +446,19 @@
       "confirm": {
         "publish": {
           "title": "Publicar uma nova versão de {program}?",
-          "text": "A run escolhida é copiada para uma nova versão, que passa a ser a do painel. A versão atual fica no histórico."
+          "text": "O modelo escolhido vira uma nova versão, que passa a aparecer no painel. A versão atual fica no histórico."
         },
         "unpublish": {
           "title": "Despublicar {program}?",
           "text": "O painel deixa de mostrar este programa. As versões ficam no histórico e podem voltar."
         },
         "rollback": {
-          "title": "Voltar {program} para a v{version}?",
+          "title": "Voltar {program} para a versão {version}?",
           "text": "A versão escolhida volta a ser a do painel. Nada é apagado."
         },
         "freeze": {
           "title": "Congelar a versão no ar de {program}?",
-          "text": "Enquanto congelada, ela não pode ser despublicada nem substituída, e os rótulos da run ficam travados. Use quando a versão precisa ficar fixa, por exemplo durante uma avaliação."
+          "text": "Enquanto congelada, ela não pode ser trocada nem sair do ar, e os rótulos ficam travados. Use quando a versão precisa ficar fixa, por exemplo durante uma avaliação."
         },
         "unfreeze": {
           "title": "Descongelar {program}?",
@@ -449,16 +467,30 @@
       }
     },
     "jobsPage": {
-      "lead": "A fila e o histórico dos jobs. Abra um job para ver o progresso, o tempo e o registro.",
+      "lead": "Tudo o que já rodou e o que está na fila.",
       "kind": "Tipo",
       "status": "Estado",
       "allKinds": "Todos os tipos",
       "allStatuses": "Todos os estados",
-      "created": "Criado em",
+      "created": "Criada em",
       "duration": "Duração",
       "open": "Abrir",
-      "openJob": "Abrir o job {id}",
-      "empty": "Nenhum job com esses filtros."
+      "openJob": "Abrir a tarefa {id}",
+      "empty": "Nenhuma tarefa com esses filtros.",
+      "number": "Número"
+    },
+    "lastTime": "Última vez: {date}",
+    "model": "Modelo {id}, {method} com {n} tópicos",
+    "modelLive": "Modelo {id}, {method} com {n} tópicos (no ar)",
+    "time": {
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "hours": "{h} h {m} min"
+    },
+    "groups": {
+      "prepare": "Preparar os dados",
+      "publish": "Publicar",
+      "follow": "Acompanhar"
     }
   },
   "search": {

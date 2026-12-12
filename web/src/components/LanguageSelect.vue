@@ -2,28 +2,13 @@
 import { SelectRoot } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
 import RoundFlag from "@/components/RoundFlag.vue";
-import { isLanguage, setLanguage } from "@/i18n";
+import { useLanguage } from "@/composables/useLanguage";
 import { SelectContent, SelectItem, SelectTrigger } from "@/ui/select";
 
-/** Language as one Select bar at the foot of the sidebar, as on the FUSE site. Names stay in their own language. */
-const { t, locale } = useI18n();
-const route = useRoute();
-const router = useRouter();
-const options = computed(() => [
-  { value: "pt-BR", label: t("settings.pt"), country: "br" as const },
-  { value: "en", label: t("settings.en"), country: "gb" as const },
-]);
-const chosen = computed(() => options.value.find((option) => option.value === locale.value) ?? options.value[0]);
-const language = computed({
-  get: () => locale.value,
-  set: (value: string | undefined) => {
-    if (!isLanguage(value) || value === locale.value) return;
-    setLanguage(value);
-    router.replace({ query: { ...route.query, lang: value } });
-  },
-});
+const { t } = useI18n();
+const { options, language } = useLanguage();
+const chosen = computed(() => options.value.find((option) => option.value === language.value) ?? options.value[0]);
 </script>
 
 <template>

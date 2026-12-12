@@ -2,19 +2,21 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { admin, type ReportRun, type RunReport } from "@/admin/api";
+import FactList from "@/admin/FactList.vue";
+import { modelParts } from "@/admin/modelName";
 import { download, type Cell } from "@/admin/csv";
+import { fieldKey } from "@/openalex";
 import { Alert } from "@/ui/alert";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
-import { Card } from "@/ui/card";
 import { EmptyState } from "@/ui/empty-state";
+import { PageHeader } from "@/ui/page-header";
+import { SectionHeader } from "@/ui/section-header";
 import { Select } from "@/ui/select";
 import { Skeleton } from "@/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/ui/table";
 
-/** The report of the program and one run, in Portuguese by default or English; tables export as CSV
- * and the page prints to PDF from the browser. Only stored results are shown. */
-const { t, n, d } = useI18n();
+const { t, te, n, d } = useI18n();
 const runs = ref<ReportRun[]>([]);
 const acronym = ref("");
 const chosen = ref("");
@@ -54,14 +56,33 @@ async function loadReport(id: string) {
 onMounted(load);
 watch(chosen, loadReport);
 
-const describe = (run: ReportRun) =>
-  `${t("admin.reports.run", { id: run.id })} · ${run.params.method ?? ""} · ${run.params.text ?? ""} · K=${run.params.setting ?? run.topics}${run.live ? ` · ${t("admin.reports.live")}` : ""}`;
-const runOptions = computed(() => runs.value.map((run) => ({ value: String(run.id), label: describe(run) })));
+const runOptions = computed(() => runs.value.map((run) => ({ value: String(run.id), label: t(run.live ? "admin.modelLive" : "admin.model", modelParts(run)) })));
 const languageOptions = computed(() => [{ value: "pt", label: t("settings.pt") }, { value: "en", label: t("settings.en") }]);
 const PERIODS = ["2008-2014", "2015-2020", "2021-2026"];
 const METRICS = ["n_topics", "effective_topics", "coverage", "npmi", "c_v", "npmi_reference", "diversity", "silhouette_all", "supervisor_ami_all"];
 const label = (topic: RunReport["run"]["topics"][number]) => topic.label[language.value] ?? topic.label.pt ?? topic.code;
 const today = computed(() => d(new Date(), { dateStyle: "long" }, language.value === "pt" ? "pt-BR" : "en"));
+
+const methodKey = computed(() => {
+  const { method, clustering } = report.value?.run.params ?? {};
+  return method === "bertopic" ? `bertopic_${clustering}` : method;
+});
+const modelLine = computed(() => r("admin.reports.modelLine", {
+  method: te(`method.methodNames.${methodKey.value}`) ? r(`method.methodNames.${methodKey.value}`) : methodKey.value,
+  text: te(`method.texts.${report.value?.run.params.text}`) ? r(`method.texts.${report.value?.run.params.text}`) : report.value?.run.params.text,
+  k: report.value?.run.params.setting ?? report.value?.run.topics.length, seed: report.value?.run.params.seed ?? 0,
+}));
+const facts = computed(() => {
+  const program = report.value!.program;
+  return [
+    { key: "works", value: num(program.works) }, { key: "masters", value: num(program.degree.master ?? 0) }, { key: "doctorates", value: num(program.degree.doctorate ?? 0) },
+    { key: "years", value: `${program.first_year}–${program.last_year}` }, { key: "abstractEn", value: num(program.with_abstract_en) },
+    { key: "fullText", value: num(program.text_status.full ?? 0) }, { key: "supervisors", value: num(program.supervisors) },
+  ].map(({ key, value }) => ({ label: r(`admin.reports.${key}`), value }));
+});
+const metrics = computed(() => Object.entries(report.value!.run.metrics).filter(([name]) => METRICS.includes(name))
+  .sort(([a], [b]) => METRICS.indexOf(a) - METRICS.indexOf(b))
+  .map(([name, value]) => ({ label: r(`admin.reports.metric.${name}`), value: num(value, Number.isInteger(value) ? 0 : 3) })));
 
 function printReport() {
   window.print();
@@ -83,10 +104,7 @@ function sdgsCsv() {
 </script>
 
 <template>
-  <header class="flex flex-col gap-2 print:hidden">
-    <h1 tabindex="-1" class="text-heading-3 font-semibold">{{ t("admin.nav.reports") }}</h1>
-    <p class="max-w-prose text-body-md text-muted-foreground">{{ t("admin.reports.lead") }}</p>
-  </header>
+  <PageHeader :title="t('admin.nav.reports')" :description="t('admin.reports.lead')" :bordered="false" class="print:hidden" />
 
   <Alert v-if="failed" variant="soft" intent="danger" role="alert" class="print:hidden">
     {{ t("errors.load") }} <Button variant="link" size="sm" @click="load">{{ t("errors.retry") }}</Button>
@@ -101,30 +119,18 @@ function sdgsCsv() {
 
   <div v-if="chosen && !report && !failed" class="flex flex-col gap-4" aria-busy="true"><Skeleton class="h-9 w-1/2" /><Skeleton class="h-64 w-full" /></div>
 
-  <article v-if="report" :lang="language === 'pt' ? 'pt-BR' : 'en'" class="report flex flex-col gap-8">
+  <article v-if="report" :lang="language === 'pt' ? 'pt-BR' : 'en'" class="report flex flex-col gap-12 border-t border-border pt-10 print:border-0 print:pt-0">
     <header class="flex flex-col gap-1">
-      <p class="text-caption uppercase tracking-wide text-muted-foreground">{{ r("admin.reports.kicker") }}</p>
-      <h2 class="text-heading-4 font-semibold text-balance">
-        {{ r("admin.reports.title", { program: report.program.name[language] ?? report.program.name.pt, acronym: report.program.acronym }) }}
-      </h2>
-      <p class="text-body-sm text-muted-foreground">
-        {{ r("admin.reports.subtitle", { run: report.run.id, date: today }) }}
-        <template v-if="report.snapshot"> · {{ r("admin.reports.snapshot", { version: report.snapshot.version, run: report.snapshot.run_id }) }}</template>
-        <template v-else> · {{ r("admin.reports.notPublished") }}</template>
+      <h2 class="text-heading-4 font-semibold text-balance">{{ r("admin.reports.title", { program: report.program.name[language] ?? report.program.name.pt, acronym: report.program.acronym }) }}</h2>
+      <p class="flex flex-wrap gap-x-4 text-body-sm text-muted-foreground">
+        <span>{{ r("admin.reports.kicker") }}</span><span>{{ r("admin.reports.made", { date: today }) }}</span><span>{{ r("admin.reports.run", { id: report.run.id }) }}</span>
+        <span>{{ report.snapshot ? r("admin.reports.snapshot", { version: report.snapshot.version, run: report.snapshot.run_id }) : r("admin.reports.notPublished") }}</span>
       </p>
     </header>
 
-    <section class="flex flex-col gap-3">
-      <h3 class="text-body-lg font-semibold">{{ r("admin.reports.program") }}</h3>
-      <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-body-sm tablet:grid-cols-4">
-        <div><dt class="text-muted-foreground">{{ r("admin.reports.works") }}</dt><dd class="tabular-nums font-semibold">{{ num(report.program.works) }}</dd></div>
-        <div><dt class="text-muted-foreground">{{ r("admin.reports.masters") }}</dt><dd class="tabular-nums font-semibold">{{ num(report.program.degree.master ?? 0) }}</dd></div>
-        <div><dt class="text-muted-foreground">{{ r("admin.reports.doctorates") }}</dt><dd class="tabular-nums font-semibold">{{ num(report.program.degree.doctorate ?? 0) }}</dd></div>
-        <div><dt class="text-muted-foreground">{{ r("admin.reports.years") }}</dt><dd class="tabular-nums font-semibold">{{ report.program.first_year }}–{{ report.program.last_year }}</dd></div>
-        <div><dt class="text-muted-foreground">{{ r("admin.reports.abstractEn") }}</dt><dd class="tabular-nums font-semibold">{{ num(report.program.with_abstract_en) }}</dd></div>
-        <div><dt class="text-muted-foreground">{{ r("admin.reports.fullText") }}</dt><dd class="tabular-nums font-semibold">{{ num(report.program.text_status.full ?? 0) }}</dd></div>
-        <div><dt class="text-muted-foreground">{{ r("admin.reports.supervisors") }}</dt><dd class="tabular-nums font-semibold">{{ num(report.program.supervisors) }}</dd></div>
-      </dl>
+    <section class="flex flex-col gap-5">
+      <SectionHeader as="h3" :title="r('admin.reports.program')" :bordered="false" />
+      <FactList :facts="facts" />
       <div class="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -145,24 +151,15 @@ function sdgsCsv() {
       </div>
     </section>
 
-    <section class="flex flex-col gap-3">
-      <h3 class="text-body-lg font-semibold">{{ r("admin.reports.model") }}</h3>
-      <p class="text-body-sm">
-        {{ r("admin.reports.modelLine", { method: report.run.params.method ?? "", text: report.run.params.text ?? "", k: report.run.params.setting ?? report.run.topics.length, seed: report.run.params.seed ?? 0 }) }}
-      </p>
-      <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-body-sm tablet:grid-cols-3">
-        <div v-for="metric in METRICS.filter((m) => m in report!.run.metrics)" :key="metric">
-          <dt class="text-muted-foreground">{{ r(`admin.reports.metric.${metric}`) }}</dt>
-          <dd class="tabular-nums font-semibold">{{ num(report.run.metrics[metric], Number.isInteger(report.run.metrics[metric]) ? 0 : 3) }}</dd>
-        </div>
-      </dl>
+    <section class="flex flex-col gap-5">
+      <SectionHeader as="h3" :title="r('admin.reports.model')" :description="modelLine" :bordered="false" />
+      <FactList :facts="metrics" />
     </section>
 
-    <section class="flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h3 class="text-body-lg font-semibold">{{ r("admin.reports.topics") }}</h3>
-        <Button variant="outline" size="sm" class="print:hidden" @click="topicsCsv">{{ t("admin.reports.csv") }}</Button>
-      </div>
+    <section class="flex flex-col gap-5">
+      <SectionHeader as="h3" :title="r('admin.reports.topics')" :bordered="false">
+        <template #actions><Button variant="outline" size="sm" class="print:hidden" @click="topicsCsv">{{ t("admin.reports.csv") }}</Button></template>
+      </SectionHeader>
       <div class="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -180,7 +177,7 @@ function sdgsCsv() {
                 <Badge v-if="topic.label_source === 'edited'" variant="soft" size="sm" class="ml-1">{{ r("admin.reports.edited") }}</Badge>
               </TableHead>
               <TableCell class="text-right tabular-nums">{{ num(topic.works) }} ({{ percent(topic.share) }})</TableCell>
-              <TableCell>{{ topic.openalex_field ?? "—" }}</TableCell>
+              <TableCell>{{ topic.openalex_field ? r(fieldKey(topic.openalex_field)) : "—" }}</TableCell>
               <TableCell v-for="period in PERIODS" :key="period" class="text-right tabular-nums">{{ num(topic.periods[period] ?? 0) }}</TableCell>
             </TableRow>
           </TableBody>
@@ -190,9 +187,9 @@ function sdgsCsv() {
     </section>
 
     <section class="flex flex-col gap-4">
-      <h3 class="text-body-lg font-semibold">{{ r("admin.reports.details") }}</h3>
-      <Card v-for="topic in report.run.topics" :key="topic.code" class="report-topic flex flex-col gap-2 p-5">
-        <h4 class="text-body-md font-semibold">{{ topic.code }} · {{ label(topic) }}</h4>
+      <SectionHeader as="h3" :title="r('admin.reports.details')" :bordered="false" />
+      <div v-for="topic in report.run.topics" :key="topic.code" class="flex flex-col gap-2 border-t border-border pt-5">
+        <h4 class="text-body-md font-semibold">{{ topic.code }} {{ label(topic) }}</h4>
         <p class="text-body-sm"><span class="text-muted-foreground">{{ r("admin.reports.terms") }}:</span> {{ topic.terms.join(", ") }}</p>
         <p v-if="topic.openalex_topic" class="text-body-sm">
           <span class="text-muted-foreground">{{ r("admin.reports.openalexTopic") }}:</span>
@@ -214,14 +211,13 @@ function sdgsCsv() {
             <p v-else class="text-body-sm">{{ r("admin.reports.noLiterature") }}</p>
           </div>
         </div>
-      </Card>
+      </div>
     </section>
 
-    <section class="flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h3 class="text-body-lg font-semibold">{{ r("admin.reports.sdgTitle") }}</h3>
-        <Button variant="outline" size="sm" class="print:hidden" @click="sdgsCsv">{{ t("admin.reports.csv") }}</Button>
-      </div>
+    <section class="flex flex-col gap-5">
+      <SectionHeader as="h3" :title="r('admin.reports.sdgTitle')" :bordered="false">
+        <template #actions><Button variant="outline" size="sm" class="print:hidden" @click="sdgsCsv">{{ t("admin.reports.csv") }}</Button></template>
+      </SectionHeader>
       <EmptyState v-if="!report.sdgs.length" :title="r('admin.reports.noSdgs')" bordered />
       <div v-else class="overflow-x-auto">
         <Table>
@@ -233,13 +229,13 @@ function sdgsCsv() {
           </TableHeader>
           <TableBody>
             <TableRow v-for="goal in report.sdgs" :key="goal.id">
-              <TableHead scope="row" class="font-normal">{{ r("admin.reports.sdg", { id: goal.id }) }} · {{ goal.name[language] }}</TableHead>
+              <TableHead scope="row" class="font-normal"><span class="font-semibold">{{ r("admin.reports.sdg", { id: goal.id }) }}</span> {{ goal.name[language] }}</TableHead>
               <TableCell class="text-right tabular-nums">{{ num(goal.works) }} ({{ percent(goal.share) }})</TableCell>
             </TableRow>
           </TableBody>
         </Table>
       </div>
-      <p class="text-caption text-muted-foreground">{{ r("admin.reports.notes", { cut: num(report.sdg_cut, 1) }) }}</p>
+      <p class="max-w-prose text-body-sm text-muted-foreground">{{ r("admin.reports.notes", { cut: num(report.sdg_cut, 1) }) }}</p>
     </section>
   </article>
 </template>

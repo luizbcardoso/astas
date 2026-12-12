@@ -44,6 +44,10 @@ piece (`PageState.vue`, `BrokenMolecule.vue`), one sentence and one button.
 | Mundo: the topics grouped by whether they grow here and in the world, summed up on the Earth's horizon and each change written in words, and the works by large area and OpenAlex field, each as large as its share | OpenAlex e ODS: taxonomy, classification, series, SDGs |
 | Como foi feito: the four steps as an illustrated path, the published model's measures in plain words, the AI marks and the limits | Relatórios (prints to PDF), Publicação, Tarefas |
 
+The admin looks like the dashboard: both use the same frame (`web/src/layouts/SiteShell.vue`), page header and section
+headers. Each stage of the data (Coleta, Limpeza, Textos, OpenAlex) opens with its actions, one per row with what it
+does and when it last ran (`web/src/admin/StageSteps.vue`), and then shows the results.
+
 The dashboard shows no questionnaire invitation; the link set in Programas is only stored.
 
 ## Checks

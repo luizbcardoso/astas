@@ -80,7 +80,7 @@
       "openalex": "OpenAlex and SDGs",
       "reports": "Reports",
       "publication": "Publication",
-      "jobs": "Jobs"
+      "jobs": "Tasks"
     },
     "login": {
       "title": "Sign in to administration",
@@ -105,23 +105,22 @@
       "password_too_short": "The password needs at least 12 characters.",
       "invalid_email": "Invalid e-mail.",
       "origin_not_allowed": "Address not allowed. Check PUBLIC_ORIGIN in .env.",
-      "job_already_queued": "That job is already queued or running.",
-      "job_not_active": "The job has already finished.",
+      "job_already_queued": "That task is already queued or running.",
+      "job_not_active": "The task has already finished.",
       "invalid_input": "Invalid value. Use a link that starts with https://.",
       "not_authenticated": "Session expired. Sign in again.",
       "snapshot_frozen": "The live version is frozen. Unfreeze it before changing it.",
       "publish_disabled": "Publishing is off for this program in Programs.",
-      "run_not_found": "Run not found for this program.",
+      "run_not_found": "Model not found for this program.",
       "not_published": "Nothing is published for this program.",
       "snapshot_not_found": "Version not found.",
-      "labels_frozen": "The labels of this run are frozen.",
+      "labels_frozen": "The labels of this model are frozen.",
       "program_not_found": "No program is marked to process."
     },
     "jobs": {
       "cancel": "Cancel",
       "progress": "Progress",
-      "log": "Job log",
-      "seconds": "{n} s",
+      "log": "Task log",
       "kind": {
         "harvest": "Harvest",
         "web_check": "Check against the website",
@@ -150,33 +149,30 @@
         "done": "Done",
         "failed": "Failed",
         "cancelled": "Cancelled"
-      }
+      },
+      "sofar": "{percent}% in {time}"
     },
     "programs": {
-      "lead": "The 5 UFN programs in the TEDE. Choose which to process (download PDFs and model) and publish, and each one's questionnaire link.",
-      "oai": "Connection to the TEDE (OAI-PMH)",
+      "lead": "Choose which programs to process and publish.",
       "test": "Test connection",
       "oaiOk": "Connected: {name} ({url}).",
       "oaiFailed": "No answer from {url} ({error}).",
-      "collection": "collection {c}",
-      "counts": "{papers} works · {pdfs} PDFs downloaded",
+      "collection": "Collection {c}",
       "process": "Process",
       "publish": "Publish",
       "survey": "Questionnaire link",
-      "surveyHint": "Kept in the database only; not shown on the dashboard."
+      "surveyHint": "Only the administration sees it. Not shown on the dashboard.",
+      "pdfs": "{n} PDF downloaded | {n} PDFs downloaded",
+      "processNote": "Downloads the PDFs and includes the works in the analyses.",
+      "publishNote": "Allows the program on the public dashboard."
     },
     "harvest": {
-      "lead": "Brings the TEDE records through OAI-PMH. “Update” fetches only what changed since the last harvest.",
+      "lead": "Brings in the records of the works kept in the TEDE, UFN's repository.",
       "update": "Update",
       "full": "Harvest everything again",
       "check": "Check against the TEDE website",
       "last": "Last harvest",
       "never": "No harvest yet.",
-      "mode": {
-        "full": "Full",
-        "incremental": "Incremental",
-        "undefined": "—"
-      },
       "new": "New",
       "changed": "Changed",
       "unchanged": "Unchanged",
@@ -185,11 +181,17 @@
       "collections": "By collection",
       "collection": "Collection",
       "web": "TEDE website",
-      "oaiOnly": "only in OAI-PMH: {items}",
-      "total": "{n} active records, {deleted} deleted."
+      "oaiOnly": "Only here: {items}",
+      "total": "{n} active records, {deleted} deleted.",
+      "steps": {
+        "update": "Fetches only what changed since the last harvest.",
+        "full": "Fetches every record again, from the start.",
+        "check": "Compares what we have with what the TEDE website shows."
+      },
+      "here": "Here"
     },
     "cleaning": {
-      "lead": "Rebuilds the cleaning from the harvested records: names, abstracts, dates, people, duplicates and year from the cover. At the end it syncs the PDFs of the programs marked to process.",
+      "lead": "Corrects the harvested records and sets aside what needs your decision.",
       "rerun": "Clean again",
       "last": "Last cleaning",
       "records": "Records",
@@ -198,7 +200,8 @@
       "unique": "Works",
       "harvested": "Harvested",
       "pairs": "Duplicates",
-      "files": "PDFs of active programs: {files} files, {onDisk} on disk, {embargoed} embargoed."
+      "files": "PDFs of active programs: {files} files, {onDisk} on disk, {embargoed} embargoed.",
+      "step": "Corrects names, dates and abstracts, merges duplicates and updates the PDFs of the active programs."
     },
     "review": {
       "title": "Review queue",
@@ -208,7 +211,7 @@
         "resolved": "Resolved",
         "dismissed": "Dismissed"
       },
-      "kinds": "Kinds",
+      "kinds": "Kind",
       "all": "All",
       "empty": "Nothing in this list.",
       "note": "Note",
@@ -221,7 +224,7 @@
         "duplicate_same_pdf_unrelated_titles": "Same PDF, different titles",
         "duplicate_date_conflict": "Same title, different dates",
         "merge_conflict": "Merge conflict",
-        "program_mismatch": "Program × collection",
+        "program_mismatch": "Program differs from collection",
         "no_year": "No year",
         "version_review": "PDF version",
         "section_missing": "Section not found",
@@ -238,21 +241,23 @@
         "version_review": "Another non-partial PDF has 15% more text than the chosen one ({reason}).",
         "section_missing": "{section} was not found in the full version.",
         "section_out_of_range": "{section} has {chars} characters (p. {first}–{last}), outside the expected range."
-      }
+      },
+      "open": "Nothing is waiting for you. | {n} item is waiting for you. | {n} items are waiting for you.",
+      "noted": "Note: {note}"
     },
     "texts": {
-      "lead": "Chooses each work's final PDF, cuts resumo, abstract, introduction and conclusion, counts the LLM context tokens and builds the embeddings. Only for the programs marked to process.",
+      "lead": "Takes from each PDF the parts the AI model reads.",
       "extract": "Extract texts",
       "tokens": "Count tokens",
       "embed": "Build embeddings",
       "sections": "Sections",
-      "works": "{n} works",
+      "works": "Works",
       "section": "Section",
       "status": {
-        "full": "full version",
-        "partial_only": "partial only",
-        "none": "no readable PDF",
-        "unknown": "not extracted"
+        "full": "Full version",
+        "partial_only": "Partial only",
+        "none": "No readable PDF",
+        "unknown": "Not extracted"
       },
       "state": {
         "found": "Found",
@@ -266,19 +271,20 @@
         "introduction": "Introduction",
         "conclusion": "Conclusion"
       },
-      "context": "LLM context (tokens)",
+      "context": "Length of the texts",
       "noTokens": "Tokens not counted yet.",
       "median": "Median",
       "p95": "95th percentile",
       "max": "Maximum",
-      "abstractEn": "English abstract",
       "source": {
-        "metadata": "metadata",
-        "pdf": "PDF",
-        "none": "no abstract"
+        "metadata": "English abstract from the TEDE",
+        "pdf": "English abstract from the PDF",
+        "none": "No English abstract"
       },
-      "embeddings": "Embeddings (BGE-M3)",
-      "embedded": "Abstract: {abstract} works · profile: {profile} works",
+      "embedded": {
+        "abstract": "Abstracts converted",
+        "profile": "Profiles converted"
+      },
       "attention": "Works to look at",
       "none": "No work with a problem.",
       "issue": {
@@ -293,10 +299,21 @@
         "conclusion_omitted": "Blank conclusion",
         "conclusion_out_of_range": "Conclusion out of range"
       },
-      "fit": "Profile context: {over} works exceed {budget} text tokens and {overWindow} exceed the 16K window."
+      "fit": "Works with more than {budget} tokens: {over}. Works that do not fit in the AI model: {overWindow}.",
+      "steps": {
+        "extract": "Chooses the final version of each PDF and separates the Portuguese and English abstracts, introduction and conclusion.",
+        "tokens": "Checks that each work's text fits in the AI model.",
+        "embed": "Turns the texts into numbers, to compare the works with each other."
+      },
+      "attentionNote": "The extraction found something unexpected in these works.",
+      "sectionsNote": "How many works have each part of the text.",
+      "where": "{section}: pages {first} to {last}, {chars} characters",
+      "contextNote": "In tokens, the pieces of words the AI model counts.",
+      "prepared": "Ready for the analysis",
+      "preparedNote": "Where the English abstract came from and how many texts are already numbers."
     },
     "openalex": {
-      "lead": "Places the works in OpenAlex's taxonomy (domain, field, subfield and topic), fetches the yearly world and Brazil series, tags the SDGs and chooses articles related to each topic and work. The classifier runs on the GPU; OpenAlex's API is the fallback.",
+      "lead": "Links the works to OpenAlex, a worldwide research catalogue, and to the UN's SDGs.",
       "start": {
         "openalex_taxonomy": "Load taxonomy",
         "openalex_classify": "Classify works",
@@ -304,52 +321,52 @@
         "sdg": "Tag SDGs",
         "literature": "Find literature"
       },
-      "works": "Works",
-      "classified": "Classified",
-      "series": "Series",
-      "withSdg": "With SDGs (≥ 0.5)",
+      "classified": "Classified, of {total}",
+      "series": "Yearly series",
+      "withSdg": "With SDGs",
       "literature": "Related articles",
-      "taxonomy": "Taxonomy and classification",
+      "taxonomy": "The catalogue has {levels}. Classification made {route}.",
       "level": {
-        "domain": "Domains",
-        "field": "Fields",
-        "subfield": "Subfields",
-        "topic": "Topics"
+        "domain": "{n} domains",
+        "field": "{n} fields",
+        "subfield": "{n} subfields",
+        "topic": "{n} topics"
       },
-      "route": "Route: {route}",
       "routes": {
-        "gpu": "local GPU",
-        "api": "OpenAlex API"
+        "gpu": "on the local GPU",
+        "api": "through the OpenAlex API"
       },
-      "source": {
-        "local": "local",
-        "api": "API"
-      },
-      "fields": "Fields of the primary topic",
+      "fields": "Fields of the works",
       "noClassification": "No work classified yet.",
       "sdgs": "The program's SDGs",
-      "consistency": "Three runs: same set for {same} of the works; largest score difference {gap}.",
+      "consistency": "In three runs, {same} of the works got the same SDGs. The largest difference in confidence was {gap}.",
       "noSdgs": "No SDG tagged yet.",
       "goal": "Goal",
-      "atAnalysis": "≥ 0.4",
-      "atDashboard": "≥ 0.5",
-      "tag": "SDG {id} · {name}",
-      "cuts": "Analyses use 0.4, OpenAlex's cut-off; the dashboard shows only 0.5 or more. Tagged automatically by AI; there may be errors."
+      "atAnalysis": "In the analyses",
+      "atDashboard": "On the dashboard",
+      "cuts": "Tagged by AI, there may be errors. The analyses count from 0.4 confidence and the dashboard from 0.5.",
+      "steps": {
+        "openalex_taxonomy": "Downloads OpenAlex's list of fields and topics.",
+        "openalex_classify": "Places each work in an OpenAlex field and topic.",
+        "openalex_trends": "Counts the publications per year in the world and in Brazil.",
+        "sdg": "Tags each work's Sustainable Development Goals, with AI.",
+        "literature": "Chooses articles related to each topic and work."
+      },
+      "now": "Current state",
+      "fieldsNote": "Number of works by each one's main topic."
     },
     "reports": {
-      "lead": "Report of the program and one run: works, model, topics with terms, OpenAlex, SDGs and literature. Choose the language, export the tables as CSV and print or save as PDF from the browser.",
-      "chooseRun": "Run",
+      "lead": "Build a model's report to print, save as PDF or download as CSV.",
+      "chooseRun": "Model",
       "language": "Report language",
       "print": "Print or save PDF",
       "csv": "Download CSV",
-      "run": "Run {id}",
-      "live": "live",
-      "empty": "No run with labels yet. Make the labels in Labels and facets.",
+      "run": "Model {id}",
+      "empty": "No model with labels yet.",
       "kicker": "ASTAS report",
       "title": "{program} ({acronym})",
-      "subtitle": "Run {run} · made on {date}",
-      "snapshot": "published version v{version} (run {run})",
-      "notPublished": "no published version",
+      "snapshot": "Version {version} live, from model {run}",
+      "notPublished": "No published version",
       "program": "Program",
       "works": "Works",
       "masters": "Master's dissertations",
@@ -361,7 +378,7 @@
       "period": "Period",
       "noYear": "No year",
       "model": "Model",
-      "modelLine": "Method {method}, text {text}, {k} topics, seed {seed}.",
+      "modelLine": "Made by {method}. It reads {text}. There are {k} topics, with seed {seed}.",
       "metric": {
         "n_topics": "Topics",
         "effective_topics": "Effective topics",
@@ -393,13 +410,14 @@
       "sdgTitle": "SDGs of the program",
       "goal": "Goal",
       "noSdgs": "No SDGs tagged.",
-      "notes": "SDGs with score ≥ {cut} (openalex-sdgs classifier). OpenAlex field and topic from the v2 topic classifier, local or through the API. Three periods of about six years."
+      "notes": "SDGs tagged by AI, with confidence from {cut}. OpenAlex field and topic given by the v2 topic classifier. Each period has about six years.",
+      "made": "Made on {date}"
     },
     "publication": {
-      "lead": "The dashboard shows only the published version. Publishing copies a run into a new version; rolling back makes an earlier version live; freezing locks the live version and its labels during data collection.",
+      "lead": "Choose which version of each program appears on the public dashboard.",
       "empty": "No program is marked to process or publish.",
-      "liveVersion": "Live: v{version}",
-      "offline": "Offline",
+      "liveVersion": "Version {version} live since {date}.",
+      "offline": "Offline.",
       "frozen": "Frozen",
       "freeze": "Freeze",
       "unfreeze": "Unfreeze",
@@ -407,13 +425,13 @@
       "publish": "Publish",
       "rollback": "Roll back to this",
       "disabled": "Publishing is off for this program. Turn it on in Programs.",
-      "frozenNote": "Frozen version: it cannot be unpublished or replaced, and the run's labels are locked.",
-      "run": "Run to publish",
-      "noRuns": "No run with labels to publish.",
+      "frozenNote": "This version is frozen. Unfreeze it before replacing it or taking it down. The labels are locked too.",
+      "run": "Model to publish",
+      "noRuns": "No model with labels to publish.",
       "history": "Versions",
       "noSnapshots": "No published version yet.",
       "version": "Version",
-      "runColumn": "Run",
+      "runColumn": "Model",
       "status": "Status",
       "publishedAt": "Published on",
       "works": "Works",
@@ -428,19 +446,19 @@
       "confirm": {
         "publish": {
           "title": "Publish a new version of {program}?",
-          "text": "The chosen run is copied into a new version, which the dashboard then shows. The current version stays in the history."
+          "text": "The chosen model becomes a new version, which then appears on the dashboard. The current version stays in the history."
         },
         "unpublish": {
           "title": "Unpublish {program}?",
           "text": "The dashboard stops showing this program. The versions stay in the history and can come back."
         },
         "rollback": {
-          "title": "Roll {program} back to v{version}?",
+          "title": "Roll {program} back to version {version}?",
           "text": "The chosen version becomes the dashboard's again. Nothing is deleted."
         },
         "freeze": {
           "title": "Freeze the live version of {program}?",
-          "text": "While frozen it cannot be unpublished or replaced, and the run's labels are locked. Use it when the version must stay fixed, for example during an evaluation."
+          "text": "While frozen it cannot be replaced or taken down, and the labels are locked. Use it when the version must stay fixed, for example during an evaluation."
         },
         "unfreeze": {
           "title": "Unfreeze {program}?",
@@ -449,7 +467,7 @@
       }
     },
     "jobsPage": {
-      "lead": "The job queue and history. Open a job to see its progress, time and log.",
+      "lead": "Everything that has run and what is queued.",
       "kind": "Kind",
       "status": "Status",
       "allKinds": "All kinds",
@@ -457,8 +475,22 @@
       "created": "Created",
       "duration": "Duration",
       "open": "Open",
-      "openJob": "Open job {id}",
-      "empty": "No job with these filters."
+      "openJob": "Open task {id}",
+      "empty": "No task with these filters.",
+      "number": "Number"
+    },
+    "lastTime": "Last time: {date}",
+    "model": "Model {id}, {method} with {n} topics",
+    "modelLive": "Model {id}, {method} with {n} topics (live)",
+    "time": {
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "hours": "{h} h {m} min"
+    },
+    "groups": {
+      "prepare": "Prepare the data",
+      "publish": "Publish",
+      "follow": "Follow up"
     }
   },
   "search": {
