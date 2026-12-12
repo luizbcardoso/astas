@@ -87,3 +87,17 @@ test("without OpenAlex series a topic's evolution shows only the program", async
   await expect(page.getByText("sem dados", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Ainda não há dados do OpenAlex")).toBeVisible();
 });
+
+test("“O que o programa pesquisa” shows the areas and the map as cards, two per row", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await prepare(page, "light");
+  await page.goto("/dashboard/ppgnano");
+  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "O que o programa pesquisa" }) });
+  const cards = section.locator("ul > li");
+  await expect(cards.last().locator("svg")).toBeVisible();
+  const boxes = await Promise.all((await cards.all()).map((card) => card.boundingBox()));
+  expect(boxes.length).toBeGreaterThanOrEqual(3);
+  expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThan(2);
+  expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 2);
+  await page.screenshot({ path: "test-results/screens/home-featured-1280.png", fullPage: true });
+});
