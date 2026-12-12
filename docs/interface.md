@@ -8,8 +8,10 @@ The web app is Vue 3 with [FUSE UI](https://fuseui.overclk.tech/) components, ch
 - **FUSE components as the library ships them.** FUSE's CLI copies a component into `web/src/ui` (and charts
   into `web/src/charts`, their locales into `web/src/lib`); that code is not edited. Look is adjusted through tokens
   (`web/src/assets/css/theme.css`) and props. What FUSE lacks is composed from its components or taken from an
-  established library. The map of topics is an SVG of its own (`web/src/components/TopicMap.vue`): topics are placed by
-  the similarity of their works, then swap places where that joins an area into one region (`web/src/gather.ts`).
+  established library. The map of topics is an SVG of its own (`web/src/components/TopicMap.vue`), after
+  the bubble treemap of Görtler et al. (2018): one circle per topic, larger with more works, packed side by side
+  (`web/src/bubbles.ts`), and one contour around each area, made only of arcs (`web/src/contour.ts`). It does not show which topics are alike; the topic
+  page lists the nearest ones.
 - **Every text in the translation files.** `web/src/locales/pt-BR.json` and `en.json`, the same keys in both (a unit
   test checks it). Portuguese is the default; the language is chosen in the sidebar and kept in the browser.
 - **Three widths, two themes, two languages.** Every screen is checked at 360, 768 and 1280 px, light and dark,
@@ -38,8 +40,8 @@ piece (`PageState.vue`, `BrokenMolecule.vue`), one sentence and one button.
 
 | Dashboard (`/dashboard/<slug>`) | Admin (`/admin`) |
 |---|---|
-| Início: banner with the search (its picture is `public/brand/programs/<slug>-banner.webp` and its colour `BANNER_COLOR` in `program.ts`, both optional; the ppgnano photo is by Ecliptic Graphic on Unsplash, original in `src/assets/images/ppgnano-banner-original.jpg`), the areas with their largest topic beside a small version of the map of topics, each topic's share per period with the ones that changed the most named beside their lines, works per year, research lines, SDGs | Programas: process and publish switches, questionnaire link, OAI-PMH test |
-| Tópicos (the map) and each topic: a summary in one sentence, a cloud of the keywords its authors gave (the more works, the larger), its share per period in the program, the world and Brazil, as lines from one starting point with the change in words, the works flowing to their main nanosystem and application, works, research lines, SDGs, OpenAlex themes, related literature, the nearest topics on the map | Coleta and Limpeza: harvest, check, cleaning and the review queue |
+| Início: banner with the search (its picture is `public/brand/programs/<slug>-banner.webp` and its colour `BANNER_COLOR` in `program.ts`, both optional; the ppgnano photo is by Ecliptic Graphic on Unsplash, original in `src/assets/images/ppgnano-banner-original.jpg`), the areas with their largest topic beside a small version of the map of topics, the topics that changed the most, each a band as thick as its share in every period, works per year, research lines, SDGs | Programas: process and publish switches, questionnaire link, OAI-PMH test |
+| Tópicos (the map of circles) and each topic: a summary in one sentence, a cloud of the keywords its authors gave (the more works, the larger), its share per period in the program, the world and Brazil, as lines from one starting point with the change in words, the works flowing to their main nanosystem and application, works, research lines, SDGs, OpenAlex themes, related literature, the nearest topics on the map | Coleta and Limpeza: harvest, check, cleaning and the review queue |
 | Trabalhos: search in Portuguese and English, filters (years on a chart; topic, degree, line and SDG with several values and their counts). Each work: the abstract first, keywords and advisors that open a search, its topic beside the title, committee, line, OpenAlex theme and SDGs beside the abstract, similar works and related literature | Textos: versions, sections, tokens, embeddings |
 | Mundo: the topics grouped by whether they grow here and in the world, summed up on the Earth's horizon and each change written in words, and the works by large area and OpenAlex field, each as large as its share | OpenAlex e ODS: taxonomy, classification, series, SDGs |
 | Como foi feito: the four steps as an illustrated path, the published model's measures in plain words, the AI marks and the limits | Relatórios (prints to PDF), Publicação, Tarefas |

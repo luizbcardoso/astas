@@ -100,7 +100,8 @@ const TOPIC = "h-auto items-start gap-2 px-2 py-1.5 text-body-sm leading-snug da
                   <SidebarMenuButton :class="HOVER">
                     <component :is="area.icon" :style="{ color: area.color }" />
                     <span class="truncate">{{ t(`areas.${area.key}`) }}</span>
-                    <ChevronRight class="ml-auto transition-transform duration-200 group-data-[state=open]/menu-button:rotate-90 [&&]:size-4" />
+                    <span class="ml-auto text-muted-foreground tabular-nums">{{ area.topics.length }}</span>
+                    <ChevronRight class="transition-transform duration-200 group-data-[state=open]/menu-button:rotate-90 [&&]:size-4" />
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
                 <CollapsibleContent>

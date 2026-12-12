@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { MapPoint, TopicSummary } from "@/api";
+import type { TopicSummary } from "@/api";
 import AreaSeal from "@/components/AreaSeal.vue";
 import TopicMap from "@/components/TopicMap.vue";
 import { useDashboard } from "@/composables/useDashboard";
 
-const props = defineProps<{ topics: TopicSummary[]; points?: MapPoint[] }>();
+const props = defineProps<{ topics: TopicSummary[] }>();
 const { t, to, text, number } = useDashboard();
 
 const areas = computed(() => [...new Set(props.topics.map((topic) => topic.area))].map((area) => {
@@ -29,6 +29,6 @@ const areas = computed(() => [...new Set(props.topics.map((topic) => topic.area)
         </div>
       </li>
     </ul>
-    <RouterLink v-if="points?.length" :to="to('topics')" aria-hidden="true" tabindex="-1" class="max-tablet:order-first"><TopicMap :points="points" :topics="topics" preview /></RouterLink>
+    <RouterLink :to="to('topics')" aria-hidden="true" tabindex="-1" class="max-tablet:order-first"><TopicMap :topics="topics" preview /></RouterLink>
   </div>
 </template>

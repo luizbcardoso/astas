@@ -9,4 +9,6 @@ export const AREA_VAR: Record<Area, string> = {
   multidisciplinary: "var(--area-multidisciplinary)",
 };
 
+export const landOf = (color: string) => color.replace("--area-", "--land-");
+
 export const AREA_ICON = { physical_sciences: Atom, life_sciences: Leaf, health_sciences: HeartPulse, social_sciences: Users, multidisciplinary: Shapes };

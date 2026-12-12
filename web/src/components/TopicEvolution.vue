@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowRight } from "@lucide/vue";
 import { computed } from "vue";
 import type { TopicDetail } from "@/api";
 import OriginBadge from "@/components/OriginBadge.vue";
@@ -20,7 +21,7 @@ const series = computed(() => {
   const { periods } = props.topic.trend;
   return TREND_COLUMNS.map((key) => ({
     key, change: ratio(periods, key),
-    values: periods.map((period) => (period[key] === null ? "—" : key === "program" ? percent(period[key]) : share(period[key]))).join(" → "),
+    values: periods.map((period) => (period[key] === null ? "—" : key === "program" ? percent(period[key]) : share(period[key]))),
     growth: periods.map((period) => (periods[0][key] && period[key] !== null ? period[key] / periods[0][key] : null)),
   })).sort((a, b) => (b.change ?? -1) - (a.change ?? -1));
 });
@@ -55,7 +56,9 @@ const works = (period: string) => props.topic.periods.find((cell) => cell.period
         <div class="flex min-w-0 flex-col">
           <h3 class="text-body-sm text-muted-foreground">{{ columnName(line.key) }}</h3>
           <p class="text-body-md font-semibold first-letter:uppercase tablet:text-body-lg" :class="line.key === 'program' && 'text-primary-text'">{{ inWords(line.change) }}</p>
-          <p class="text-body-sm text-muted-foreground tabular-nums">{{ line.values }}</p>
+          <p class="flex flex-wrap items-center gap-x-1.5 text-body-sm text-muted-foreground tabular-nums">
+            <template v-for="(value, index) in line.values" :key="index"><ArrowRight v-if="index" aria-hidden="true" class="size-3.5 shrink-0" /><span>{{ value }}</span></template>
+          </p>
         </div>
       </li>
     </ul>

@@ -19,7 +19,6 @@ const { d } = useI18n();
 const program = inject(PROGRAM);
 const logo = computed(() => program?.value?.logo?.vertical_on_dark);
 const { data, state, reload } = useResource(slug, () => api.overview(slug.value));
-const { data: map } = useResource(slug, () => api.map(slug.value));
 
 const title = computed(() => {
   const name = text(program?.value?.name);
@@ -64,7 +63,7 @@ const facts = computed(() => {
         <SectionHeader :title="t('home.featured')" :bordered="false" class="gap-1">
           <p class="text-body-sm text-muted-foreground">{{ t("home.featuredNote") }} <RouterLink :to="to('topics')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("home.allTopics", { n: data.topics.length }) }}</RouterLink></p>
         </SectionHeader>
-        <TopicsByArea :topics="data.topics" :points="map?.points" />
+        <TopicsByArea :topics="data.topics" />
       </section>
 
       <section v-if="data.grew.length || data.shrank.length" class="flex flex-col gap-6">
@@ -82,7 +81,7 @@ const facts = computed(() => {
         </dl>
       </section>
 
-      <div class="grid gap-x-12 gap-y-14 desktop:grid-cols-2">
+      <div class="grid gap-x-12 gap-y-14 desktop:grid-cols-[5fr_6fr]">
         <section v-if="data.lines.lines.some((line) => line.works)" class="flex flex-col gap-6">
           <SectionHeader :title="t('lines.title')" :description="t('lines.note')" :bordered="false" />
           <ResearchLines :lines="data.lines" />
@@ -91,7 +90,7 @@ const facts = computed(() => {
           <SectionHeader :title="t('home.sdgs')" :bordered="false" class="gap-1">
             <p class="text-body-sm text-muted-foreground">{{ data.sdgs.length ? t("home.sdgsNote", { n: number(data.stats.with_sdg), total: number(data.stats.works) }) : t("home.noSdgs") }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
           </SectionHeader>
-          <SdgWheel v-if="data.sdgs.length" :sdgs="data.sdgs" class="w-full desktop:min-h-76" />
+          <SdgWheel v-if="data.sdgs.length" :sdgs="data.sdgs" class="w-full" />
         </section>
       </div>
 

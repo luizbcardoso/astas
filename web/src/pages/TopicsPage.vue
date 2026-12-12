@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { CircleDashed } from "@lucide/vue";
 import { computed } from "vue";
 import { api } from "@/api";
-import { AREA_ICON, AREA_VAR } from "@/areas";
+import AreaSeal from "@/components/AreaSeal.vue";
 import PageState from "@/components/PageState.vue";
 import TopicMap from "@/components/TopicMap.vue";
 import { useDashboard } from "@/composables/useDashboard";
@@ -19,8 +18,7 @@ const { data, state, reload } = useResource(slug, async () => {
 const sum = (topics: { works: number }[]) => topics.reduce((total, topic) => total + topic.works, 0);
 const inTopics = computed(() => sum(data.value?.topics ?? []));
 const areas = computed(() => [...new Set(data.value?.topics.map((topic) => topic.area))].map((area) => ({
-  key: area ?? "none", icon: area ? AREA_ICON[area] : CircleDashed, color: area ? AREA_VAR[area] : "var(--muted-foreground)",
-  works: sum(data.value!.topics.filter((topic) => topic.area === area)),
+  key: area ?? "none", area, works: sum(data.value!.topics.filter((topic) => topic.area === area)),
 })));
 </script>
 
@@ -28,9 +26,9 @@ const areas = computed(() => [...new Set(data.value?.topics.map((topic) => topic
   <article class="flex flex-col gap-8">
     <PageHeader :title="t('pages.topics')" :description="t(isPhone ? 'topics.lead' : 'topics.mapNote')" :bordered="false">
       <template v-if="!isPhone && areas.length" #meta>
-        <ul :aria-label="t('areas.legend')" class="flex flex-wrap gap-x-6 gap-y-2">
-          <li v-for="area in areas" :key="area.key" class="flex items-center gap-2">
-            <component :is="area.icon" aria-hidden="true" :style="{ color: area.color }" />
+        <ul :aria-label="t('areas.legend')" class="mt-2 flex flex-wrap gap-x-8 gap-y-3 pl-1">
+          <li v-for="area in areas" :key="area.key" class="flex items-center gap-3">
+            <AreaSeal :area="area.area" class="size-8" />
             <span><span class="font-medium text-foreground">{{ t(`areas.${area.key}`) }}</span> <span class="tabular-nums">{{ t("topics.size", area.works) }}</span></span>
           </li>
         </ul>
@@ -39,7 +37,7 @@ const areas = computed(() => [...new Set(data.value?.topics.map((topic) => topic
 
     <PageState :state="state" @retry="reload" />
     <section v-if="state === 'ready' && data" :aria-label="t('topics.map')" class="flex flex-col gap-12 tablet:pt-6">
-      <TopicMap :points="data.map.points" :topics="data.topics" />
+      <TopicMap :topics="data.topics" />
       <p class="text-body-sm text-muted-foreground">
         {{ t("topics.mapCount", { shown: number(inTopics), total: number(data.map.works) }) }} {{ t("topics.listNote") }}
       </p>

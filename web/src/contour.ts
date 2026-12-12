@@ -1,87 +1,50 @@
-type Xy = [number, number];
-export type Field = (x: number, y: number) => number;
+export interface Circle { x: number; y: number; radius: number }
 
-export const circle = (cx: number, cy: number, r: number): Field => (x, y) => Math.hypot(x - cx, y - cy) - r;
+const FULL = 2 * Math.PI;
+const turn = (from: number, to: number) => (((to - from) % FULL) + FULL) % FULL;
+const along = ({ x, y }: Circle, radius: number, angle: number) => ({ x: x + radius * Math.cos(angle), y: y + radius * Math.sin(angle) });
+const towards = (from: { x: number; y: number }, to: { x: number; y: number }) => Math.atan2(to.y - from.y, to.x - from.x);
+const arc = (radius: number, angle: number, sweep: 0 | 1, { x, y }: { x: number; y: number }) => `A${radius} ${radius} 0 ${angle > Math.PI ? 1 : 0} ${sweep} ${x.toFixed(2)} ${y.toFixed(2)}`;
 
-export const box = (cx: number, cy: number, halfWidth: number, halfHeight: number, r: number): Field => (x, y) => {
-  const [dx, dy] = [Math.abs(x - cx) - halfWidth + r, Math.abs(y - cy) - halfHeight + r];
-  return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r;
-};
-
-export const join = (shapes: Field[], soft: number): Field => (x, y) => -soft * Math.log(shapes.reduce((sum, shape) => sum + Math.exp(-shape(x, y) / soft), 1e-300));
-
-export const meet = (shapes: Field[], soft: number): Field => {
-  const outside = join(shapes.map((shape): Field => (x, y) => -shape(x, y)), soft);
-  return (x, y) => -outside(x, y);
-};
-
-const STEP = 8;
-const at = (index: number) => (index - 0.5) * STEP;
-const last = (side: number) => Math.ceil(side / STEP);
-
-export function once(field: Field): Field {
-  const seen: number[][] = [];
-  return (x, y) => {
-    const row = (seen[y / STEP + 0.5] ??= []);
-    return (row[x / STEP + 0.5] ??= field(x, y));
+export function contour(circles: Circle[], margin: number, bend: number) {
+  const meetings = circles.map((circle, index) => circles.flatMap((other, next) => {
+    const distance = Math.hypot(other.x - circle.x, other.y - circle.y);
+    const [own, reach] = [circle.radius + margin + bend, other.radius + margin + bend];
+    if (index === next || distance >= own + reach) return [];
+    const half = Math.acos((own ** 2 + distance ** 2 - reach ** 2) / (2 * own * distance));
+    const middle = towards(circle, other);
+    return [{ next, enter: middle - half, leave: middle + half }];
+  }));
+  const exposed = (index: number, angle: number, next: number) => {
+    const point = along(circles[index], circles[index].radius + margin + bend, angle);
+    return circles.every((other, at) => at === index || at === next || Math.hypot(point.x - other.x, point.y - other.y) >= other.radius + margin + bend);
   };
-}
+  const starts = new Map(meetings.flatMap((all, index) => all.filter(({ leave, next }) => exposed(index, leave, next)).map(({ leave, next }) => [`${index} ${next}`, { index, angle: leave }])));
 
-const INLAND = 5;
-
-export function fill(field: Field, width: number, height: number): Field {
-  const steps: number[][] = [];
-  const around = ([column, row]: Xy): Xy[] => [[column + 1, row], [column - 1, row], [column, row + 1], [column, row - 1]];
-  const reach = (places: Xy[], step: number) => places.filter(([column, row]) => {
-    if (column < 1 || row < 1 || column > last(width) || row > last(height) || steps[row]?.[column] !== undefined) return false;
-    if (!step && field(at(column), at(row)) < 0) return false;
-    (steps[row] ??= [])[column] = step;
-    return true;
+  const paths = circles.filter((_, index) => !meetings[index].length).map((circle) => {
+    const radius = circle.radius + margin;
+    const [right, left] = [along(circle, radius, 0), along(circle, radius, Math.PI)];
+    return `M${right.x} ${right.y}${arc(radius, 0, 1, left)}${arc(radius, 0, 1, right)}Z`;
   });
-  let edge: Xy[] = [];
-  for (let next = reach([[1, 1]], 0); next.length; next = reach(next.flatMap(around), 0)) edge.push(...next);
-  for (let step = 1; step < INLAND; step++) edge = reach(edge.flatMap(around), step);
-  return (x, y) => {
-    const step = steps[y / STEP + 0.5]?.[x / STEP + 0.5] ?? INLAND;
-    const value = field(x, y);
-    return step === 0 || (step < INLAND && value < 0) ? value : Math.min(value, -step * STEP);
-  };
-}
-
-export function contour(field: Field, width: number, height: number): string {
-  const [columns, rows] = [last(width) + 1, last(height) + 1];
-  const values = Array.from({ length: rows + 1 }, (_, row) => Array.from({ length: columns + 1 }, (_, column) =>
-    (row && column && row < rows && column < columns ? field(at(column), at(row)) : 1e3)));
-  const steps = new Map<string, { to: string; at: Xy }>();
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns; column++) {
-      const corners: Xy[] = [[column, row], [column + 1, row], [column + 1, row + 1], [column, row + 1]];
-      const inside = corners.map(([x, y]) => values[y][x] < 0);
-      const name = (side: number) => [`h${column},${row}`, `v${column + 1},${row}`, `h${column},${row + 1}`, `v${column},${row}`][side];
-      for (let side = 0; side < 4; side++) {
-        if (!inside[side] || inside[(side + 1) % 4]) continue;
-        const entry = [1, 2, 3].map((n) => (side + n) % 4).find((other) => !inside[other] && inside[(other + 1) % 4])!;
-        const [a, b] = [corners[side], corners[(side + 1) % 4]];
-        const part = values[a[1]][a[0]] / (values[a[1]][a[0]] - values[b[1]][b[0]]);
-        steps.set(name(side), { to: name(entry), at: [at(a[0] + (b[0] - a[0]) * part), at(a[1] + (b[1] - a[1]) * part)] });
-      }
+  for (const [key, first] of starts) {
+    let step: typeof first | undefined = first;
+    let turned = 0;
+    const from = along(circles[first.index], circles[first.index].radius + margin, first.angle);
+    let path = `M${from.x.toFixed(2)} ${from.y.toFixed(2)}`;
+    starts.delete(key);
+    while (step) {
+      const { index, angle }: typeof first = step;
+      const [circle, radius] = [circles[index], circles[index].radius + margin];
+      const { next, enter } = meetings[index].reduce((a, b) => (turn(angle, b.enter) < turn(angle, a.enter) ? b : a));
+      const center = along(circle, radius + bend, enter);
+      const inward = turn(towards(center, circles[next]), towards(center, circle));
+      path += arc(radius, turn(angle, enter), 1, along(circle, radius, enter));
+      path += arc(bend, inward, 0, along(circles[next], circles[next].radius + margin, towards(circles[next], center)));
+      turned += turn(angle, enter) - inward;
+      step = starts.get(`${next} ${index}`);
+      starts.delete(`${next} ${index}`);
     }
+    if (turned > 0) paths.push(`${path}Z`);
   }
-  let path = "";
-  const text = ([x, y]: Xy) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-  while (steps.size) {
-    const loop: Xy[] = [];
-    let key = steps.keys().next().value as string;
-    for (let found = steps.get(key); found; found = steps.get(key)) {
-      steps.delete(key);
-      loop.push(found.at);
-      key = found.to;
-    }
-    const half = (i: number): Xy => {
-      const [a, b] = [loop[i % loop.length], loop[(i + 1) % loop.length]];
-      return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    };
-    path += `M${text(half(0))}${loop.map((_, i) => `Q${text(loop[(i + 1) % loop.length])} ${text(half(i + 1))}`).join("")}Z`;
-  }
-  return path;
+  return paths.join("");
 }

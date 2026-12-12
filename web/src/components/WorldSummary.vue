@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { TopicSummary } from "@/api";
-import { AREA_ICON, AREA_VAR } from "@/areas";
+import AreaSeal from "@/components/AreaSeal.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { EARTH_LAND, EARTH_RADIUS, EARTH_WIDTH } from "@/earth";
 
@@ -26,13 +26,8 @@ const stands = computed(() => [...props.groups].sort((a, b) => ORDER.indexOf(a.k
           <span class="text-4xl font-semibold tabular-nums tablet:text-5xl">{{ stand.rows.length }}</span>
           <span class="mt-1 max-w-48 text-body-sm font-medium text-balance transition-colors duration-75 group-hover:text-primary-text tablet:text-body-md">{{ t(`world.${stand.key}`) }}</span>
           <span aria-hidden="true" class="-mb-3.5 mt-6 flex w-full justify-center tablet:mt-8 tablet:-mb-5 tablet:gap-0" :style="{ rotate: stand.tilt }">
-            <span v-for="row in stand.rows" :key="row.code" class="aspect-square max-w-7 min-w-0 flex-1 rounded-full bg-background p-0.5 tablet:max-w-10.5 tablet:p-[3px]">
-              <span
-                class="grid size-full place-items-center rounded-full"
-                :style="{ color: AREA_VAR[row.name?.area ?? 'multidisciplinary'], backgroundColor: `color-mix(in oklab, ${AREA_VAR[row.name?.area ?? 'multidisciplinary']} 22%, var(--background))` }"
-              >
-                <component :is="AREA_ICON[row.name?.area ?? 'multidisciplinary']" class="size-3/5" />
-              </span>
+            <span v-for="row in stand.rows" :key="row.code" class="aspect-square max-w-7 min-w-0 flex-1 rounded-full bg-background p-1 tablet:max-w-11 tablet:p-1.5">
+              <AreaSeal :area="row.name?.area ?? 'multidisciplinary'" class="size-full" />
             </span>
           </span>
         </a>

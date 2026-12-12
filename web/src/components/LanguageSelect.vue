@@ -18,8 +18,8 @@ const chosen = computed(() => options.value.find((option) => option.value === la
       <span class="min-w-0 flex-1 truncate">{{ chosen.label }}</span>
     </SelectTrigger>
     <SelectContent>
-      <SelectItem v-for="option in options" :key="option.value" :value="option.value" :text-value="option.label" class="pr-8 pl-2 [&>.absolute]:right-2 [&>.absolute]:left-auto">
-        <span class="flex items-center gap-2"><RoundFlag :country="option.country" class="size-5" />{{ option.label }}</span>
+      <SelectItem v-for="option in options" :key="option.value" :value="option.value" :text-value="option.label" class="not-first:mt-1 py-2.5 pr-9 pl-2.5 [&>.absolute]:right-2.5 [&>.absolute]:left-auto">
+        <span class="flex items-center gap-3"><RoundFlag :country="option.country" class="size-5" />{{ option.label }}</span>
       </SelectItem>
     </SelectContent>
   </SelectRoot>
