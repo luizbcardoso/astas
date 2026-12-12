@@ -1,5 +1,5 @@
 """Dashboard routes over a small hand-written snapshot: two topics, four works, not real data."""
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -29,8 +29,9 @@ def client(db):
         m.PubProgram(snapshot_id=S, id=1, collection="280", slug="ppgnano", acronym="PPGNano", name=NAME),
         paper(1, "Nanocápsulas na pele", 2010, abstract_pt="Hidrogel com nanocápsulas.", keywords_pt=["pele"],
               title_en="Nanocapsules on skin", provenance={"title_en": "ia"}, access_rights="open",
-              source_url="https://tede.example/1"),
+              source_url="https://tede.example/1", defended_on=date(2010, 3, 5), year_source="metadata"),
         paper(2, "GRAFENO E MOLÉCULAS", 2016, "doctorate", title_display="Grafeno e moléculas",
+              defended_on=date(2016, 4, 1), year_source="duplicate",
               keywords_pt=["grafeno", "Sensores"]),
         paper(3, "Grafeno funcionalizado", 2022, keywords_pt=["Grafeno", "grafeno"], keywords_en=["graphene"]),
         paper(4, "Trabalho sem ano", None),
@@ -154,6 +155,13 @@ def test_work_detail_with_people_topics_and_similar(client):
     assert body["literature"][0]["url"] == "https://openalex.org/W8"
     assert client.get("/api/public/programs/ppgnano/works/999").status_code == 404
     assert get(client, "works/2")["title"] == "Grafeno e moléculas"
+
+
+def test_defense_date_only_when_the_record_itself_gives_it(client):
+    # TEDE labels dc.date.issued "Data de defesa"; a record merged from a duplicate may carry the other record's date
+    assert get(client, "works/1")["defended_on"] == "2010-03-05"
+    assert get(client, "works/2")["defended_on"] is None
+    assert get(client, "works/2")["year"] == 2016
 
 
 def test_world_and_etag(client):

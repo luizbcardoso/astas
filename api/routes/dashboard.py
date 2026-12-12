@@ -653,8 +653,11 @@ def work(slug: str, number: int, db: Db, request: Request, response: Response) -
         return {
             "id": number, "title": paper.title_display or paper.title, "title_en": paper.title_en,
             "degree": paper.degree,
-            "year": paper.year, "defended_on": paper.defended_on, "abstract_pt": paper.abstract_pt,
-            "abstract_en": paper.abstract_en, "keywords_pt": paper.keywords_pt, "keywords_en": paper.keywords_en,
+            "year": paper.year,
+            # TEDE labels dc.date.issued "Data de defesa"; a date taken from a merged duplicate is not this record's
+            "defended_on": paper.defended_on if paper.year_source == "metadata" else None,
+            "abstract_pt": paper.abstract_pt, "abstract_en": paper.abstract_en,
+            "keywords_pt": paper.keywords_pt, "keywords_en": paper.keywords_en,
             "access": paper.access_rights, "source_url": paper.source_url, "pdf_url": paper.pdf_url,
             "ai": {key: value == "ia" for key, value in paper.provenance.items()
                    if key in ("title_en", "abstract_en", "keywords_en")},
