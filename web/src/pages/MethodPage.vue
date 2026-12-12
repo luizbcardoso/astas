@@ -5,7 +5,6 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api";
 import MethodScene, { type Scene } from "@/components/MethodScene.vue";
-import PageCrumbs from "@/components/PageCrumbs.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useResource } from "@/composables/useResource";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/ui/accordion";
@@ -39,17 +38,15 @@ const text = computed(() => (data.value?.model.text ? t(`method.texts.${data.val
 
 <template>
   <article class="flex flex-col gap-14 desktop:[&>section]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] [&>section]:grid [&>section]:gap-x-12 [&>section]:gap-y-6">
-    <PageHeader :title="t('pages.method')" :description="t('method.lead')">
-      <template #breadcrumb><PageCrumbs :current="t('nav.method')" /></template>
-    </PageHeader>
+    <PageHeader :title="t('pages.method')" :description="t('method.lead')" :bordered="false" />
 
-    <ol class="grid gap-y-10 min-[640px]:grid-cols-2 desktop:grid-cols-4">
+    <ol class="grid gap-y-10 sm:grid-cols-2 desktop:grid-cols-4">
       <li v-for="(scene, index) in scenes" :key="scene" class="group">
         <MethodScene
           :scene="scene"
-          class="rounded-xl min-[640px]:rounded-none min-[640px]:group-odd:rounded-l-xl min-[640px]:group-even:rounded-r-xl desktop:rounded-none! desktop:group-first:rounded-l-xl! desktop:group-last:rounded-r-xl!"
+          class="rounded-xl sm:rounded-none sm:group-odd:rounded-l-xl sm:group-even:rounded-r-xl desktop:rounded-none! desktop:group-first:rounded-l-xl! desktop:group-last:rounded-r-xl!"
         />
-        <div class="flex flex-col gap-2 pt-5 min-[640px]:pr-8">
+        <div class="flex flex-col gap-2 pt-5 sm:pr-8">
           <h2 class="text-body-lg font-semibold">{{ index + 1 }}. {{ t(`method.steps.${scene}.title`) }}</h2>
           <p class="text-body-md text-muted-foreground">{{ t(`method.steps.${scene}.text`) }}</p>
         </div>

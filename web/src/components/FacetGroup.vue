@@ -7,7 +7,7 @@ import { Checkbox } from "@/ui/checkbox";
 const props = defineProps<{ title: string; options: { value: string; label: string; lang?: string; code?: string; works: number }[]; chosen: string[] }>();
 defineEmits<{ toggle: [value: string] }>();
 const { t, number } = useDashboard();
-const ROWS = 6;
+const ROWS = 5;
 const open = ref(false);
 const useful = computed(() => props.options.filter((option) => option.works || props.chosen.includes(option.value)));
 const shown = computed(() => useful.value.filter((option, index) => open.value || index < ROWS || props.chosen.includes(option.value)));

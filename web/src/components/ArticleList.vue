@@ -23,9 +23,6 @@ const { t } = useDashboard();
       <p class="flex flex-wrap gap-x-4 text-body-sm text-muted-foreground">
         <span v-if="item.venue" lang="en">{{ item.venue }}</span><span v-if="item.year" class="tabular-nums">{{ item.year }}</span>
       </p>
-      <p v-if="item.terms.length" class="text-body-sm text-muted-foreground">
-        {{ t("topics.sharedTerms", { terms: "" }) }}<span lang="en">{{ item.terms.join(", ") }}</span>
-      </p>
     </li>
   </ul>
 </template>

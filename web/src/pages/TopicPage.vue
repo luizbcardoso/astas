@@ -64,14 +64,14 @@ const near = computed(() => {
 </script>
 
 <template>
-  <article class="flex flex-col gap-14">
+  <article class="flex flex-col gap-16">
     <PageCrumbs v-if="!shown" parent="topics" :current="code" />
 
     <PageState v-if="!shown" :state="state" @retry="reload" />
     <template v-if="shown && data">
       <div class="grid items-center gap-x-12 gap-y-6 desktop:grid-cols-[minmax(0,1fr)_26rem]">
         <PageHeader :title="label.text" :lang="label.lang" :bordered="false" class="[&_h1]:max-w-3xl [&_h1]:text-pretty">
-          <template #breadcrumb><PageCrumbs parent="topics" :current="code" :lang="language" /></template>
+          <template #breadcrumb><PageCrumbs parent="topics" :current="label.text" :lang="label.lang" /></template>
           <template v-if="data.area" #avatar><AreaSeal :area="data.area" class="size-14" /></template>
           <template #meta>
             <span :lang="language">{{ t("topics.size", data.works) }}</span>
@@ -86,18 +86,18 @@ const near = computed(() => {
         </figure>
       </div>
 
-      <section v-if="data.trend.periods.length" class="flex flex-col gap-6 border-t border-border pt-10">
+      <section v-if="data.trend.periods.length" class="flex flex-col gap-6">
         <SectionHeader :title="t('topics.evolution')" :description="t('topics.evolutionNote')" :bordered="false" class="max-w-prose" />
         <TopicEvolution :topic="data" />
         <p class="max-w-prose text-body-sm text-pretty text-muted-foreground">{{ t("topics.coverage", { year: data.trend.last_year ?? "—" }) }}</p>
       </section>
 
-      <section v-if="facets.length" class="flex flex-col gap-6 border-t border-border pt-10">
+      <section v-if="facets.length" class="flex flex-col gap-6">
         <SectionHeader :title="t('facets.title')" :description="t('facets.note')" :bordered="false" class="max-w-prose" />
         <FacetFlow :works="data.works" :facets="facets" />
       </section>
 
-      <section class="flex flex-col gap-3 border-t border-border pt-10">
+      <section class="flex flex-col gap-3">
         <SectionHeader :title="t('topics.worksOf', { n: data.total })" :bordered="false" />
         <ul>
           <WorkItem v-for="(work, index) in data.items" :key="work.id" :work="work" :same-year="index > 0 && work.year === data.items[index - 1].year" hide-topic />
@@ -105,7 +105,7 @@ const near = computed(() => {
         <Pagination v-if="data.total > data.page_size" v-model="page" :total="data.total" :items-per-page="data.page_size" variant="spread" />
       </section>
 
-      <div class="grid gap-x-12 gap-y-14 border-t border-border pt-10 desktop:grid-cols-2">
+      <div class="grid gap-x-12 gap-y-14 desktop:grid-cols-2">
         <section v-if="data.lines.lines.some((line) => line.works)" class="flex flex-col gap-6">
           <SectionHeader :title="t('lines.title')" :description="t('lines.topicNote')" :bordered="false" />
           <ul class="-mx-3 -mt-2 flex flex-col">
@@ -129,7 +129,7 @@ const near = computed(() => {
         </section>
       </div>
 
-      <div class="grid gap-x-12 gap-y-14 border-t border-border pt-10 desktop:grid-cols-2">
+      <div class="grid gap-x-12 gap-y-14 desktop:grid-cols-2">
         <section id="world" class="flex flex-col gap-6">
           <SectionHeader :title="t('topics.world')" :description="t('topics.worldNote')" :bordered="false" />
           <ul class="flex flex-col gap-5">
@@ -142,7 +142,7 @@ const near = computed(() => {
         </section>
       </div>
 
-      <section v-if="near.length" class="flex flex-col gap-4 border-t border-border pt-10">
+      <section v-if="near.length" class="flex flex-col gap-4">
         <SectionHeader :title="t('topics.near')" :description="t('topics.nearNote')" :bordered="false" />
         <ul class="grid gap-4 tablet:grid-cols-3">
           <li v-for="topic in near" :key="topic.code" class="flex tablet:min-h-36"><TopicCard :topic="topic" /></li>

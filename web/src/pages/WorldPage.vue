@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { Info } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { api } from "@/api";
-import PageCrumbs from "@/components/PageCrumbs.vue";
 import PageState from "@/components/PageState.vue";
 import TopicGrowth from "@/components/TopicGrowth.vue";
 import WorksMosaic from "@/components/WorksMosaic.vue";
@@ -23,14 +21,10 @@ const all = ref(false);
 </script>
 
 <template>
-  <article class="flex flex-col gap-10">
-    <PageHeader :title="t('pages.world')" :description="t('world.lead')">
-      <template #breadcrumb><PageCrumbs :current="t('nav.world')" /></template>
+  <article class="flex flex-col gap-16">
+    <PageHeader :title="t('pages.world')" :description="t('world.lead')" :bordered="false">
       <template v-if="data" #meta>
-        <p class="flex items-start gap-2">
-          <Info aria-hidden="true" class="mt-[0.5lh] shrink-0 -translate-y-1/2" />
-          <span>{{ t("world.coverage", { year: data.sparse.last_year ?? "—" }) }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></span>
-        </p>
+        <p>{{ t("world.coverage", { year: data.sparse.last_year ?? "—" }) }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
       </template>
     </PageHeader>
 
@@ -41,12 +35,12 @@ const all = ref(false);
         <TopicGrowth :topics="data.topics" :named="data.named" />
       </section>
 
-      <section class="flex flex-col gap-6 border-t border-border pt-10">
+      <section class="flex flex-col gap-6">
         <SectionHeader :title="t('world.where')" :description="t('world.classified', { n: number(data.classified) })" :bordered="false" class="max-w-prose" />
         <WorksMosaic :domains="data.domains" :fields="data.fields" :total="data.classified" />
       </section>
 
-      <section class="flex flex-col gap-4 border-t border-border pt-10">
+      <section class="flex flex-col gap-4">
         <SectionHeader :title="t('world.sparse')" :description="t('world.sparseNote', { threshold: number(data.sparse.threshold), window: data.sparse.window, checked: number(data.sparse.checked), n: number(sparse.length) })" :bordered="false" class="max-w-prose" />
         <template v-if="sparse.length">
           <ul class="border-t border-border">

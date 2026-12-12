@@ -138,7 +138,6 @@ const TOPIC = "h-auto items-start gap-2 px-2 py-1.5 text-body-sm leading-snug da
                       <SidebarMenuSub>
                         <SidebarMenuSubItem v-for="topic in area.topics" :key="topic.code">
                           <SidebarMenuSubButton :as="ShellLink" :href="topic.href" :active="topic.active" :class="[HOVER, TOPIC]">
-                            <span class="shrink-0 tabular-nums">{{ topic.code }}</span>
                             <span class="min-w-0" :lang="topic.label.lang">{{ topic.label.text }}</span>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>

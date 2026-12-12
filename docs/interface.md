@@ -19,11 +19,11 @@ The web app is Vue 3 with [FUSE UI](https://fuseui.overclk.tech/) components, ch
   control.
 - **Touch targets of at least 24 × 24 px** (WCAG 2.2, criterion 2.5.8, level AA), checked by the end-to-end tests.
 - **Colour is never the only cue.** A topic's colour follows its large area (`config/palette.yaml`, checked for
-  contrast and colour-blind distinction by `web/tests/palette.test.ts`), and the topic code and the area name are
-  always written, except in Mundo's list, where the topic's name stands alone: a code means nothing to a first-time reader. Areas are marked by their icon, never by a coloured dot. The program, the world and Brazil are
+  contrast and colour-blind distinction by `web/tests/palette.test.ts`), and the topic's name is
+  always written, without its code (T01): a code means nothing to a first-time reader. Areas are marked by their icon, never by a coloured dot. The program, the world and Brazil are
   marked by their picture (`web/src/components/OriginBadge.vue`), with the name beside it.
 - **Colour theme.** The primary blue comes from PPGNano's logo (`#1C4D87`) and the greys have no hue, like the ASTAS logo; the dark page is near black (`#0B0B0B`) with lighter cards. Both are FUSE's own scales recoloured in `web/src/assets/css/theme.css`, so components need no edit.
-- **One page header.** Every page but Início opens with FUSE's `PageHeader` and its divider: the path to the page (`PageCrumbs`), title and description, facts about the page in `meta`, buttons in `actions`.
+- **One page header.** Every page but Início opens with FUSE's `PageHeader`, without its divider: title and one-sentence description, the path to the page (`PageCrumbs`) only on a topic and on a work, facts about the page in `meta`, buttons in `actions`. Sections are set apart by space; lines are only for rows of a list.
 - **AI is marked.** Labels, research lines and SDGs given by a model carry the "gerado por IA" mark.
 - **No tracking.** No cookie on public pages, no analytics, no external font or script.
 

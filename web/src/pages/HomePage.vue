@@ -45,10 +45,10 @@ const facts = computed(() => {
 </script>
 
 <template>
-  <article class="flex flex-col gap-14">
+  <article class="flex flex-col gap-16">
     <header class="relative isolate flex flex-col justify-center overflow-hidden rounded-2xl bg-(--banner) px-5 py-10 text-white tablet:min-h-104 tablet:px-10" :style="{ '--banner': BANNER_COLOR[slug] ?? 'var(--color-blue-spark-800)' }">
       <img v-if="!(slug in BANNER_COLOR)" src="/brand/astas/astas-icon-solid-on-dark.svg" alt="" class="absolute -right-16 -bottom-20 -z-10 hidden size-96 opacity-15 tablet:block">
-      <div v-else aria-hidden="true" class="absolute inset-0 -z-10 bg-cover bg-[position:70%_60%] opacity-30" :style="{ backgroundImage: `url(/brand/programs/${slug}-banner.webp)` }" />
+      <div v-else aria-hidden="true" class="absolute inset-0 -z-10 bg-cover bg-position-[70%_60%] opacity-30" :style="{ backgroundImage: `url(/brand/programs/${slug}-banner.webp)` }" />
       <div v-if="slug in BANNER_COLOR" aria-hidden="true" class="absolute inset-0 -z-10 bg-(--banner)/50 tablet:bg-transparent tablet:bg-linear-to-r tablet:from-(--banner) tablet:via-(--banner)/70 tablet:via-50% tablet:to-transparent tablet:to-80%" />
       <div>
         <h1 class="max-w-4xl text-balance text-heading-1 font-bold tracking-tight min-[360px]:text-display-sm desktop:text-6xl" :lang="title.lang">{{ title.text }}</h1>
@@ -67,7 +67,7 @@ const facts = computed(() => {
         <TopicsByArea :topics="data.topics" :points="map?.points" />
       </section>
 
-      <section v-if="data.grew.length || data.shrank.length" class="flex flex-col gap-6 border-t border-border pt-10">
+      <section v-if="data.grew.length || data.shrank.length" class="flex flex-col gap-6">
         <SectionHeader :title="t('home.changed')" :description="t('home.changedNote')" :bordered="false" class="max-w-prose" />
         <TopicChanges :overview="data" />
       </section>

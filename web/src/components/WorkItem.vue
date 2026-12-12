@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronRight } from "@lucide/vue";
 import type { WorkCard } from "@/api";
 import TopicTag from "@/components/TopicTag.vue";
 import { useDashboard } from "@/composables/useDashboard";
@@ -26,9 +25,7 @@ const { t, to, degree, language } = useDashboard();
         </p>
       </div>
       <div v-if="!hideTopic && (work.topic || showMissingTopic)" class="mt-2 min-w-0 @md:col-start-2 @4xl:col-start-3 @4xl:mt-0 @4xl:self-center">
-        <TopicTag v-if="work.topic" :code="work.topic.code" :label="work.topic.label" :area="work.topic.area" class="relative -mx-2.5 -my-1.5 flex! max-w-none! justify-between rounded-lg! px-2.5 py-1.5 hover:bg-foreground/[0.07]">
-          <ChevronRight aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" />
-        </TopicTag>
+        <TopicTag v-if="work.topic" :code="work.topic.code" :label="work.topic.label" :area="work.topic.area" hide-code class="relative py-1 text-muted-foreground" />
         <p v-else class="text-body-sm text-muted-foreground">{{ t("works.noTopic") }}</p>
       </div>
     </div>

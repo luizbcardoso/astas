@@ -42,7 +42,7 @@ const LINK = "rounded-sm font-medium text-primary-text outline-none transition-o
 </script>
 
 <template>
-  <article class="flex flex-col gap-14">
+  <article class="flex flex-col gap-16">
     <PageCrumbs v-if="state !== 'ready'" parent="works" :current="t('works.one')" />
 
     <PageState :state="state" @retry="reload" />
@@ -78,7 +78,7 @@ const LINK = "rounded-sm font-medium text-primary-text outline-none transition-o
         </section>
       </div>
 
-      <div class="grid gap-x-16 gap-y-14 border-t border-border pt-10 desktop:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="grid gap-x-16 gap-y-14 desktop:grid-cols-[minmax(0,1fr)_22rem]">
         <section class="flex flex-col gap-4">
           <SectionHeader :title="t('works.abstract')" :bordered="false">
             <template v-if="abstract.text && abstract.ai" #badge><Badge variant="soft" intent="neutral">{{ t("works.aiTranslation") }}</Badge></template>
@@ -135,14 +135,14 @@ const LINK = "rounded-sm font-medium text-primary-text outline-none transition-o
         </aside>
       </div>
 
-      <section v-if="data.similar.length" class="flex flex-col gap-3 border-t border-border pt-10">
+      <section v-if="data.similar.length" class="flex flex-col gap-3">
         <SectionHeader :title="t('works.similar')" :description="t('works.similarNote')" :bordered="false" />
         <ul>
           <WorkItem v-for="work in data.similar" :key="work.id" :work="work" />
         </ul>
       </section>
 
-      <section v-if="data.literature.length" class="flex flex-col gap-3 border-t border-border pt-10">
+      <section v-if="data.literature.length" class="flex flex-col gap-3">
         <SectionHeader :title="t('works.literature')" :description="t('works.literatureNote')" :bordered="false" />
         <ArticleList :items="data.literature" />
       </section>
