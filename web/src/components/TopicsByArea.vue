@@ -27,7 +27,7 @@ const areas = computed(() => [...new Set(props.topics.map((topic) => topic.area)
         <RouterLink :to="to('topic', { code: area.largest.code })" class="rounded-sm py-0.5 text-body-sm font-medium text-pretty text-primary-text transition-opacity outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring" :lang="text(area.largest.label).lang">{{ text(area.largest.label).text }}</RouterLink>
       </div>
     </li>
-    <li v-if="points?.length" class="overflow-hidden rounded-2xl border border-border">
+    <li v-if="points?.length" aria-hidden="true" class="overflow-hidden rounded-2xl border border-border">
       <RouterLink :to="to('topics')" aria-hidden="true" tabindex="-1" class="block p-2"><TopicMap :points="points" :topics="topics" preview /></RouterLink>
     </li>
   </ul>

@@ -19,7 +19,7 @@ const ROWS = 8;
 const sparse = computed(() => [...(data.value?.sparse.works ?? [])].sort((a, b) => a.world - b.world));
 const all = ref(false);
 // No OpenAlex series yet (the trends job has not run for this program): one plain notice instead of empty counts
-const trends = computed(() => !!data.value && (data.value.sparse.checked > 0 || data.value.sparse.last_year !== null));
+const trends = computed(() => !!data.value && data.value.sparse.last_year !== null);
 </script>
 
 <template>
