@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { api } from "@/api";
+import { AREA_VAR } from "@/areas";
 import AreaSeal from "@/components/AreaSeal.vue";
 import ArticleList from "@/components/ArticleList.vue";
 import FacetFlow from "@/components/FacetFlow.vue";
@@ -14,6 +15,7 @@ import TopicEvolution from "@/components/TopicEvolution.vue";
 import WordCloud from "@/components/WordCloud.vue";
 import WorkItem from "@/components/WorkItem.vue";
 import { useDashboard } from "@/composables/useDashboard";
+import { useMediaQuery } from "@/composables/useMediaQuery";
 import { useResource } from "@/composables/useResource";
 import { PageHeader } from "@/ui/page-header";
 import { Pagination } from "@/ui/pagination";
@@ -34,6 +36,7 @@ const facets = computed(() => (["nanosystem", "application"] as const)
   .map((kind) => ({ kind, items: (data.value?.facets[kind] ?? []).map((item) => ({ name: t(`facets.values.${item.key}`, item.value), works: item.works })) }))
   .filter((facet) => facet.items.length));
 
+const isDesktop = useMediaQuery("(min-width: 1280px)");
 const keywords = computed(() => data.value?.keywords?.[language.value === "en" ? "en" : "pt"] ?? []);
 
 const VAGUE = ["no_specific_nanosystem", "other_nanomaterial"];
@@ -69,21 +72,21 @@ const near = computed(() => {
 
     <PageState v-if="!shown" :state="state" @retry="reload" />
     <template v-if="shown && data">
-      <div class="grid items-center gap-x-12 gap-y-6 desktop:grid-cols-[minmax(0,1fr)_26rem]">
-        <PageHeader :title="label.text" :lang="label.lang" :bordered="false" class="[&_h1]:max-w-3xl [&_h1]:text-pretty">
-          <template #breadcrumb><PageCrumbs parent="topics" :current="label.text" :lang="label.lang" /></template>
-          <template v-if="data.area" #avatar><AreaSeal :area="data.area" class="size-14" /></template>
-          <template #meta>
-            <span :lang="language">{{ t("topics.size", data.works) }}</span>
-            <span v-if="data.area" :lang="language">{{ t(`areas.${data.area}`) }}</span>
-            <span :lang="language">{{ t("topics.aiName") }}</span>
-          </template>
-          <p v-if="summary" class="max-w-prose text-body-lg text-pretty" :lang="language">{{ summary }}</p>
-        </PageHeader>
-        <figure v-if="keywords.length" class="flex flex-col gap-2 max-desktop:max-w-md">
-          <WordCloud :words="keywords" :area="data.area" />
-          <figcaption class="text-center text-balance text-caption text-muted-foreground">{{ t("topics.keywords") }}</figcaption>
-        </figure>
+      <div class="flex flex-col gap-5">
+        <PageCrumbs parent="topics" :current="label.text" :lang="label.lang" />
+        <div class="relative isolate overflow-hidden rounded-2xl bg-[color-mix(in_oklab,var(--tone)_24%,var(--background))] p-5 tablet:p-8 desktop:min-h-56 desktop:pr-104" :style="{ '--tone': data.area ? AREA_VAR[data.area] : 'var(--muted-foreground)' }">
+          <WordCloud v-if="isDesktop && keywords.length" aria-hidden="true" :words="keywords" :area="data.area" class="pointer-events-none absolute top-1/2 -right-72 -z-10 w-168 -translate-y-1/2 opacity-20" />
+          <PageHeader :title="label.text" :lang="label.lang" :bordered="false" class="[--muted-foreground:var(--foreground)] [&_h1]:max-w-3xl [&_h1]:text-pretty">
+            <template v-if="data.area" #avatar><AreaSeal :area="data.area" class="size-14" /></template>
+            <template #meta>
+              <span :lang="language">{{ t("topics.size", data.works) }}</span>
+              <span v-if="data.area" :lang="language">{{ t(`areas.${data.area}`) }}</span>
+              <span :lang="language">{{ t("topics.aiName") }}</span>
+            </template>
+            <p v-if="summary" class="max-w-prose text-body-lg text-pretty" :lang="language">{{ summary }}</p>
+          </PageHeader>
+          <p v-if="keywords.length" class="sr-only" :lang="language">{{ t("works.keywords") }}: {{ keywords.map((item) => item.word).join(", ") }}</p>
+        </div>
       </div>
 
       <section v-if="data.trend.periods.length" class="flex flex-col gap-6">
@@ -123,7 +126,7 @@ const near = computed(() => {
         </section>
         <section class="flex flex-col items-start gap-6">
           <SectionHeader :title="t('topics.sdgs')" :bordered="false" class="gap-1">
-            <p class="text-body-sm text-muted-foreground">{{ data.sdgs.length ? t("topics.sdgsNote") : t("topics.noSdgs") }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
+            <p class="text-body-sm text-muted-foreground">{{ data.sdgs.length ? t("topics.sdgsNote") : t("topics.noSdgs") }}</p>
           </SectionHeader>
           <SdgList v-if="data.sdgs.length" :sdgs="data.sdgs" :topic="data.code" class="-mx-3 -mt-2" />
         </section>

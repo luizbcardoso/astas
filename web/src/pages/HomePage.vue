@@ -88,7 +88,7 @@ const facts = computed(() => {
         </section>
         <section class="flex flex-col items-start gap-6">
           <SectionHeader :title="t('home.sdgs')" :bordered="false" class="gap-1">
-            <p class="text-body-sm text-muted-foreground">{{ data.sdgs.length ? t("home.sdgsNote", { n: number(data.stats.with_sdg), total: number(data.stats.works) }) : t("home.noSdgs") }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
+            <p class="text-body-sm text-muted-foreground">{{ data.sdgs.length ? t("home.sdgsNote", { n: number(data.stats.with_sdg), total: number(data.stats.works) }) : t("home.noSdgs") }}</p>
           </SectionHeader>
           <SdgWheel v-if="data.sdgs.length" :sdgs="data.sdgs" class="w-full" />
         </section>

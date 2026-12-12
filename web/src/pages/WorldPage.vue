@@ -24,7 +24,7 @@ const all = ref(false);
   <article class="flex flex-col gap-16">
     <PageHeader :title="t('pages.world')" :description="t('world.lead')" :bordered="false">
       <template v-if="data" #meta>
-        <p>{{ t("world.coverage", { year: data.sparse.last_year ?? "—" }) }} <RouterLink :to="to('method')" class="font-semibold text-primary-text transition-opacity hover:opacity-80">{{ t("sdg.how") }}</RouterLink></p>
+        <p>{{ t("world.coverage", { year: data.sparse.last_year ?? "—" }) }}</p>
       </template>
     </PageHeader>
 

@@ -516,7 +516,7 @@
     "coSupervised": "com coorientação ({n})",
     "featured": "O que o programa pesquisa",
     "featuredNote": "No mapa, cada círculo é um tópico. Nomes gerados por IA.",
-    "areaSize": "{works} em {topics}. O maior tópico é:",
+    "areaSize": "{works} em {topics}: | {works} em {topics}. O maior tópico é:",
     "areaTopics": "{n} tópico | {n} tópicos",
     "changed": "O que mudou com o tempo",
     "changedNote": "Os tópicos que mais ganharam e os que mais perderam espaço, em porcentagem dos trabalhos de cada período.",
@@ -539,7 +539,6 @@
     "topic": "Tópico",
     "ai": "gerado por IA",
     "aiName": "Nome gerado por IA",
-    "keywords": "Palavras-chave dos trabalhos. Quanto maior, mais trabalhos.",
     "evolution": "Como o tópico evoluiu",
     "about": "Os trabalhos tratam principalmente de {nanosystem}, com aplicação em {application}.",
     "near": "Tópicos próximos",
@@ -770,7 +769,6 @@
   "sdg": {
     "code": "ODS {id}",
     "note": "Marcados automaticamente por IA; pode haver erros.",
-    "how": "Como é feito",
     "works": "{n} trabalho | {n} trabalhos",
     "heading": "Objetivos de Desenvolvimento Sustentável"
   },

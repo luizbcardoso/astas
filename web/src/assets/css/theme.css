@@ -58,6 +58,8 @@
   --area-health-sciences: var(--color-electric-crimson-500);
   --area-social-sciences: var(--color-sizzling-sunrise-300);
   --area-multidisciplinary: var(--color-obsidian-400);
+  --land-social-sciences: var(--color-sizzling-sunrise-500);
+  --land-multidisciplinary: var(--color-obsidian-500);
 }
 
 @theme inline {

@@ -13,7 +13,6 @@ const MOST_WORDS = 22;
 const [LEAST, MOST] = [13, 42];
 const WIDEST = 270;
 const STRETCH = 2;
-const STRONG = 5;
 
 const font = ref("");
 onMounted(async () => {
@@ -56,7 +55,7 @@ const drawing = computed(() => {
     const fit = (100 * WIDEST) / pen.measureText(word).width;
     const size = Math.min(LEAST + (MOST - LEAST) * (top > 1 ? (works - 1) / (top - 1) : 0.2) ** 0.8, fit);
     const upright = isUpright(word, index);
-    return { word, size, upright, tone: index < STRONG ? "var(--tone)" : "var(--muted-foreground)", ...stamp(pen, word, size, upright) };
+    return { word, size, upright, ...stamp(pen, word, size, upright) };
   }).sort((a, b) => b.size - a.size);
   const spots = cloud(words, STRETCH);
   const placed = words.flatMap((word, index) => {
@@ -66,15 +65,12 @@ const drawing = computed(() => {
   const [left, above] = [Math.min(...placed.map((word) => word.left)), Math.min(...placed.map((word) => word.top))];
   const width = Math.max(...placed.map((word) => word.left + word.width)) - left;
   const height = Math.max(...placed.map((word) => word.top + word.height)) - above;
-  return { placed, width, box: `${left} ${above} ${width} ${height}` };
+  return { placed, box: `${left} ${above} ${width} ${height}` };
 });
 </script>
 
 <template>
-  <div>
-    <svg v-if="drawing" aria-hidden="true" :viewBox="drawing.box" class="mx-auto block w-full" :style="{ maxWidth: `${drawing.width}px`, '--tone': area ? AREA_VAR[area] : 'var(--primary)' }">
-      <text v-for="item in drawing.placed" :key="item.word" :transform="`translate(${item.x} ${item.y})${item.upright ? ' rotate(-90)' : ''}`" :y="item.size * 0.3" text-anchor="middle" :font-size="item.size" :font-weight="WEIGHT" :style="{ fill: item.tone }">{{ item.word }}</text>
-    </svg>
-    <p class="sr-only">{{ words.map((item) => item.word).join(", ") }}</p>
-  </div>
+  <svg v-if="drawing" aria-hidden="true" :viewBox="drawing.box" :style="{ fill: area ? AREA_VAR[area] : 'var(--primary)' }">
+    <text v-for="item in drawing.placed" :key="item.word" :transform="`translate(${item.x} ${item.y})${item.upright ? ' rotate(-90)' : ''}`" :y="item.size * 0.3" text-anchor="middle" :font-size="item.size" :font-weight="WEIGHT">{{ item.word }}</text>
+  </svg>
 </template>

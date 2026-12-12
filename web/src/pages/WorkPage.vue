@@ -130,7 +130,7 @@ const LINK = "rounded-sm font-medium text-primary-text outline-none transition-o
           <section v-if="data.sdgs.length" class="flex flex-col gap-2">
             <h2 class="text-body-md font-semibold">{{ t("sdg.heading") }}</h2>
             <SdgList :sdgs="data.sdgs" class="-mx-3" />
-            <p class="text-body-sm text-pretty text-muted-foreground">{{ t("sdg.note") }} <RouterLink :to="to('method')" :class="LINK">{{ t("sdg.how") }}</RouterLink></p>
+            <p class="text-body-sm text-pretty text-muted-foreground">{{ t("sdg.note") }}</p>
           </section>
         </aside>
       </div>
