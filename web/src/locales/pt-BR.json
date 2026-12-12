@@ -626,6 +626,7 @@
     "legend": "Grandes áreas"
   },
   "world": {
+    "noTrends": "Ainda não há dados do OpenAlex sobre a literatura mundial para comparar com o programa.",
     "lead": "Onde os trabalhos do programa se encaixam na literatura mundial, segundo o OpenAlex.",
     "coverage": "Indicação, não prova: o OpenAlex não cobre toda a literatura e os dados vão até {year}.",
     "classified": "A área e o campo de {n} trabalhos, segundo o OpenAlex.",

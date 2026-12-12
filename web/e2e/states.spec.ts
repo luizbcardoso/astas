@@ -59,3 +59,31 @@ test("every row of the works list shows its year, also when the row above has th
     expect((await year.boundingBox())?.width ?? 0).toBeGreaterThan(16);
   }
 });
+
+test("without OpenAlex series the World page says so once, instead of empty counts", async ({ page }) => {
+  await prepare(page, "light");
+  await page.route("**/api/public/programs/ppgnano/world", (route) => {
+    const world = dashboardAnswer("world", new URLSearchParams()) as { topics: { trend: { period: string; program: number }[] }[] };
+    const topics = world.topics.map((topic) => ({ ...topic, trend: topic.trend.map((cell) => ({ ...cell, world: null, brazil: null })) }));
+    return route.fulfill({ json: { ...world, topics, sparse: { threshold: 250, window: 3, checked: 0, last_year: null, works: [] } } });
+  });
+  await page.goto("/dashboard/ppgnano/mundo");
+  await expect(page.locator("main h1")).toBeVisible();
+  await expect(page.getByText("Ainda não há dados do OpenAlex").first()).toBeVisible();
+  await expect(page.getByText("0 de 0")).toHaveCount(0);
+  await expect(page.getByText("Nenhum trabalho abaixo do limite.")).toHaveCount(0);
+  await expect(page.getByText("—", { exact: false }).filter({ hasText: "dados vão até" })).toHaveCount(0);
+});
+
+test("without OpenAlex series a topic's evolution shows only the program", async ({ page }) => {
+  await prepare(page, "light");
+  await page.route((url) => url.pathname.endsWith("/api/public/programs/ppgnano/topics/T01"), (route) => {
+    const topic = dashboardAnswer("topics/T01", new URLSearchParams()) as { trend: { periods: { period: string }[] } };
+    const periods = topic.trend.periods.map((cell) => ({ ...cell, world: null, brazil: null }));
+    return route.fulfill({ json: { ...topic, trend: { ...topic.trend, last_year: null, periods } } });
+  });
+  await page.goto("/dashboard/ppgnano/topicos/T01");
+  await expect(page.locator("main h1")).toBeVisible();
+  await expect(page.getByText("sem dados", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Ainda não há dados do OpenAlex")).toBeVisible();
+});

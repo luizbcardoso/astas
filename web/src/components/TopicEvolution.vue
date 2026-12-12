@@ -19,7 +19,8 @@ const left = (index: number) => (lastPoint.value * index) / Math.max(props.topic
 
 const series = computed(() => {
   const { periods } = props.topic.trend;
-  return TREND_COLUMNS.map((key) => ({
+  // Only the series with data: without OpenAlex series the chart shows the program alone
+  return TREND_COLUMNS.filter((key) => periods.some((period) => period[key] !== null && period[key] !== undefined)).map((key) => ({
     key, change: ratio(periods, key),
     values: periods.map((period) => (period[key] === null ? "—" : key === "program" ? percent(period[key]) : share(period[key]))).join(" → "),
     growth: relative(periods.map((period) => period[key])),

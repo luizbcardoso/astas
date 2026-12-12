@@ -626,6 +626,7 @@
     "legend": "Broad areas"
   },
   "world": {
+    "noTrends": "There is no OpenAlex data on the world literature to compare with the program yet.",
     "lead": "Where the program's works fit in world literature, according to OpenAlex.",
     "coverage": "An indication, not proof: OpenAlex does not cover all literature and the data end in {year}.",
     "classified": "The area and the field of {n} works, according to OpenAlex.",

@@ -89,7 +89,7 @@ const near = computed(() => {
       <section v-if="data.trend.periods.length" class="flex flex-col gap-6">
         <SectionHeader :title="t('topics.evolution')" :description="t('topics.evolutionNote')" :bordered="false" class="max-w-prose" />
         <TopicEvolution :topic="data" />
-        <p class="max-w-prose text-body-sm text-pretty text-muted-foreground">{{ t("topics.coverage", { year: data.trend.last_year ?? "—" }) }}</p>
+        <p class="max-w-prose text-body-sm text-pretty text-muted-foreground">{{ data.trend.last_year === null ? t("world.noTrends") : t("topics.coverage", { year: data.trend.last_year }) }}</p>
       </section>
 
       <section v-if="facets.length" class="flex flex-col gap-6">
