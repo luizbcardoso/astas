@@ -107,3 +107,15 @@ test("the SDG heading of a work names the acronym (ODS)", async ({ page }) => {
   await page.goto("/dashboard/ppgnano/trabalhos/1");
   await expect(page.getByRole("heading", { name: "Objetivos de Desenvolvimento Sustentável (ODS)" })).toBeVisible();
 });
+
+test("the English word cloud says how many works have keywords translated by AI", async ({ page }) => {
+  await prepare(page, "light");
+  await page.route((url) => url.pathname.endsWith("/api/public/programs/ppgnano/topics/T01"), (route) => {
+    const topic = dashboardAnswer("topics/T01", new URLSearchParams()) as object;
+    return route.fulfill({ json: { ...topic, keywords: { pt: [{ word: "pele", works: 2 }], en: [{ word: "skin", works: 2 }] }, keywords_ai: { en: 2 } } });
+  });
+  await page.goto("/dashboard/ppgnano/topicos/T01?lang=en");
+  await expect(page.getByText("2 works with keywords translated by AI")).toBeVisible();
+  await page.goto("/dashboard/ppgnano/topicos/T01?lang=pt-BR");
+  await expect(page.getByText("palavras-chave traduzidas por IA")).toHaveCount(0);
+});

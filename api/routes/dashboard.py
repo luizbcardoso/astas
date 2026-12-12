@@ -404,6 +404,13 @@ def keyword_counts(live: Live, paper_ids: list[int]) -> dict[str, list[dict[str,
     return result
 
 
+def keywords_by_ai(live: Live, paper_ids: list[int]) -> dict[str, int]:
+    """How many of the works have English keywords written by the AI (the word cloud in English says so)."""
+    rows = live.all(select(PubPaper.provenance).where(PubPaper.snapshot_id == live.snapshot,
+                                                      PubPaper.id.in_(paper_ids)))
+    return {"en": sum(row["provenance"].get("keywords_en") == "ia" for row in rows)}
+
+
 def footprint(live: Live, paper_ids: list[int]) -> list[str]:
     """The OpenAlex topics (rank 1) of at least 2 of the works, or the most frequent one (the trends' footprint)."""
     rows = live.db.scalars(select(PubPaperOpenAlexTopic.openalex_topic_id).where(
@@ -542,6 +549,7 @@ def topic(slug: str, code: str, db: Db, request: Request, response: Response,
             **found,
             "terms": terms,
             "keywords": keyword_counts(live, ids),
+            "keywords_ai": keywords_by_ai(live, ids),
             "openalex": [{"path": path.split(" › "), "works": works} for path, works in openalex],
             "facets": facet_counts(live, ids),
             "lines": line_counts(live, ids),

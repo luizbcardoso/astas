@@ -33,7 +33,8 @@ def client(db):
         paper(2, "GRAFENO E MOLÉCULAS", 2016, "doctorate", title_display="Grafeno e moléculas",
               defended_on=date(2016, 4, 1), year_source="duplicate",
               keywords_pt=["grafeno", "Sensores"]),
-        paper(3, "Grafeno funcionalizado", 2022, keywords_pt=["Grafeno", "grafeno"], keywords_en=["graphene"]),
+        paper(3, "Grafeno funcionalizado", 2022, keywords_pt=["Grafeno", "grafeno"], keywords_en=["graphene"],
+              provenance={"keywords_en": "ia"}),
         paper(4, "Trabalho sem ano", None),
         m.PubResearcher(snapshot_id=S, id=1, name="Autora Um"),
         m.PubResearcher(snapshot_id=S, id=2, name="Orientadora A"),
@@ -122,6 +123,7 @@ def test_topic_detail_and_unknown_topic(client):
                                           "Carbon Nanotubes"], "works": 2}]
     assert body["keywords"] == {"pt": [{"word": "grafeno", "works": 2}, {"word": "Sensores", "works": 1}],
                                 "en": [{"word": "graphene", "works": 1}]}
+    assert body["keywords_ai"] == {"en": 1}
     assert body["facets"]["nanosystem"] == [{"key": "carbon_nanotubes", "value": "carbon nanotubes", "works": 2}]
     assert body["facets"]["application"][0]["key"] == "sensors_electronics_and_energy"
     assert body["sdgs"] == [{"id": 7, "name": {"pt": "Energia Limpa", "en": "Affordable and clean energy"},

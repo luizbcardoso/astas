@@ -16,11 +16,12 @@ import WorkItem from "@/components/WorkItem.vue";
 import { LONGEST } from "@/cloud";
 import { useDashboard } from "@/composables/useDashboard";
 import { useResource } from "@/composables/useResource";
+import { Badge } from "@/ui/badge";
 import { PageHeader } from "@/ui/page-header";
 import { Pagination } from "@/ui/pagination";
 import { SectionHeader } from "@/ui/section-header";
 
-const { t, slug, to, text, language } = useDashboard();
+const { t, slug, to, text, language, number } = useDashboard();
 const route = useRoute();
 const code = computed(() => String(route.params.code).toUpperCase());
 const page = ref(1);
@@ -84,7 +85,10 @@ const near = computed(() => {
         </PageHeader>
         <figure v-if="drawable" class="flex flex-col gap-2 max-desktop:max-w-md">
           <WordCloud :words="keywords" :area="data.area" />
-          <figcaption class="text-center text-balance text-caption text-muted-foreground">{{ t("topics.keywords") }}</figcaption>
+          <figcaption class="text-center text-balance text-caption text-muted-foreground">
+            {{ t("topics.keywords") }}
+            <Badge v-if="language === 'en' && data.keywords_ai?.en" variant="soft" intent="neutral" class="ml-1">{{ t("topics.keywordsAi", { n: number(data.keywords_ai.en) }, data.keywords_ai.en) }}</Badge>
+          </figcaption>
         </figure>
       </div>
 

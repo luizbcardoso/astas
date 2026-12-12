@@ -540,6 +540,7 @@
     "ai": "gerado por IA",
     "aiName": "Nome gerado por IA",
     "keywords": "Palavras-chave dos trabalhos. Quanto maior, mais trabalhos.",
+    "keywordsAi": "{n} trabalho com palavras-chave traduzidas por IA | {n} trabalhos com palavras-chave traduzidas por IA",
     "evolution": "Como o tópico evoluiu",
     "about": "Os trabalhos tratam principalmente de {nanosystem}, com aplicação em {application}.",
     "near": "Tópicos próximos",

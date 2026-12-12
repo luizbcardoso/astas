@@ -135,6 +135,7 @@ export interface TopicTrend {
 
 export interface TopicDetail extends TopicSummary, Page<WorkCard> {
   keywords?: { pt: Keyword[]; en: Keyword[] };
+  keywords_ai?: { en: number };
   openalex: { path: string[]; works: number }[];
   facets: { nanosystem: Facet[]; application: Facet[] };
   lines: LineCounts;
