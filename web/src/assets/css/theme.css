@@ -1,14 +1,58 @@
-/* ASTAS tokens on top of FUSE (theming.md: globals.css belongs to the library, theme.css is ours).
-   Area colours mirror config/palette.yaml; tests/palette.test.ts keeps them in sync. */
 :root {
+  --color-blue-spark-100: #eaf1fa;
+  --color-blue-spark-200: #d6e4f5;
+  --color-blue-spark-300: #aec9ec;
+  --color-blue-spark-400: #84aee3;
+  --color-blue-spark-500: #5b93da;
+  --color-blue-spark-600: #3c7ac6;
+  --color-blue-spark-700: #2561a8;
+  --color-blue-spark-800: #1c4d87;
+  --color-blue-spark-900: #0f315a;
+  --color-blue-spark-1000: #061c37;
+
+  --color-obsidian-100: #f4f4f4;
+  --color-obsidian-200: #e6e6e6;
+  --color-obsidian-300: #cbcbcb;
+  --color-obsidian-400: #a6a6a6;
+  --color-obsidian-500: #8b8b8b;
+  --color-obsidian-600: #727272;
+  --color-obsidian-700: #575757;
+  --color-obsidian-800: #292929;
+  --color-obsidian-900: #161616;
+  --color-obsidian-1000: #0b0b0b;
+}
+
+:root {
+  --primary: var(--color-blue-spark-800);
+  --primary-hover: var(--color-blue-spark-900);
+  --primary-active: var(--color-blue-spark-1000);
+  --chart-1: var(--color-blue-spark-700);
+  --border: color-mix(in oklab, var(--color-obsidian-900) 17%, transparent);
+  --input: color-mix(in oklab, var(--color-obsidian-900) 30%, transparent);
+  --earth-sea: #3b8fd4;
+  --earth-land: #bfe3a0;
   --area-physical-sciences: var(--color-electric-indigo-800);
   --area-life-sciences: var(--color-green-bell-pepper-700);
   --area-health-sciences: var(--color-electric-crimson-900);
   --area-social-sciences: var(--color-sizzling-sunrise-500);
   --area-multidisciplinary: var(--color-obsidian-600);
+  --land-physical-sciences: var(--color-electric-indigo-500);
+  --land-life-sciences: var(--color-green-bell-pepper-500);
+  --land-health-sciences: var(--color-electric-crimson-500);
+  --land-social-sciences: var(--color-sizzling-sunrise-300);
+  --land-multidisciplinary: var(--color-obsidian-400);
 }
 
 .dark {
+  --primary: var(--color-blue-spark-400);
+  --primary-hover: var(--color-blue-spark-300);
+  --primary-active: var(--color-blue-spark-200);
+  --primary-soft: #1b2838;
+  --chart-1: var(--color-blue-spark-400);
+  --secondary-hover: #363636;
+  --secondary-active: #444444;
+  --border: color-mix(in oklab, var(--color-white-100) 10%, transparent);
+  --input: color-mix(in oklab, var(--color-white-100) 18%, transparent);
   --area-physical-sciences: var(--color-electric-indigo-500);
   --area-life-sciences: var(--color-green-bell-pepper-500);
   --area-health-sciences: var(--color-electric-crimson-500);
@@ -24,7 +68,6 @@
   --color-area-multidisciplinary: var(--area-multidisciplinary);
 }
 
-/* Printing a report: only the page content, on white, whatever the theme. */
 @media print {
   .admin-shell [data-collapsed],
   .admin-shell header:has([data-sidebar-trigger]) {
@@ -37,4 +80,8 @@
   @page {
     margin: 16mm 14mm;
   }
+}
+
+[role="dialog"]:has([data-sidebar-header]) > button {
+  display: none;
 }

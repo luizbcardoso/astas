@@ -1,7 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, horizontalOverflow, PROGRAM, prepare, settled, test } from "./fixtures";
+import { expect, horizontalOverflow, prepare, settled, test } from "./fixtures";
 
-/** The questionnaire invite and the empty and error states, in PT and EN. */
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function clean(page: import("@playwright/test").Page, name: string) {
@@ -10,42 +9,6 @@ async function clean(page: import("@playwright/test").Page, name: string) {
   const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   await page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true });
-}
-
-for (const width of [360, 1280]) {
-  test(`invite visible with a link at ${width}px: header, footer, topic page and search`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await prepare(page, "light");
-    await page.goto("/dashboard/ppgnano/topicos/T01");
-    await expect(page.locator("main h1")).toHaveText("Nanocápsulas para a pele");
-    const invites = page.getByRole("link", { name: /Avaliar/ });
-    await expect(invites).toHaveCount(3); // top bar (phones) or sidebar (desktop), the topic card and the footer
-    for (const link of await invites.all()) {
-      await expect(link).toHaveAttribute("href", "https://forms.example/astas");
-      await expect(link).toHaveAttribute("target", "_blank");
-      await expect(link).toContainText("(abre em nova aba)");
-    }
-    await expect(page.getByText("Este tópico (T01) é da sua área? Diga o que achou no questionário: escolha T01.")).toBeVisible();
-    if (width < 768) await expect(page.locator("header").getByRole("link", { name: /^Avaliar \(abre/ })).toBeVisible();
-    await clean(page, `invite-topic-${width}`);
-    await page.goto("/dashboard/ppgnano/trabalhos?q=grafeno");
-    await expect(page.getByText("Encontrou sua área? Avalie os tópicos no questionário.")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Avaliar/ })).toHaveCount(3);
-  });
-
-  test(`invite hidden without a link at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await prepare(page, "light");
-    await page.route("**/api/public/programs/ppgnano", (route) => route.fulfill({ json: { ...PROGRAM, survey_url: null } }));
-    for (const path of ["", "/topicos/T01", "/trabalhos?q=grafeno"]) {
-      await page.goto(`/dashboard/ppgnano${path}`);
-      await expect(page.locator("main h1")).toBeVisible();
-      await settled(page);
-      await expect(page.getByRole("link", { name: /Avaliar/ })).toHaveCount(0);
-      await expect(page.getByText(/questionário/)).toHaveCount(0);
-    }
-    await clean(page, `no-invite-search-${width}`);
-  });
 }
 
 for (const language of ["pt-BR", "en"] as const) {

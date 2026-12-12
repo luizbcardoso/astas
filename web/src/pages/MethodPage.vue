@@ -4,12 +4,12 @@ import { SectionHeader } from "@/ui/section-header";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api";
+import PageCrumbs from "@/components/PageCrumbs.vue";
 import { useDashboard } from "@/composables/useDashboard";
 import { useResource } from "@/composables/useResource";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/ui/accordion";
 import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from "@/ui/description-list";
 
-/** "Como foi feito" in plain language, with the published model and its main metrics written out. */
 const { tm, rt, te } = useI18n();
 const { t, slug, language } = useDashboard();
 const questions = ["name", "sdgs", "data", "topics", "metrics", "labels", "world", "sdgTags", "limits", "privacy", "credits"] as const;
@@ -27,8 +27,10 @@ const text = computed(() => (data.value?.model.text ? t(`method.texts.${data.val
 </script>
 
 <template>
-  <article class="flex max-w-prose flex-col gap-8">
-    <PageHeader :title="t('pages.method')" :description="t('method.lead')" :bordered="false" />
+  <article class="flex flex-col gap-8 [&>*:not(:first-child)]:max-w-prose">
+    <PageHeader :title="t('pages.method')" :description="t('method.lead')">
+      <template #breadcrumb><PageCrumbs :current="t('nav.method')" /></template>
+    </PageHeader>
     <Accordion type="multiple" class="w-full">
       <AccordionItem v-for="key in questions" :key="key" :value="key">
         <AccordionTrigger class="text-left">{{ t(`method.${key}.q`) }}</AccordionTrigger>

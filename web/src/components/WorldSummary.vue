@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import type { TopicSummary } from "@/api";
+import { AREA_ICON, AREA_VAR } from "@/areas";
+import { useDashboard } from "@/composables/useDashboard";
+import { EARTH_LAND, EARTH_RADIUS, EARTH_WIDTH } from "@/earth";
+
+const props = defineProps<{ groups: { key: string; rows: { code: string; name?: TopicSummary }[] }[] }>();
+const { t } = useDashboard();
+
+const WIDTH = 1300;
+const HEIGHT = 420;
+const edge = EARTH_RADIUS - Math.sqrt(EARTH_RADIUS ** 2 - (WIDTH / 2) ** 2);
+const ORDER = ["there", "both", "here", "neither"];
+const stands = computed(() => [...props.groups].sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key)).map((group, index) => {
+  const x = ((index + 0.5) / props.groups.length - 0.5) * WIDTH;
+  return { ...group, drop: `${((EARTH_RADIUS - Math.sqrt(EARTH_RADIUS ** 2 - x ** 2)) / WIDTH) * 100}cqw`, tilt: `${Math.asin(x / EARTH_RADIUS)}rad` };
+}));
+</script>
+
+<template>
+  <nav :aria-label="t('world.summary')" class="@container overflow-hidden rounded-b-xl">
+    <ul class="relative z-10 grid items-end" :style="{ gridTemplateColumns: `repeat(${stands.length}, minmax(0, 1fr))` }">
+      <li v-for="stand in stands" :key="stand.key" :style="{ transform: `translateY(${stand.drop})` }">
+        <a :href="`#ritmo-${stand.key}`" class="group flex flex-col items-center rounded-lg px-1 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span class="text-4xl font-semibold tabular-nums tablet:text-5xl">{{ stand.rows.length }}</span>
+          <span class="mt-1 max-w-48 text-body-sm font-medium text-balance transition-colors duration-75 group-hover:text-primary-text tablet:text-body-md">{{ t(`world.${stand.key}`) }}</span>
+          <span aria-hidden="true" class="-mb-3.5 mt-6 flex w-full justify-center tablet:mt-8 tablet:-mb-5 tablet:gap-0" :style="{ rotate: stand.tilt }">
+            <span v-for="row in stand.rows" :key="row.code" class="aspect-square max-w-7 min-w-0 flex-1 rounded-full bg-background p-0.5 tablet:max-w-10.5 tablet:p-[3px]">
+              <span
+                class="grid size-full place-items-center rounded-full"
+                :style="{ color: AREA_VAR[row.name?.area ?? 'multidisciplinary'], backgroundColor: `color-mix(in oklab, ${AREA_VAR[row.name?.area ?? 'multidisciplinary']} 22%, var(--background))` }"
+              >
+                <component :is="AREA_ICON[row.name?.area ?? 'multidisciplinary']" class="size-3/5" />
+              </span>
+            </span>
+          </span>
+        </a>
+      </li>
+    </ul>
+    <div aria-hidden="true" class="max-h-52 overflow-hidden rounded-b-xl">
+      <svg :viewBox="`${(EARTH_WIDTH - WIDTH) / 2} 0 ${WIDTH} ${HEIGHT}`" class="block w-full">
+        <defs><clipPath id="earth"><path :d="`M${(EARTH_WIDTH - WIDTH) / 2} ${edge}a${EARTH_RADIUS} ${EARTH_RADIUS} 0 0 1 ${WIDTH} 0V${HEIGHT}h-${WIDTH}z`" /></clipPath></defs>
+        <g clip-path="url(#earth)">
+          <rect :width="EARTH_WIDTH" :height="HEIGHT" fill="var(--earth-sea)" />
+          <path :d="EARTH_LAND" fill="var(--earth-land)" stroke="var(--earth-land)" />
+        </g>
+      </svg>
+    </div>
+  </nav>
+</template>

@@ -22,7 +22,6 @@ export interface Program extends ProgramSummary {
 }
 
 export type Localized = Record<string, string>;
-/** A topic label: PT and EN, and whether the text is still the LLM's (the "gerado por IA" badge). */
 export type Label = { pt: string; en: string; ai?: boolean };
 
 export interface Sdg {
@@ -59,7 +58,6 @@ export interface TopicSummary {
   periods: PeriodShare[];
 }
 
-/** Works in a research line, `ai` of them with the line assigned by the LLM, and per period. */
 export interface LineCount {
   works: number;
   ai: number;
@@ -72,7 +70,6 @@ export interface ResearchLine extends LineCount {
   label: Localized;
 }
 
-/** The lines of a program or topic; `none` the works the LLM placed in no line, `unknown` those with no line at all. */
 export interface LineCounts {
   lines: ResearchLine[];
   none: LineCount;
@@ -142,6 +139,7 @@ export interface TopicDetail extends TopicSummary, Page<WorkCard> {
 export interface WorkSearch extends Page<WorkCard & { matched: number; missing: string[] }> {
   terms: string[];
   all_terms: number;
+  facets: Record<"topic" | "degree" | "sdg" | "line" | "year", Record<string, number>>;
   topics: { code: string; label: Label; works: number; all_terms?: number }[];
 }
 
@@ -166,7 +164,6 @@ export interface WorkDetail {
   committee: string[];
   topics: { code: string; label: Label; primary: boolean }[];
   sdgs: (Sdg & { score: number })[];
-  /** The CAPES line, or the LLM's (`ai`); `id` null when the LLM placed the work in no line. */
   line: { id: number | null; label: Localized | null; ai: boolean } | null;
   openalex: string[];
   similar: (WorkCard & { similarity: number })[];
@@ -199,9 +196,11 @@ async function get<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-function query(params: Record<string, string | number | undefined>): string {
-  const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== "");
-  return entries.length ? `?${new URLSearchParams(entries.map(([key, value]) => [key, String(value)]))}` : "";
+type Params = Record<string, string | number | string[] | undefined>;
+function query(params: Params): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) for (const one of [value].flat()) if (one !== undefined && one !== "") search.append(key, String(one));
+  return search.size ? `?${search}` : "";
 }
 
 const base = (slug: string) => `/programs/${encodeURIComponent(slug)}`;
@@ -213,7 +212,7 @@ export const api = {
   topics: (slug: string) => get<{ periods: string[]; topics: TopicSummary[] }>(`${base(slug)}/topics`),
   topic: (slug: string, code: string, page = 1) =>
     get<TopicDetail>(`${base(slug)}/topics/${encodeURIComponent(code)}${query({ page })}`),
-  works: (slug: string, params: Record<string, string | number | undefined>) =>
+  works: (slug: string, params: Params) =>
     get<WorkSearch>(`${base(slug)}/works${query(params)}`),
   work: (slug: string, id: string) => get<WorkDetail>(`${base(slug)}/works/${encodeURIComponent(id)}`),
   world: (slug: string) => get<World>(`${base(slug)}/world`),

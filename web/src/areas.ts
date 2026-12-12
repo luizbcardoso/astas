@@ -1,6 +1,6 @@
+import { Atom, HeartPulse, Leaf, Shapes, Users } from "@lucide/vue";
 import type { Area } from "@/api";
 
-/** Area colours from theme.css (config/palette.yaml), applied as inline styles since theme.css is not a Tailwind source. */
 export const AREA_VAR: Record<Area, string> = {
   physical_sciences: "var(--area-physical-sciences)",
   life_sciences: "var(--area-life-sciences)",
@@ -8,3 +8,5 @@ export const AREA_VAR: Record<Area, string> = {
   social_sciences: "var(--area-social-sciences)",
   multidisciplinary: "var(--area-multidisciplinary)",
 };
+
+export const AREA_ICON = { physical_sciences: Atom, life_sciences: Leaf, health_sciences: HeartPulse, social_sciences: Users, multidisciplinary: Shapes };

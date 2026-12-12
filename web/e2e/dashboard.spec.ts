@@ -11,24 +11,16 @@ async function clean(page: import("@playwright/test").Page) {
 }
 
 for (const width of [360, 1280]) {
-  test(`map at ${width}px: choosing a topic highlights its points and lists its works`, async ({ page }) => {
+  test(`map of topics at ${width}px: every topic has a cell with its whole name, and the cell opens it`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await prepare(page, "light");
     await page.goto("/dashboard/ppgnano/topicos");
-    await expect(page.getByRole("img", { name: /Mapa de 3 trabalhos/ })).toBeVisible();
-    const colours = () => page.locator("[role=img] svg path, [role=img] svg circle").evaluateAll((nodes) =>
-      nodes.map((node) => getComputedStyle(node).fill).filter((fill) => fill && fill !== "none"));
-    const before = await colours();
-    await page.locator("#mapa-topico").click();
-    await page.getByRole("option", { name: /^T01 / }).click();
-    await expect(page.getByRole("heading", { name: "Trabalhos de T01 (2)" })).toBeVisible();
-    await expect(page.locator("#lista-mapa").getByRole("link", { name: "Hidrogel com nanocápsulas" })).toBeVisible();
-    const after = await colours();
-    expect(after).not.toEqual(before);
-    expect(new Set(after).size).toBeGreaterThan(1);
-    if (width < 768) await expect(page.getByText(/No celular, escolha um tópico/)).toBeVisible();
+    const cells = page.getByRole("region", { name: "Mapa dos tópicos" }).getByRole("link");
+    await expect(cells).toHaveCount(3);
     await clean(page);
     await page.screenshot({ path: `test-results/screens/map-${width}-light-pt-BR.png`, fullPage: true });
+    await cells.filter({ hasText: "Nanocápsulas para a pele" }).click();
+    await expect(page).toHaveURL(/\/topicos\/T01/);
   });
 }
 
@@ -55,4 +47,16 @@ test("the topic page on a phone shows “Este tópico no mundo” with the trend
   await expect(page.locator("#world ul li").first()).toBeVisible();
   await clean(page);
   await page.screenshot({ path: "test-results/screens/topic-world-360-light-pt-BR.png", fullPage: true });
+});
+
+test("the world page groups the topics by whether they grow here and in the world, and writes every change", async ({ page }) => {
+  await prepare(page, "light");
+  await page.goto("/dashboard/ppgnano/mundo");
+  await page.getByRole("link", { name: /^2 ?Crescem aqui e no mundo/ }).click();
+  await expect(page).toHaveURL(/mundo#ritmo-both$/);
+  const both = page.getByRole("region", { name: /^Crescem aqui e no mundo/ });
+  await expect(both.getByRole("listitem")).toHaveCount(2);
+  await expect(both.getByRole("listitem").first()).toContainText(/Programa.*cresceu 3 vezes.*Mundo.*cresceu 50%.*Brasil.*quase igual/s);
+  await both.getByRole("link", { name: "Nanocápsulas para a pele" }).click();
+  await expect(page).toHaveURL(/topicos\/T01$/);
 });

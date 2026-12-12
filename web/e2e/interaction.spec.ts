@@ -5,7 +5,6 @@ const focusVisible = () => {
   const element = document.activeElement as HTMLElement | null;
   if (!element || element === document.body) return { name: "body", visible: false };
   const style = getComputedStyle(element);
-  // FUSE draws the ring of a text field on its wrapper (focus-within), so a field counts its two nearest ancestors.
   const boxes = element.tagName === "INPUT" ? [element, element.parentElement, element.parentElement?.parentElement] : [element];
   const ring = boxes.some((box) => box && getComputedStyle(box).boxShadow !== "none");
   const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
@@ -171,5 +170,38 @@ for (const width of [360, 1280]) {
     await check("Como foi feito");
     await page.getByRole("button", { name: "O que é o ASTAS?" }).click();
     await expect(page.getByText(/AI-Driven Scientific Trend Analysis System/)).toBeVisible();
+  });
+
+  test(`dashboard: works are filtered by year and by several topics at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await prepare(page, "light");
+    await page.goto("/dashboard/ppgnano/trabalhos");
+    const applied = page.getByRole("list", { name: "Filtros aplicados" });
+    await page.getByRole("slider", { name: "Ano inicial" }).press("ArrowRight");
+    await expect(page).toHaveURL(/year_from=2013&year_to=2024/);
+    await applied.getByRole("button", { name: "Tirar o filtro 2013 a 2024" }).click();
+    await expect(page).not.toHaveURL(/year_/);
+    const chart = (await page.locator("section[aria-labelledby=por-ano] [aria-hidden]").first().boundingBox())!;
+    const point = (year: number) => [chart.x + ((year - 2012 + 0.5) / 13) * chart.width, chart.y + 70] as const;
+    await page.mouse.click(...point(2016));
+    await expect(page).toHaveURL(/year_from=2016&year_to=2016/);
+    await page.mouse.move(point(2016)[0], chart.y + chart.height + 12);
+    await page.mouse.down();
+    await page.mouse.move(point(2019)[0], chart.y + chart.height + 12, { steps: 5 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(/year_from=2016&year_to=2019/);
+    await page.mouse.click(...point(2014));
+    await expect(page).toHaveURL(/year_from=2014&year_to=2014/);
+    await page.mouse.click(...point(2014));
+    await expect(page).not.toHaveURL(/year_/);
+    if (width < 1280) await page.getByRole("button", { name: "Filtros" }).click();
+    await page.getByRole("checkbox", { name: /^T01/ }).click();
+    await expect(page).toHaveURL(/topic=T01$/);
+    await page.getByRole("checkbox", { name: /Dissertação/ }).click();
+    await expect(page).toHaveURL(/topic=T01&degree=master/);
+    if (width < 1280) await page.getByRole("button", { name: /^Ver \d+ trabalho/ }).click();
+    await expect(applied.getByRole("button", { name: /^Tirar o filtro/ })).toHaveCount(2);
+    await applied.getByRole("button", { name: "Limpar os filtros" }).click();
+    await expect(page).toHaveURL(/trabalhos$/);
   });
 }
