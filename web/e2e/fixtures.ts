@@ -24,7 +24,7 @@ export async function mockApi(page: Page) {
   await page.route("**/api/public/programs", (route) =>
     route.fulfill({ json: [{ slug: PROGRAM.slug, acronym: PROGRAM.acronym, name: PROGRAM.name, is_validated: true, logo: PROGRAM.logo, version: 1 }] }),
   );
-  await page.route("**/api/public/programs/*", (route) =>
+  await page.route("**/api/public/programs/**", (route) =>
     route.request().url().endsWith("/ppgnano")
       ? route.fulfill({ json: PROGRAM })
       : route.fulfill({ status: 404, json: { detail: "program_not_found" } }),
