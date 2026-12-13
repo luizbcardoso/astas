@@ -1,16 +1,45 @@
-# ASTAS
+<h1 align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/astas/astas-horizontal-solid-on-dark.svg"><img src="web/public/brand/astas/astas-horizontal-solid-on-light.svg" alt="ASTAS" width="300"></picture>
+</h1>
 
-**AI-Driven Scientific Trend Analysis System.** ASTAS maps the research topics of a graduate program's theses and
-dissertations and compares them with the world's literature in OpenAlex. It was built at the Graduate Program in
-Nanosciences (PPGNano) of Universidade Franciscana (UFN), on the 244 works of its repository.
+<p align="center"><b>AI-Driven Scientific Trend Analysis System</b><br>Maps the research topics of a graduate program's theses and dissertations<br>and compares them with the world's literature in OpenAlex.</p>
 
-Leia em português: [README.pt-BR.md](README.pt-BR.md).
+<p align="center"><a href="#quick-start">Quick start</a>&emsp;<a href="docs/method.md">Method</a>&emsp;<a href="#documentation">Documentation</a>&emsp;<a href="README.pt-BR.md">Português</a></p>
 
-![Início of the PPGNano dashboard](docs/images/home-1280-light-pt-BR.png)
+<p align="center"><img src="docs/images/demo.gif" alt="A tour of the dashboard: the program's home, the map of topics, one topic, the program in the world and the dark theme" width="100%"></p>
 
-| Topics on the map | A topic | Works, on a phone | The program in the world |
-|---|---|---|---|
-| ![Map](docs/images/map-1280-dark-en.png) | ![Topic](docs/images/topic-1280-light-pt-BR.png) | ![Works](docs/images/works-360-light-pt-BR.png) | ![World](docs/images/world-1280-light-en.png) |
+ASTAS was built at the Graduate Program in Nanosciences (PPGNano) of Universidade Franciscana (UFN), on the 244 works
+of its repository. The numbers in the images are from the version published on
+9 December 2026.
+
+## What it answers
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/changes-dark.webp"><img src="docs/images/changes-light.webp" alt="Bands that widen or narrow with each topic's share of the works in three periods"></picture>
+<br><b>What is the program researching more, and less?</b><br>Each topic's share of the works, period by period.
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/evolution-dark.webp"><img src="docs/images/evolution-light.webp" alt="Lines of one topic's growth: 6.1 times in the program, 33% in the world, almost the same in Brazil"></picture>
+<br><b>Does a topic follow the world?</b><br>Its growth in the program, in the world and in Brazil.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.webp"><img src="docs/images/flow-light.webp" alt="Flow from the main nanosystem of 32 works to their main application"></picture>
+<br><b>What are the works about?</b><br>From the main nanosystem to its application.
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/world-dark.webp"><img src="docs/images/world-light.webp" alt="The Earth's horizon with 7 topics growing only in the world, 4 growing here and in the world and 1 in neither"></picture>
+<br><b>What grows here and out there?</b><br>The topics on the horizon, by how they move.
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/images/phones.webp" alt="Four phone screens of the dashboard, in the light and dark themes" width="100%"></p>
+
+<p align="center">Made for phones too, in English and Portuguese, light and dark.</p>
 
 ## What it does
 
