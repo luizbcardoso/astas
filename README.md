@@ -150,7 +150,7 @@ The pipeline and the topic modeling are described in:
 - **[OpenAlex](https://openalex.org)** (OurResearch), for the world literature, its topic classifier and its SDG
   classifier, and the **CAPES** catalogue of theses and dissertations, for the research lines.
 
-Developed by Luiz Batista Cardoso.
+Developed by Overclock Tech.
 
 ## License
 
